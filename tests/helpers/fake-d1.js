@@ -14,8 +14,12 @@
  */
 import { DatabaseSync } from 'node:sqlite';
 
-/** D1 rejects undefined and turns true/false into 1/0; do the same so tests catch mistakes. */
+/**
+ * D1 rejects undefined, turns true/false into 1/0, and allows at most 100 values per
+ * statement. Do the same, so tests catch mistakes before Cloudflare does.
+ */
 function clean(values) {
+  if (values.length > 100) throw new Error('D1: too many SQL variables (more than 100 bound values)');
   return values.map((v) => {
     if (v === undefined) throw new Error('D1_TYPE_ERROR: Type undefined is not supported as a value');
     if (typeof v === 'boolean') return v ? 1 : 0;
