@@ -57,3 +57,11 @@ test('lagosNow rolls over midnight into the next Lagos day', () => {
 test('lagosNow reports Sunday as day 7', () => {
   assert.equal(lagosNow(new Date('2026-12-06T12:00:00Z')).day, 7);
 });
+
+test('parseLagosTime reads "?at=" demo times as Lagos time and rejects nonsense', async () => {
+  const { parseLagosTime } = await import('../public/js/shared/time.js');
+  assert.equal(parseLagosTime('2026-12-07T10:15').toISOString(), '2026-12-07T09:15:00.000Z');
+  assert.equal(parseLagosTime('garbage'), null);
+  assert.equal(parseLagosTime('2026-13-45T99:99'), null);
+  assert.equal(parseLagosTime(null), null);
+});

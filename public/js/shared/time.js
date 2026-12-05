@@ -86,3 +86,16 @@ export function lagosNow(date = new Date()) {
     isoDate: lagos.toISOString().slice(0, 10),
   };
 }
+
+/**
+ * Read a demo time from the address bar ("?at=2026-12-07T10:15"), meaning Lagos time.
+ * Returns null for anything that is not a real date and time, so a mistyped link falls back
+ * to the real clock instead of breaking the page.
+ * @param {string|null} text
+ * @returns {Date|null}
+ */
+export function parseLagosTime(text) {
+  if (!text || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return null;
+  const date = new Date(`${text}:00+01:00`);              // +01:00 is Lagos time
+  return Number.isNaN(date.getTime()) ? null : date;
+}

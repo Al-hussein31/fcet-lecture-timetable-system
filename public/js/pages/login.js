@@ -11,11 +11,12 @@
  * Students do not sign in; the page points them to the public timetable.
  *
  * Used by: login.html
- * Implements: FR-24 (lecturer sign-in with staff ID and password), FR-30 (roles), NFR-05.
+ * Implements: FR-24 (lecturer sign-in with staff ID and password), FR-30 (roles), NFR-05 (incl. no open redirect).
  */
 import { api } from '../api.js';
 import { renderLayout } from '../layout.js';
 import { h, icon, setContent } from '../ui.js';
+import { safeNext } from '../shared/urls.js';
 
 renderLayout({ area: 'public', active: null });
 const main = document.getElementById('main');
@@ -86,7 +87,7 @@ async function signIn(e) {
   submit.textContent = 'Signing in';
   try {
     const { user } = await api.post('/api/auth/login', { username: username.value.trim(), password: password.value });
-    location.href = next && next.startsWith('/') ? next : HOME[user.role];
+    location.href = safeNext(next) ?? HOME[user.role];   // only pages on this site (no open redirect)
   } catch (err) {
     setContent(error, icon('warn'), h('p', {}, err.message));
     error.hidden = false;
