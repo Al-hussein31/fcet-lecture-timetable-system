@@ -35,7 +35,7 @@ const fields = [
   { key: 'sessionType', label: 'Type', type: 'select', options: Object.entries(TYPE_LABEL), required: true, half: true },
   { key: 'level', label: 'Level', type: 'select', options: [100, 200, 300, 400].map((l) => [l, `${l} level`]), required: true, half: true },
   { key: 'programme', label: 'Main programme', type: 'select', options: programmes.map((p) => [p.code, `${p.name} (${p.code})`]), required: true },
-  { key: 'theoryHours', label: 'Lecture hours a week', type: 'number', min: 0, required: true, hint: 'Suggested from credit units; change it if this course is taught differently.', half: true },
+  { key: 'theoryHours', label: 'Lecture hours a week', type: 'number', min: 0, required: true, hint: 'Guideline: 1 hour per credit unit; mixed courses 2 h lecture + 1 h practical for 3 units. Change it if this course is taught differently.', half: true },
   { key: 'practicalHours', label: 'Practical hours a week', type: 'number', min: 0, required: true, half: true },
   { key: 'maxStudents', label: 'Maximum students', type: 'number', min: 1, hint: 'Only if different from the total of its student groups.' },
 ];

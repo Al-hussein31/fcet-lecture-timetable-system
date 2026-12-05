@@ -66,9 +66,10 @@
 /* Today: a faint crest-blue column and a green "now" line (red is kept for clashes) */
 .wg-dayhead.is-today { color: var(--c-brand); box-shadow: inset 0 -3px 0 var(--c-crest-green); }
 .wg-col.is-today { background-color: color-mix(in srgb, var(--c-crest-blue) 18%, transparent); }
-.wg-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--c-crest-green); z-index: 5; pointer-events: none; }
+/* z-index 0: the line runs BEHIND the cards, so it never looks like a card has been struck through */
+.wg-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--c-crest-green); z-index: 0; pointer-events: none; }
 .wg-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-crest-green); }
-.wg-now-label { position: absolute; right: 4px; top: -18px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--c-brand); background: var(--c-surface); padding: 0 4px; border-radius: 4px; }
+.wg-now-label { position: absolute; left: 6px; top: -18px; z-index: 3; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--c-brand); background: var(--c-surface); padding: 0 4px; border-radius: 4px; }
 
 /* Blocked time, for example the Friday prayer block: hatched so it reads as "not available" */
 .wg-blocked {
@@ -145,7 +146,7 @@ button.wg-card:hover { box-shadow: var(--shadow-1); border-color: color-mix(in s
 @keyframes wg-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-brand) 30%, transparent); } }
 
 .wg-empty {
-  margin: var(--s-4) 0 0; padding: var(--s-5);
+  margin: 0 0 var(--s-4); padding: var(--s-5);
   text-align: center; color: var(--c-text-muted);
   border: 1px dashed var(--c-line-strong); border-radius: var(--r-2);
 }

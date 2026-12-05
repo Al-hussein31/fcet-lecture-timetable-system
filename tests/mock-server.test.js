@@ -122,3 +122,63 @@ test('mock state can be exported and imported, so changes survive moving between
   importState(saved);
   assert.ok((await mockHandle('GET', '/api/issues', null, { user: officer })).some((i) => i.message === 'Saved across pages?'));
 });
+
+test('a course and room added in Records can be scheduled straight away', async () => {
+  resetMock();
+  const c = await mockHandle('POST', '/api/courses', { code: 'CMP 499', title: 'Final Year Seminar', creditUnits: 1, sessionType: 'theory', level: 400, programmeCodes: ['CMP'], theoryHours: 1, practicalHours: 0, semester: 1, isGeneral: false }, { user: officer });
+  const r = await mockHandle('POST', '/api/rooms', { name: 'New Hall', capacity: 120, type: 'hall', isExternal: false, departmentId: null }, { user: officer });
+  const saved = await mockHandle('POST', '/api/versions/v3/entries', { courseId: c.id, lecturerId: 'l27', roomId: r.id, groupIds: ['cmp-400'], day: 6, start: 480, end: 540, kind: 'theory' }, { user: officer });
+  const { sessions } = await mockHandle('GET', '/api/versions/v3');
+  const s = sessions.find((x) => x.id === saved.id);
+  assert.equal(s.course.code, 'CMP 499');
+  assert.equal(s.room.name, 'New Hall');
+});
+
+test('a refused or broken save leaves the draft exactly as it was', async () => {
+  resetMock();
+  const before = (await mockHandle('GET', '/api/versions/v3')).sessions.length;
+  await assert.rejects(mockHandle('POST', '/api/versions/v3/entries', { courseId: 'c-nope', lecturerId: null, roomId: 'r01', groupIds: ['cmp-100'], day: 6, start: 480, end: 540, kind: 'theory' }, { user: officer }), (e) => e.status === 400);
+  assert.equal((await mockHandle('GET', '/api/versions/v3')).sessions.length, before);
+});
+
+test('a session may not run past the end of the teaching day', async () => {
+  resetMock();
+  await assert.rejects(mockHandle('POST', '/api/versions/v3/entries', { courseId: 'c-cmp101', lecturerId: 'l18', roomId: 'r01', groupIds: ['cmp-100'], day: 6, start: 1050, end: 1290, kind: 'theory' }, { user: officer }), (e) => e.status === 400 && /end of the teaching day/.test(e.message));
+});
+
+test('an FCET course in a borrowed room is checked for room clashes too', async () => {
+  resetMock();
+  // GST 111 is in the University Main Auditorium (x01) on Monday 08:00 to 10:00.
+  await mockHandle('POST', '/api/versions/v3/entries', { courseId: 'c-cmp101', lecturerId: 'l18', roomId: 'x01', groupIds: ['cmp-400'], day: 1, start: 480, end: 540, kind: 'theory' }, { user: officer })
+    .then(() => assert.fail('should be refused'), (e) => assert.match(e.message, /Room clash: University Main Auditorium/));
+});
+
+test('publishing replaces the old version and emails affected lecturers; revising creates a draft copy', async () => {
+  resetMock();
+  const { applyScenario } = await import('../public/js/mock/mock-server.js');
+  applyScenario('review');
+  await mockHandle('POST', '/api/versions/v2/approve', { comments: '' }, { user: { id: 'u-dap', name: 'Prof. Saidat Oyeleke', role: 'committee' } });
+  const pub = await mockHandle('POST', '/api/versions/v2/publish', {}, { user: officer });
+  assert.ok(pub.notified > 0);
+  const list = await mockHandle('GET', '/api/versions');
+  assert.equal(list.find((v) => v.id === 'v1').status, 'superseded');
+  const rev = await mockHandle('POST', '/api/versions/v2/revise', {}, { user: officer });
+  assert.equal(typeof rev.no, 'number');
+  assert.equal((await mockHandle('GET', `/api/versions/${rev.id}`)).version.status, 'draft');
+});
+
+test('roles are enforced: a lecturer cannot read the issues inbox or edit records', async () => {
+  resetMock();
+  const lecturer = { id: 'u-l02', name: 'Dr. Aminat Yusuf', role: 'lecturer', lecturerId: 'l02' };
+  await assert.rejects(mockHandle('GET', '/api/issues', null, { user: lecturer }), (e) => e.status === 403);
+  await assert.rejects(mockHandle('POST', '/api/rooms', { name: 'X' }, { user: lecturer }), (e) => e.status === 403);
+  await assert.rejects(mockHandle('GET', '/api/issues'), (e) => e.status === 401);
+});
+
+test('public meta tells pages the official email domain, and groups carry their level', async () => {
+  resetMock();
+  const meta = await mockHandle('GET', '/api/public/meta');
+  assert.equal(meta.settings.emailDomain, 'alhikmah.edu.ng');
+  const { sessions } = await mockHandle('GET', '/api/public/timetable?programme=SEN&level=300');
+  assert.ok(sessions.every((s) => s.groups.every((g) => typeof g.level === 'number')));
+});

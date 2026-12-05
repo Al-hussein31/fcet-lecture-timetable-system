@@ -24,3 +24,10 @@ test('another website is refused, including the "//" and backslash tricks', () =
 test('nothing given gives null', () => {
   assert.equal(safeNext(null), null);
 });
+
+test('control characters cannot smuggle in another site (%09 tab, %0A newline)', () => {
+  for (const bad of ['/\t/evil.example', '/\n/evil.example', '/\r/evil.example', '\t//evil.example']) {
+    assert.equal(safeNext(bad, 'http://localhost:8080'), null, JSON.stringify(bad));
+  }
+  assert.equal(safeNext('/lecturer/my-timetable.html#top', 'http://localhost:8080'), '/lecturer/my-timetable.html#top');
+});

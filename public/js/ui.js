@@ -88,6 +88,8 @@ export function toast(message, kind = 'ok') {
 
 /* ------------------------------------------------------------ modal */
 
+let dialogCount = 0;
+
 /**
  * Open a dialog. Built on the native <dialog> element, which keeps keyboard focus inside it
  * and closes on Escape.
@@ -95,7 +97,9 @@ export function toast(message, kind = 'ok') {
  * @returns {{close:Function, dialog:HTMLDialogElement}}
  */
 export function modal(o) {
-  const dialog = h('dialog', { class: `modal${o.wide ? ' modal-wide' : ''}`, 'aria-labelledby': 'modal-title' });
+  // Each dialog gets its own title id, so a dialog opened on top of another is announced correctly.
+  const titleId = `modal-title-${++dialogCount}`;
+  const dialog = h('dialog', { class: `modal${o.wide ? ' modal-wide' : ''}`, 'aria-labelledby': titleId });
   const close = () => { dialog.close(); };
   dialog.addEventListener('close', () => { dialog.remove(); o.onClose?.(); });
   dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); }); // click on the backdrop
@@ -108,7 +112,7 @@ export function modal(o) {
 
   dialog.append(
     h('header', { class: 'modal-head' },
-      h('h2', { id: 'modal-title', class: 'modal-title' }, o.title),
+      h('h2', { id: titleId, class: 'modal-title' }, o.title),
       h('button', { type: 'button', class: 'btn-icon', 'aria-label': 'Close', onclick: close, html: icons.close })),
     h('div', { class: 'modal-body' }, o.body),
     actions.length ? h('footer', { class: 'modal-foot' }, actions) : null,
@@ -148,6 +152,15 @@ const STATUS_LABELS = {
   sent: 'Sent', failed: 'Failed', queued: 'Queued', open: 'Open', in_review: 'In review', resolved: 'Resolved', dismissed: 'Dismissed',
   none: 'No account',
 };
+
+/**
+ * The plain-English label for a status, for example "superseded" becomes "Replaced".
+ * @param {string} status
+ * @returns {string}
+ */
+export function statusLabel(status) {
+  return STATUS_LABELS[status] || status;
+}
 
 /**
  * A coloured status label.

@@ -51,7 +51,7 @@ function validView(v) {
 }
 let view = validView(initialView());
 // On phones, start on today (or Monday at the weekend).
-let phoneDay = meta.settings.teachingDays.includes(now.day) ? now.day : meta.settings.teachingDays[0];
+let phoneDay = now.day <= 6 ? now.day : meta.settings.teachingDays[0];   // today, or Monday on Sunday
 
 /** Save the view in the address bar (shareable) and on this device. */
 function saveView() {
@@ -136,7 +136,10 @@ function drawFilters() {
 
 /** Day buttons for the phone view. */
 function drawDayPicker() {
-  setContent(dayPicker, ...meta.settings.teachingDays.map((d) =>
+  // Teaching days, plus any other day that has lectures (for example Saturday make-up classes).
+  const days = [...new Set([...meta.settings.teachingDays, ...sessions.map((s) => s.day)])].sort((a, b) => a - b);
+  if (!days.includes(phoneDay)) phoneDay = days[0];
+  setContent(dayPicker, ...days.map((d) =>
     h('button', { type: 'button', 'aria-pressed': String(phoneDay === d), onclick: () => { phoneDay = d; drawResults(); drawDayPicker(); } },
       DAY_SHORT[d], now.day === d ? h('span', { class: 'visually-hidden' }, ' (today)') : null)));
 }
@@ -150,7 +153,7 @@ function drawResults() {
   const empty = view.by === 'lecturer' ? 'This lecturer has no lectures in the published timetable.' : 'No lectures scheduled for this selection.';
   dayPicker.hidden = !PHONE.matches;
   if (PHONE.matches) {
-    renderDayList(results, sessions, { day: phoneDay, onSessionClick: showDetails, emptyMessage: `No lectures on ${DAY_NAMES[phoneDay]}.` });
+    renderDayList(results, sessions, { day: phoneDay, onSessionClick: showDetails, emptyMessage: sessions.length ? `No lectures on ${DAY_NAMES[phoneDay]}.` : empty });
   } else {
     renderWeekGrid(results, sessions, {
       days: meta.settings.teachingDays, dayStart: meta.settings.dayStart, dayEnd: meta.settings.dayEnd, step: meta.settings.step,

@@ -46,7 +46,7 @@
      the tint is the card background */
   --c-prog-cmp: #1D4ED8;  --c-prog-cmp-tint: #E8EFFE;  /* Computer Science: blue */
   --c-prog-sen: #6D28D9;  --c-prog-sen-tint: #F1EAFD;  /* Software Engineering: violet */
-  --c-prog-cyb: #8A5300;  --c-prog-cyb-tint: #FFF1D6;  /* Cyber Security: amber */
+  --c-prog-cyb: #A21CAF;  --c-prog-cyb-tint: #FAE8FF;  /* Cyber Security: magenta (not amber, which means "warning") */
   --c-prog-ins: #0F766E;  --c-prog-ins-tint: #DEF4F1;  /* Information Systems: teal */
   --c-prog-gen: #4B5563;  --c-prog-gen-tint: #EEF0F3;  /* General courses from other faculties: grey */
 

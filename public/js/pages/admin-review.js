@@ -15,6 +15,7 @@ import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
 import { h, icon, badge, modal, toast, formatDateTime, plural, emptyState, setContent } from '../ui.js';
 import { renderWeekGrid } from '../week-grid.js';
+import { DAY_NAMES, formatRange } from '../shared/time.js';
 
 const user = await api.requireUser('committee');
 renderLayout({ area: 'staff', active: 'review', user });
@@ -47,10 +48,26 @@ if (!v) {
 
   /** Draw the selected group's week. */
   function drawGrid() {
-    const id = `${view.programme.toLowerCase()}-${view.level}`;
-    renderWeekGrid(gridHost, sessions.filter((s) => s.groups.some((g) => g.id === id)), {
+    renderWeekGrid(gridHost, sessions.filter((s) => s.groups.some((g) => g.programme === view.programme && g.level === view.level)), {
       days: meta.settings.teachingDays, dayStart: meta.settings.dayStart, dayEnd: meta.settings.dayEnd, step: meta.settings.step, blocked: meta.settings.blocked,
       warnIds: new Set(check.warnings.flatMap((w) => w.entryIds)),
+      onSessionClick: showSession,
+    });
+  }
+
+  /** Read-only details of one session (so truncated titles can be read on touch screens too). */
+  function showSession(s) {
+    const notes = check.warnings.filter((w) => w.entryIds.includes(s.id));
+    modal({
+      title: `${s.course.code} ${s.course.title}`,
+      body: h('div', { class: 'stack' },
+        notes.map((w) => h('div', { class: 'note note-warn' }, icon('warn'), h('p', {}, w.message))),
+        h('dl', { class: 'dl-grid' },
+          h('dt', {}, 'When'), h('dd', {}, `${DAY_NAMES[s.day]}, ${formatRange(s.start, s.end)}`),
+          h('dt', {}, 'Room'), h('dd', {}, `${s.room.name} (seats ${s.room.capacity})`),
+          h('dt', {}, 'Lecturer'), h('dd', {}, s.lecturer.name),
+          h('dt', {}, 'Groups'), h('dd', {}, s.groups.map((g) => g.label).join(', ')))),
+      actions: [{ label: 'Close', kind: 'secondary' }],
     });
   }
 

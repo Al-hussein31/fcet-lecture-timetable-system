@@ -34,8 +34,11 @@
 .bd-until { font-family: var(--font-mono); font-size: clamp(18px, 1.6vw, 28px); color: var(--c-board-amber); font-variant-numeric: tabular-nums; }
 .bd-next { display: flex; gap: var(--s-3); align-items: baseline; font-family: var(--font-mono); color: #C9C2B4; font-size: clamp(14px, 1.1vw, 18px); }
 .bd-next-time { color: var(--c-board-amber); }
-.bd-free { font-family: var(--font-mono); color: #5F6470; font-size: clamp(14px, 1.1vw, 18px); }
-.bd-dim { color: #5F6470; font-size: clamp(12px, 0.95vw, 15px); }
+/* Quiet but readable from a corridor: about 4.8:1 on the row background */
+.bd-free { font-family: var(--font-mono); color: var(--c-board-dim); font-size: clamp(15px, 1.2vw, 20px); }
+.bd-dim { color: var(--c-board-dim); font-size: clamp(13px, 1vw, 16px); }
+/* "Until" and "Next" labels only appear on phones, where the column headings are hidden */
+.bd-label { display: none; font-family: var(--font-ui); font-size: 12px; color: var(--c-board-dim); margin-right: 6px; }
 
 /* Split-flap tiles: one dark tile per character with a hairline across the middle */
 .flaps { display: inline-flex; gap: 3px; flex-shrink: 0; }
@@ -69,4 +72,5 @@
   .bd-until { grid-column: 2; grid-row: 2; }
   .bd-next { grid-column: 1 / -1; }
   .bd-time { text-align: left; }
+  .bd-label { display: inline; }
 }

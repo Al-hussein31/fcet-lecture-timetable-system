@@ -26,6 +26,11 @@ let mockModule = null;
 /** Where the mock's data is kept between pages of the same browser tab. */
 const MOCK_KEY = 'lts.mock.state';
 
+/**
+ * Load the mock server the first time it is needed (mock mode only), restoring the saved state
+ * for this tab, or applying a demo scenario from "?scenario=".
+ * @returns {Promise<object>} the mock-server module
+ */
 async function mock() {
   if (!mockModule) {
     mockModule = await import('./mock/mock-server.js');
@@ -141,7 +146,9 @@ export const api = {
   async requireUser(...roles) {
     const u = await this.user();
     if (!u || (roles.length && !roles.includes(u.role))) {
-      location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+      // Signed in with the wrong role: say so on the login page instead of looping back to it.
+      const denied = u ? `&denied=${encodeURIComponent(u.role)}` : '';
+      location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}${denied}`;
       return new Promise(() => {}); // stop the page script while the browser navigates away
     }
     return u;

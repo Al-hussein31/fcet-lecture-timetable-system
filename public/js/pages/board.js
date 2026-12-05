@@ -36,8 +36,6 @@ main.append(
       h('img', { src: '/img/crest-64.png', alt: 'Al-Hikmah University crest', width: '52', height: '47' }),
       h('div', {}, h('h1', { class: 'bd-title' }, 'Now and next'), h('p', { class: 'bd-sub' }, 'Faculty of Computing Engineering and Technology'))),
     h('div', { class: 'bd-time' }, clock, date)),
-  h('div', { class: 'bd-colheads', role: 'row' },
-    ['Room', 'Now', 'Until', 'Next'].map((t) => h('span', { role: 'columnheader' }, t))),
   rowsHost,
   footnote);
 
@@ -67,7 +65,9 @@ async function refresh() {
   const n = lagosNow(nowDate());
   const rows = boardRows(rooms, sessions, n);
 
-  setContent(rowsHost, ...rows.map(({ room, current, next }) => {
+  // The column headings live inside the table, so screen readers pair each cell with its heading.
+  const headRow = h('div', { class: 'bd-colheads', role: 'row' }, ['Room', 'Now', 'Until', 'Next'].map((t) => h('span', { role: 'columnheader' }, t)));
+  setContent(rowsHost, headRow, ...rows.map(({ room, current, next }) => {
     const key = current?.id ?? 'free';
     const changed = lastShown.has(room.id) && lastShown.get(room.id) !== key;
     lastShown.set(room.id, key);
@@ -76,8 +76,8 @@ async function refresh() {
       h('span', { class: 'bd-now', role: 'cell' }, current
         ? [flaps(current.course.code), h('span', { class: 'bd-course' }, h('span', { class: 'bd-course-title' }, current.course.title), h('span', { class: 'bd-groups' }, `${current.groups.map((g) => g.label).join(', ')}. ${current.lecturer.name}`))]
         : h('span', { class: 'bd-free' }, 'Free')),
-      h('span', { class: 'bd-until', role: 'cell' }, current ? toHHMM(current.end) : ''),
-      h('span', { class: 'bd-next', role: 'cell' }, next ? [h('span', { class: 'bd-next-time' }, toHHMM(next.start)), h('span', { class: 'bd-next-code' }, next.course.code)] : h('span', { class: 'bd-dim' }, 'Nothing more today')));
+      h('span', { class: 'bd-until', role: 'cell' }, current ? [h('span', { class: 'bd-label' }, 'Until '), toHHMM(current.end)] : ''),
+      h('span', { class: 'bd-next', role: 'cell' }, next ? [h('span', { class: 'bd-label' }, 'Next'), h('span', { class: 'bd-next-time' }, toHHMM(next.start)), h('span', { class: 'bd-next-code' }, next.course.code)] : h('span', { class: 'bd-dim' }, 'Nothing more today')));
   }));
 
   // Nothing on and nothing next anywhere: say when teaching starts again.

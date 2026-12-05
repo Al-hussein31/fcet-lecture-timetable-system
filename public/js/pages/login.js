@@ -18,14 +18,16 @@ import { renderLayout } from '../layout.js';
 import { h, icon, setContent } from '../ui.js';
 import { safeNext } from '../shared/urls.js';
 
-renderLayout({ area: 'public', active: null });
+renderLayout({ area: 'public', active: null, hideSignIn: true });
 const main = document.getElementById('main');
 
 /** Where each role starts after signing in. */
 const HOME = { lecturer: '/lecturer/my-timetable.html', committee: '/admin/review.html', officer: '/admin/dashboard.html', admin: '/admin/dashboard.html', hod: '/admin/dashboard.html' };
 
 const next = new URLSearchParams(location.search).get('next');
+const denied = new URLSearchParams(location.search).get('denied');   // role that could not open the page
 const error = h('div', { class: 'note note-danger', role: 'alert', hidden: true });
+const deniedNote = denied ? h('div', { class: 'note note-warn', role: 'status' }, icon('warn'), h('p', {}, `Your account (${denied}) cannot open that page. Sign in with an account that can.`)) : null;
 const username = h('input', { id: 'username', name: 'username', class: 'input', autocomplete: 'username', required: true, autofocus: true });
 const password = h('input', { id: 'password', name: 'password', type: 'password', class: 'input', autocomplete: 'current-password', required: true });
 const showPw = h('button', { type: 'button', class: 'btn btn-ghost btn-sm pw-toggle', 'aria-pressed': 'false', onclick: () => {
@@ -37,6 +39,7 @@ const showPw = h('button', { type: 'button', class: 'btn btn-ghost btn-sm pw-tog
 const submit = h('button', { type: 'submit', class: 'btn btn-primary btn-lg auth-submit' }, 'Sign in');
 
 const form = h('form', { class: 'auth-form', novalidate: true, onsubmit: signIn },
+  deniedNote,
   error,
   h('div', { class: 'field' }, h('label', { for: 'username' }, 'Staff ID or username'), username, h('span', { class: 'hint' }, 'Lecturers use the staff ID on their staff card, for example AUI/FCET/0102.')),
   h('div', { class: 'field' }, h('label', { for: 'password' }, 'Password'), h('div', { class: 'pw-wrap' }, password, showPw)),

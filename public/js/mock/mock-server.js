@@ -6,8 +6,9 @@
  * here and are answered from the sample data. In Plan 2 the real Cloudflare Worker answers
  * the very same paths, so no page has to change.
  *
- * Changes (adding a session, approving a version, ...) are kept in memory only, so a page
- * refresh starts again from the sample data. That is fine for design reviews and demos.
+ * Changes (adding a session, approving a version, ...) are kept for the browser tab: api.js
+ * saves the state in sessionStorage after every change (exportState / importState), so moving
+ * between pages keeps them. "?reset" on any page starts again from the sample data.
  *
  * The simple clash checker in this file (checkVersion) is temporary: Plan 2 replaces it with
  * public/js/shared/clash.js, which the server will also use.
@@ -17,7 +18,7 @@
  */
 import * as D from './sample-data.js';
 import { versions as SAMPLE_VERSIONS, entriesByVersion as SAMPLE_ENTRIES } from './sample-timetable.js';
-import { toSession } from './expand.js';
+import { toSession, makeLookup } from './expand.js';
 import { overlaps, DAY_SHORT, formatRange } from '../shared/time.js';
 
 /* ------------------------------------------------------------------ state */
@@ -111,7 +112,11 @@ function requireRole(ctx, ...roles) {
 
 const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
 const published = () => db.versions.find((v) => v.status === 'published');
-const sessionsOf = (versionId) => (db.entries[versionId] || []).map((e) => toSession(e, versionId));
+/** Expand a version's entries using the LIVE records, so new courses and rooms show up at once. */
+const sessionsOf = (versionId) => {
+  const look = makeLookup(db);
+  return (db.entries[versionId] || []).map((e) => toSession(e, versionId, look));
+};
 const userName = (id) => db.users.find((u) => u.id === id)?.displayName ?? 'System';
 const courseCode = (id) => db.courses.find((c) => c.id === id)?.code ?? id;
 const when = (s) => `${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}`;
@@ -138,7 +143,9 @@ export function checkVersion(versionId) {
       if (!overlaps(a, b)) continue;
       const pair = [a.id, b.id];
       const names = `${a.course.code} and ${b.course.code}`;
-      if (a.room.id === b.room.id && !a.room.isExternal) {
+      // Every room counts, borrowed rooms included. Only general courses from other faculties,
+      // which share the University Main Auditorium at times those faculties fixed, are exempt.
+      if (a.room.id === b.room.id && !(a.isFixed && b.isFixed)) {
         hard.push({ type: 'room', entryIds: pair, message: `Room clash: ${a.room.name} has ${names} at the same time (${when(a)}).` });
       }
       if (a.lecturer.id && a.lecturer.id === b.lecturer.id) {
@@ -244,12 +251,12 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       levels: [100, 200, 300, 400],
       rooms: db.rooms.map((r) => ({ id: r.id, name: r.name })),
       lecturers: db.lecturers.map((l) => ({ id: l.id, name: l.name })),
-      settings: { teachingDays: db.settings.teachingDays, dayStart: db.settings.dayStart, dayEnd: db.settings.dayEnd, step: db.settings.step, blocked: db.settings.blocked },
+      settings: { teachingDays: db.settings.teachingDays, dayStart: db.settings.dayStart, dayEnd: db.settings.dayEnd, step: db.settings.step, blocked: db.settings.blocked, emailDomain: db.settings.emailDomain },
     };
   }
   if (method === 'GET' && p === '/api/public/timetable') {
     let list = sessionsOf(published().id);
-    if (q.programme && q.level) list = list.filter((s) => s.groups.some((g) => g.programme === q.programme && String(g.id.split('-')[1]) === String(q.level)));
+    if (q.programme && q.level) list = list.filter((s) => s.groups.some((g) => g.programme === q.programme && g.level === Number(q.level)));
     else if (q.room) list = list.filter((s) => s.room.id === q.room);
     else if (q.lecturer) list = list.filter((s) => s.lecturer.id === q.lecturer);
     return { sessions: list };
@@ -372,14 +379,25 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       }
       const data = { day: Number(body.day), start: Number(body.start), end: Number(body.end), kind: body.kind, courseId: body.courseId,
         lecturerId: body.lecturerId || null, roomId: body.roomId, groupIds: body.groupIds || [], isFixed: false, note: '' };
+      // Check the request before changing anything (NFR-07: valid links between records).
       if (!(data.end > data.start)) throw fail(400, 'End time must be after start time.');
+      if (data.start < db.settings.dayStart || data.end > db.settings.dayEnd) throw fail(400, 'The session must start and finish within the teaching day (it runs past the end of the teaching day or starts too early).');
+      if (!db.courses.some((c) => c.id === data.courseId)) throw fail(400, 'Choose a course from the list.');
+      if (!db.rooms.some((r) => r.id === data.roomId)) throw fail(400, 'Choose a room from the list.');
+      if (!data.groupIds.length || !data.groupIds.every((g) => db.groups.some((x) => x.id === g))) throw fail(400, 'Choose at least one student group.');
+      if (data.lecturerId && !db.lecturers.some((l) => l.id === data.lecturerId)) throw fail(400, 'Choose a lecturer from the list.');
       const before = JSON.stringify(list);
       let entry;
-      if (method === 'POST') { entry = { id: newId('e'), ...data }; list.push(entry); }
-      else if (method === 'PUT') { entry = find(list, seg[3], 'Session'); Object.assign(entry, data); }
-      // Hard clashes block saving (spec decision 1): undo and explain.
-      const hard = checkVersion(v.id).hard.filter((h) => h.entryIds.includes(entry.id));
-      if (hard.length) { db.entries[v.id] = JSON.parse(before); throw fail(409, hard.map((h) => h.message).join(' ')); }
+      try {
+        if (method === 'POST') { entry = { id: newId('e'), ...data }; list.push(entry); }
+        else if (method === 'PUT') { entry = find(list, seg[3], 'Session'); Object.assign(entry, data); }
+        // Hard clashes block saving (spec decision 1): undo and explain.
+        const hard = checkVersion(v.id).hard.filter((h) => h.entryIds.includes(entry.id));
+        if (hard.length) throw fail(409, hard.map((h) => h.message).join(' '));
+      } catch (err) {
+        db.entries[v.id] = JSON.parse(before);   // any failure leaves the draft exactly as it was
+        throw err;
+      }
       log(ctx.user, method === 'POST' ? 'entry.add' : 'entry.edit', `Version ${v.no}`, `${courseCode(entry.courseId)} ${when(entry)}`);
       return { ok: true, id: entry.id };
     }
@@ -429,7 +447,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       db.versions.push({ id, no, termId: v.termId, status: 'draft', basedOnId: v.id, createdBy: ctx.user.id, createdAt: nowStamp(), submittedAt: null, publishedAt: null, note: `Revision of version ${v.no}.`, decisions: [] });
       db.entries[id] = db.entries[v.id].map((e, i) => ({ ...clone(e), id: `e${no}${String(i + 1).padStart(3, '0')}` }));
       log(ctx.user, 'version.revise', `Version ${no}`, `Revision created from version ${v.no}`);
-      return { ok: true, id };
+      return { ok: true, id, no };
     }
   }
 

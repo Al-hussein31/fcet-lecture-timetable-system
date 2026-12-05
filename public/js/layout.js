@@ -68,9 +68,10 @@ function navItem(item, active, role) {
 
 /**
  * Add the header, navigation and footer to the page.
- * @param {{area:'public'|'lecturer'|'staff', active?:string, user?:object|null}} o
+ * @param {{area:'public'|'lecturer'|'staff', active?:string, user?:object|null, hideSignIn?:boolean}} o
+ *   hideSignIn: true on the sign-in page itself, where a "Staff sign in" button would point to the same page
  */
-export function renderLayout({ area, active, user = null }) {
+export function renderLayout({ area, active, user = null, hideSignIn = false }) {
   const main = document.getElementById('main');
 
   let items = PUBLIC_NAV;
@@ -85,7 +86,7 @@ export function renderLayout({ area, active, user = null }) {
     ? h('div', { class: 'account' },
       h('span', { class: 'account-name' }, h('strong', {}, user.name), h('span', { class: 'account-role' }, ROLE_NAMES[user.role] || user.role)),
       h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => api.logout() }, 'Sign out'))
-    : h('a', { class: 'btn btn-secondary btn-sm', href: '/login.html' }, 'Staff sign in');
+    : hideSignIn ? null : h('a', { class: 'btn btn-secondary btn-sm', href: '/login.html' }, 'Staff sign in');
 
   const header = h('header', { class: `topbar topbar-${area}` },
     h('div', { class: 'topbar-inner' },

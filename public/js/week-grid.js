@@ -180,10 +180,9 @@ export function renderWeekGrid(container, sessions, opts) {
   }
 
   scroll.append(grid);
+  // An empty week says so ABOVE the grid, where it is seen without scrolling.
+  if (!sessions.length) container.append(el('p', 'wg-empty', opts.emptyMessage || 'No lectures this week for this selection.'));
   container.append(scroll);
-  if (!sessions.length) {
-    container.append(el('p', 'wg-empty', opts.emptyMessage || 'No lectures scheduled for this selection.'));
-  }
 }
 
 /**
