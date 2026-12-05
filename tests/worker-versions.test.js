@@ -198,6 +198,18 @@ test('publish supersedes the old version and queues one changed email per affect
   assert.equal((await call(env, 'GET', '/api/public/meta')).data.version.no, 2);
 });
 
+test('publishing a non-current term leaves the current publication in place', async () => {
+  const { env, officer } = await setup();
+  await env.DB.exec(`INSERT INTO terms (id, name, semester, start_date, end_date, is_current)
+    VALUES ('other-term', 'Other term', 2, '2027-02-01', '2027-06-01', 0);
+    UPDATE timetable_versions SET term_id = 'other-term', status = 'approved' WHERE id = 'v2';`);
+  const response = await call(env, 'POST', '/api/versions/v2/publish', {}, officer);
+  assert.equal(response.status, 200);
+  assert.equal((await call(env, 'GET', '/api/public/meta')).data.version?.no, 1);
+  const notice = await env.DB.prepare("SELECT kind, subject FROM notifications WHERE version_id = 'v2' ORDER BY rowid DESC").first();
+  assert.deepEqual(notice, { kind: 'published', subject: 'Timetable published: Other term (version 2)' });
+});
+
 test('publication rolls back when notification queueing fails', async (t) => {
   const { env, officer, committee } = await setup();
   await v2Submitted(env);
