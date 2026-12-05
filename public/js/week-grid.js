@@ -226,7 +226,7 @@ export function renderWeekGrid(container, sessions, opts) {
       card.style.width = `calc(${100 / lanes}% - 4px)`;
       card.dataset.id = s.id;
       if ((s.end - s.start) <= 60) card.classList.add('is-short');
-      if (opts.onMove) makeDraggable(card, s, { dayStart, step, rowCount, onMove: opts.onMove });
+      if (opts.onMove && !s.isFixed) makeDraggable(card, s, { dayStart, step, rowCount, onMove: opts.onMove });
       col.append(card);
     }
     grid.append(col);

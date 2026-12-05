@@ -115,6 +115,7 @@ export async function edit(ctx) {
   const entries = await loadEntries(ctx.db, v.id);
   const old = entries.find((e) => e.id === ctx.params.entryId);
   if (!old) throw fail(404, 'Session not found.');
+  if (old.isFixed) throw fail(409, 'This session is fixed by another faculty.');
   const entry = { ...old, ...data };              // keeps isFixed and the note
   refuseClashes(state, entries.map((e) => (e.id === old.id ? entry : e)), v.id, entry.id);
   const db = ctx.db;
@@ -135,6 +136,7 @@ export async function remove(ctx) {
   const entries = await loadEntries(ctx.db, v.id);
   const entry = entries.find((e) => e.id === ctx.params.entryId);
   if (!entry) throw fail(404, 'Session not found.');
+  if (entry.isFixed) throw fail(409, 'This session is fixed by another faculty.');
   await saveEntryChange(ctx, v, entries, 'entry.delete', `Removed ${describe(state, entry)}`, [
     ctx.db.prepare('DELETE FROM timetable_entries WHERE id = ? AND version_id = ?').bind(entry.id, v.id),   // its groups go with it (ON DELETE CASCADE)
   ]);

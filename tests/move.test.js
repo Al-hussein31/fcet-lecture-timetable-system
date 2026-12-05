@@ -36,3 +36,7 @@ test('refuses Saturday when Saturday is off, allows it when on', () => {
 test('a move to the same place returns null, so nothing is saved', () => {
   assert.equal(moveSession(twoHours, 1, 600, settings), null);
 });
+
+test('a general lecture fixed by another faculty cannot be moved', () => {
+  assert.equal(moveSession({ ...twoHours, isFixed: true }, 2, 600, settings), null);
+});
