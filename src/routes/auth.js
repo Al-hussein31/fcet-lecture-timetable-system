@@ -6,7 +6,7 @@
  *
  * Registration rules (spec section 7):
  *   1. the staff ID must be on the faculty's lecturer list (the approved staff ID list)
- *   2. the email must end in the official domain (a setting, default alhikmah.edu.ng)
+ *   2. the email must be the one on the staff record and use the official domain
  *   3. the account starts as "pending" and a single-use link valid for 24 hours is emailed
  *   4. opening the link activates the account; pending accounts cannot sign in
  *
@@ -17,7 +17,7 @@ import { fail, json } from '../lib/respond.js';
 import { newId } from '../lib/ids.js';
 import { hashPassword, verifyPassword, randomToken, sha256 } from '../lib/passwords.js';
 import { createSession, clearCookie, endSession } from '../lib/sessions.js';
-import { logStatement } from '../lib/audit.js';
+import { logStatement, saveGuarded } from '../lib/audit.js';
 import { emailStatements, deliverPending } from '../lib/email.js';
 import { lagosStamp } from '../../public/js/shared/time.js';
 
@@ -56,20 +56,36 @@ export async function demoAccounts(ctx) {
   return s.demoAccounts ? (s.demoAccountList || []) : [];
 }
 
+/**
+ * Confirm that the submitted address is the one approved for this lecturer.
+ * @param {string} submitted
+ * @param {string} listed
+ * @param {string} domain
+ * @returns {string} the normalized roster address
+ */
+export function registrationEmail(submitted, listed, domain) {
+  const email = submitted.trim().toLowerCase();
+  const approved = listed.trim().toLowerCase();
+  if (!email.endsWith(`@${domain.toLowerCase()}`) || !/^[^@\s]+@[^@\s]+$/.test(email)) {
+    throw fail(400, `Use your official university email (ending @${domain}).`);
+  }
+  if (email !== approved) throw fail(400, 'Use the email on the faculty list for your staff ID.');
+  return approved;
+}
+
 /** POST /api/auth/register: a lecturer creates their account (pending until the email link). */
 export async function register(ctx) {
   const db = ctx.db;
   const staffId = String(ctx.body.staffId ?? '').trim().toUpperCase();
-  const email = String(ctx.body.email ?? '').trim().toLowerCase();
   const password = String(ctx.body.password ?? '');
   const state = await ctx.state();
   const domain = state.settings.emailDomain;
 
   const lecturer = state.lecturers.find((l) => l.staffId.toUpperCase() === staffId && l.active);
   if (!lecturer) throw fail(400, 'This staff ID is not on the faculty list. Ask the timetable officer to add you first.');
-  const existing = await db.prepare('SELECT id, status FROM users WHERE lecturer_id = ?').bind(lecturer.id).first();
+  const existing = await db.prepare('SELECT id, status, verify_token_hash FROM users WHERE lecturer_id = ?').bind(lecturer.id).first();
   if (existing && existing.status !== 'pending') throw fail(409, 'An account already exists for this staff ID. Sign in instead.');
-  if (!email.endsWith(`@${domain}`) || !/^[^@\s]+@[^@\s]+$/.test(email)) throw fail(400, `Use your official university email (ending @${domain}).`);
+  const email = registrationEmail(String(ctx.body.email ?? ''), lecturer.email, domain);
   if (password.length < 8) throw fail(400, 'Choose a password of at least 8 characters.');
 
   const { hash, salt } = await hashPassword(password);
@@ -89,11 +105,19 @@ export async function register(ctx) {
     lecturerId: lecturer.id, kind: 'verify', recipient: email, subject: 'Activate your timetable account',
     body: `Dear ${lecturer.name},\n\nPlease confirm this is your university email to activate your FCET timetable account:\n${link}\n\nThe link works once and expires in 24 hours. If you did not register, ignore this email.`,
   };
-  await db.batch([
+  const stillEligible = 'EXISTS (SELECT 1 FROM lecturers WHERE id = ? AND active = 1 AND LOWER(TRIM(email)) = ?)';
+  const guard = existing ? {
+    condition: `${stillEligible} AND EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'pending' AND verify_token_hash IS ?)`,
+    values: [lecturer.id, email, id, existing.verify_token_hash],
+  } : {
+    condition: `${stillEligible} AND NOT EXISTS (SELECT 1 FROM users WHERE lecturer_id = ? OR username = ?)`,
+    values: [lecturer.id, email, lecturer.id, lecturer.staffId],
+  };
+  await saveGuarded(db, [
+    logStatement(db, { id }, 'user.register', lecturer.staffId, 'Registered, waiting for email confirmation', guard),
     save,
-    logStatement(db, { id }, 'user.register', lecturer.staffId, 'Registered, waiting for email confirmation'),
     ...emailStatements(db, [mail]),
-  ]);
+  ], fail(409, 'The staff record or account changed. Check your details and try again.'));
   // Send it now, after the answer goes back, instead of waiting for the next minute's job.
   ctx.waitUntil(deliverPending(db, ctx.env, state.settings));
   return { ok: true };
@@ -103,12 +127,20 @@ export async function register(ctx) {
 export async function verify(ctx) {
   const token = String(ctx.body.token ?? '');
   if (!/^[0-9a-f]{64}$/.test(token)) throw fail(400, 'This link is not valid. It may have been used already.');
-  const u = await ctx.db.prepare("SELECT * FROM users WHERE verify_token_hash = ? AND status = 'pending'").bind(await sha256(token)).first();
-  if (!u) throw fail(400, 'This link is not valid. It may have been used already.');
-  if (u.verify_expires_at < new Date().toISOString()) throw fail(410, 'This link has expired. Register again to get a new link.');
-  await ctx.db.batch([
+  const tokenHash = await sha256(token);
+  const invalid = fail(400, 'This link is not valid. It may have been used already.');
+  const u = await ctx.db.prepare("SELECT * FROM users WHERE verify_token_hash = ? AND status = 'pending'").bind(tokenHash).first();
+  if (!u) throw invalid;
+  const now = new Date().toISOString();
+  if (u.verify_expires_at <= now) throw fail(410, 'This link has expired. Register again to get a new link.');
+  await saveGuarded(ctx.db, [
+    logStatement(ctx.db, { id: u.id }, 'user.verify', u.username, 'Email confirmed, account activated', {
+      condition: `EXISTS (SELECT 1 FROM users u JOIN lecturers l ON l.id = u.lecturer_id
+        WHERE u.id = ? AND u.status = 'pending' AND u.verify_token_hash = ? AND u.verify_expires_at > ?
+          AND l.active = 1 AND LOWER(TRIM(l.email)) = LOWER(TRIM(u.email)))`,
+      values: [u.id, tokenHash, now],
+    }),
     ctx.db.prepare("UPDATE users SET status = 'active', email_verified_at = ?, verify_token_hash = NULL, verify_expires_at = NULL WHERE id = ?").bind(lagosStamp(), u.id),
-    logStatement(ctx.db, { id: u.id }, 'user.verify', u.username, 'Email confirmed, account activated'),
-  ]);
+  ], invalid);
   return { ok: true, name: u.display_name };
 }

@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, call, signIn, AS } from './helpers/worker.js';
 import { sha256 } from '../src/lib/passwords.js';
+import * as auth from '../src/routes/auth.js';
 
 test('public timetable filtered by programme and level returns only that group, as Sessions', async () => {
   const env = makeEnv();
@@ -161,6 +162,22 @@ test('demo accounts panel follows the setting', async () => {
 async function lecturerWithoutAccount(env) {
   return env.DB.prepare('SELECT * FROM lecturers WHERE id NOT IN (SELECT lecturer_id FROM users WHERE lecturer_id IS NOT NULL) AND on_sabbatical = 0 LIMIT 1').first();
 }
+
+test('the registration email policy requires the approved roster mailbox', () => {
+  const listed = ' Staff.Member@alhikmah.edu.ng ';
+  assert.equal(auth.registrationEmail('STAFF.MEMBER@alhikmah.edu.ng', listed, 'alhikmah.edu.ng'), 'staff.member@alhikmah.edu.ng');
+  assert.throws(() => auth.registrationEmail('different.staff@alhikmah.edu.ng', listed, 'alhikmah.edu.ng'), /on the faculty list/);
+});
+
+test('registration delivers to the listed address when the configured domain is uppercase', async () => {
+  const env = makeEnv();
+  const l = await lecturerWithoutAccount(env);
+  await env.DB.prepare("UPDATE settings SET value = ? WHERE key = 'emailDomain'").bind(JSON.stringify('ALHIKMAH.EDU.NG')).run();
+  const response = await call(env, 'POST', '/api/auth/register', { staffId: l.staff_id, email: l.email, password: 'ExamplePassword2026' });
+  assert.equal(response.status, 200);
+  const recipient = await env.DB.prepare("SELECT recipient FROM notifications WHERE kind = 'verify' AND lecturer_id = ?").bind(l.id).first('recipient');
+  assert.equal(recipient, l.email);
+});
 
 test('register creates a pending user and a verify email whose body holds the activation link', async () => {
   const env = makeEnv();
