@@ -20,7 +20,7 @@ import { createTable } from '../table.js';
 const user = await api.requireUser('officer', 'admin');
 renderLayout({ area: 'staff', active: 'outbox', user });
 const main = document.getElementById('main');
-const { mode, items } = await api.get('/api/notifications');
+const { mode, items, keyMissing } = await api.get('/api/notifications');
 
 const KIND = { reminder_30: 'Reminder, 30 min', reminder_10: 'Reminder, 10 min', published: 'Timetable published', changed: 'Timetable updated', verify: 'Account activation' };
 const MODE_NOTE = {
@@ -33,7 +33,8 @@ const host = h('div');
 const failed = items.filter((n) => n.status === 'failed').length;
 setContent(main, 
   pageHeader('Outbox', { sub: 'Every email the system sends: reminders, timetable changes and account activation.' }),
-  h('div', { class: `note ${MODE_NOTE[mode][0]}`, style: 'margin-bottom: 16px' }, icon('mail'), h('p', {}, MODE_NOTE[mode][1])),
+  h('div', { class: `note ${MODE_NOTE[mode][0]}`, style: 'margin-bottom: 16px' }, icon('mail'),
+    h('p', {}, MODE_NOTE[mode][1], keyMissing ? ' No email service key is set on the server yet, so the system cannot send email whatever the setting says.' : '')),
   failed ? h('div', { class: 'note note-danger', style: 'margin-bottom: 16px' }, icon('warn'), h('p', {}, `${failed} email${failed > 1 ? 's' : ''} failed. The system retries each one up to 3 times.`)) : null,
   host);
 
