@@ -68,7 +68,7 @@ export async function report(ctx) {
   const state = await ctx.state();
   const l = myLecturer(ctx, state);
   const message = readMessage(ctx.body);
-  const courseCode = await courseCodeOfEntry(ctx.db, ctx.body.entryId);
+  const courseCode = await courseCodeOfEntry(ctx.db, ctx.body.entryId, publishedVersion(state)?.id, l.id);
   const id = newId('i');
   await ctx.db.prepare(
     `INSERT INTO issues (id, source, user_id, reporter_name, entry_id, course_code, message, status, created_at)
