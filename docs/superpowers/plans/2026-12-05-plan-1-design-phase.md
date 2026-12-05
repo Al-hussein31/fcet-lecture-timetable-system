@@ -278,7 +278,7 @@ Data rules (spec section 15): departments Computer Science and Data Science and 
   - every clash shows icon and text, not only colour;
   - keyboard: every control reachable by Tab with a visible focus ring, modals trap focus and close on Escape;
   - no text below 4.5:1 contrast (spot check with the token test values);
-  - no em dashes in any visible copy (`grep -rn "—" public/` returns nothing);
+  - no em dashes in any visible copy (`grep -rn $'\u2014' public/` returns nothing);
   - print preview of the public timetable fits one landscape page per week.
 - [ ] **Step 2: Fix every failure**, re-check, update the file.
 - [ ] **Step 3: Run** `npm test`. Expected: PASS.
