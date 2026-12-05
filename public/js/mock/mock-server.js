@@ -190,9 +190,9 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     if (!message) throw fail(400, 'Please describe the problem.');
     if (!body.programmeId || !body.level) throw fail(400, 'Please choose your programme and level.');
     const prog = db.programmes.find((x) => x.id === body.programmeId);
-    const entry = body.entryId ? Object.values(db.entries).flat().find((e) => e.id === body.entryId) : null;
+    const entry = (db.entries[published()?.id] ?? []).find((e) => e.id === body.entryId);
     const issue = { id: newId('i'), source: 'student', userId: null, reporterName: (body.name || '').trim(),
-      programme: prog?.code, level: Number(body.level), courseCode: entry ? courseCode(entry.courseId) : null, entryId: body.entryId || null,
+      programme: prog?.code, level: Number(body.level), courseCode: entry ? courseCode(entry.courseId) : null, entryId: entry?.id ?? null,
       message, status: 'open', response: null, createdAt: nowStamp() };
     db.issues.unshift(issue);
     return { ok: true, id: issue.id };
@@ -251,8 +251,8 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     if (method === 'POST' && seg[1] === 'issues') {
       const message = (body?.message || '').trim();
       if (!message) throw fail(400, 'Please describe the problem.');
-      const entry = body.entryId ? Object.values(db.entries).flat().find((e) => e.id === body.entryId) : null;
-      const issue = { id: newId('i'), source: 'lecturer', userId: ctx.user.id, reporterName: lecturer.name, courseCode: entry ? courseCode(entry.courseId) : null, entryId: body.entryId || null, message, status: 'open', response: null, createdAt: nowStamp() };
+      const entry = (db.entries[published()?.id] ?? []).find((e) => e.id === body.entryId && e.lecturerId === lecturer.id);
+      const issue = { id: newId('i'), source: 'lecturer', userId: ctx.user.id, reporterName: lecturer.name, courseCode: entry ? courseCode(entry.courseId) : null, entryId: entry?.id ?? null, message, status: 'open', response: null, createdAt: nowStamp() };
       db.issues.unshift(issue);
       return { ok: true, id: issue.id };
     }

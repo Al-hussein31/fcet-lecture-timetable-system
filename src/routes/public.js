@@ -83,7 +83,7 @@ export async function studentIssue(ctx) {
   const recent = await ctx.db.prepare('SELECT COUNT(*) AS n FROM issues WHERE ip_hash = ? AND created_at >= ?').bind(ipHash, since).first('n');
   if (recent >= REPORTS_PER_HOUR) throw fail(429, 'Too many reports from this connection. Try again later.');
 
-  const courseCode = await courseCodeOfEntry(ctx.db, b.entryId);
+  const courseCode = await courseCodeOfEntry(ctx.db, b.entryId, publishedVersion(state)?.id);
   const id = newId('i');
   await ctx.db.prepare(
     `INSERT INTO issues (id, source, user_id, reporter_name, reporter_programme, reporter_level, entry_id, course_code, message, status, created_at, ip_hash)
@@ -93,13 +93,18 @@ export async function studentIssue(ctx) {
 }
 
 /**
- * The course code of a timetable session, or null if the id is missing or unknown (an old
- * page may send an id from a version that has since changed: the report still goes through).
+ * Resolve the optional session on the report against what the caller can see. An old page
+ * may still report a problem after its timetable is replaced, without attaching the session.
  * @param {D1Database} db
  * @param {string|undefined} entryId
+ * @param {string|undefined} versionId the visible published version
+ * @param {string|null} [lecturerId] restrict lecturer reports to their own sessions
  * @returns {Promise<string|null>}
  */
-export async function courseCodeOfEntry(db, entryId) {
-  if (!entryId || typeof entryId !== 'string') return null;
-  return db.prepare('SELECT c.code FROM timetable_entries e JOIN courses c ON c.id = e.course_id WHERE e.id = ?').bind(entryId).first('code');
+export async function courseCodeOfEntry(db, entryId, versionId, lecturerId = null) {
+  if (!entryId || typeof entryId !== 'string' || !versionId) return null;
+  return db.prepare(`SELECT c.code FROM timetable_entries e JOIN courses c ON c.id = e.course_id
+    JOIN timetable_versions v ON v.id = e.version_id
+    WHERE e.id = ? AND v.id = ? AND v.status = 'published' AND (? IS NULL OR e.lecturer_id = ?)`)
+    .bind(entryId, versionId, lecturerId, lecturerId).first('code');
 }

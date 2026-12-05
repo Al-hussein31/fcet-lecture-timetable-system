@@ -115,6 +115,23 @@ test('an issue with an unknown entryId is stored with courseCode null', async ()
   assert.equal(s.status, 200);
 });
 
+test('a report from an old timetable remains open after the timetable has been replaced', async () => {
+  const { env, officer } = await setup();
+  const lecturer = await signIn(env, ...AS.lecturer);
+  const old = (await call(env, 'GET', '/api/me/timetable', undefined, lecturer)).data.sessions[0];
+  await env.DB.exec(`UPDATE timetable_versions SET status = 'superseded' WHERE id = 'v1';
+    UPDATE timetable_versions SET status = 'published' WHERE id = 'v2';`);
+  const report = { entryId: old.id, message: 'The previous timetable had a venue problem.' };
+  const staff = await call(env, 'POST', '/api/me/issues', report, lecturer);
+  const student = await call(env, 'POST', '/api/public/issues', { ...report, programmeId: 'p-sen', level: 200 });
+  assert.deepEqual([staff.status, student.status], [200, 200]);
+  const { data: issues } = await call(env, 'GET', '/api/issues', undefined, officer);
+  for (const result of [staff, student]) {
+    const issue = issues.find((i) => i.id === result.data.id);
+    assert.deepEqual([issue.status, issue.entryId, issue.courseCode], ['open', null, null]);
+  }
+});
+
 test('enabling Saturday makes it a teaching day in both the server and design preview', async () => {
   const env = makeEnv();
   const admin = await signIn(env, ...AS.admin);
