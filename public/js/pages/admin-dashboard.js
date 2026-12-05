@@ -19,7 +19,9 @@ const user = await api.requireUser('officer', 'admin', 'hod');
 renderLayout({ area: 'staff', active: 'dashboard', user });
 const main = document.getElementById('main');
 const d = await api.get('/api/dashboard');
-const editorLink = `/admin/timetable.html?version=${d.current.id}`;
+const editorLink = d.current ? `/admin/timetable.html?version=${d.current.id}` : '/admin/versions.html';
+const publication = d.published ? `Students currently see version ${d.published.no}, published ${formatDateTime(d.published.publishedAt)}.`
+  : 'No timetable has been published yet.';
 
 /** One stat tile that links to where the problem is fixed. */
 const stat = (label, value, foot, kind, href) => h('a', { class: `stat stat-link${kind ? ` is-${kind}` : ''}`, href },
@@ -29,17 +31,18 @@ const sortedRooms = [...d.roomUsage].sort((a, b) => b.percent - a.percent);
 
 setContent(main, 
   pageHeader('Dashboard', {
-    sub: `${d.term.name}. Students currently see version ${d.published.no}, published ${formatDateTime(d.published.publishedAt)}.`,
-    actions: [h('a', { class: 'btn btn-primary', href: editorLink }, `Open version ${d.current.no}`)],
+    sub: [d.term ? `${d.term.name}.` : null, publication].filter(Boolean).join(' '),
+    actions: d.current ? [h('a', { class: 'btn btn-primary', href: editorLink }, `Open version ${d.current.no}`)] : [],
   }),
 
-  h('section', { class: 'dash-current card' },
+  d.current ? h('section', { class: 'dash-current card' },
     h('div', { class: 'dash-current-main' },
       h('div', { class: 'row' }, h('h2', {}, `Version ${d.current.no}`), badge(d.current.status)),
       h('p', { class: 'muted' }, d.current.note, ` Started by ${d.current.createdByName} on ${formatDateTime(d.current.createdAt)}.`)),
     d.counts.hard
       ? h('div', { class: 'note note-danger' }, icon('warn'), h('p', {}, h('strong', {}, `${plural(d.counts.hard, 'clash', 'clashes')} to fix. `), 'A version with clashes cannot be sent to the committee.'))
-      : h('div', { class: 'note note-ok' }, icon('check'), h('p', {}, 'No clashes. This version can be submitted for approval.'))),
+      : h('div', { class: 'note note-ok' }, icon('check'), h('p', {}, 'No clashes. This version can be submitted for approval.')))
+    : h('p', { class: 'empty' }, 'There are no timetable versions for the current term.'),
 
   h('div', { class: 'stats dash-stats' },
     stat('Clashes', d.counts.hard, 'Room, lecturer or student group double-booked', d.counts.hard ? 'danger' : 'ok', `${editorLink}#clashes`),
@@ -49,7 +52,7 @@ setContent(main,
 
   h('div', { class: 'cols-3 dash-cols' },
     h('section', { class: 'card', 'aria-labelledby': 'cov-title' },
-      h('div', { class: 'card-head' }, h('h2', { id: 'cov-title' }, 'Not yet scheduled'), h('a', { href: `${editorLink}#unscheduled`, class: 'text-sm' }, 'Open in editor')),
+      h('div', { class: 'card-head' }, h('h2', { id: 'cov-title' }, 'Not yet scheduled'), d.current ? h('a', { href: `${editorLink}#unscheduled`, class: 'text-sm' }, 'Open in editor') : null),
       d.coverage.length
         ? h('ul', { class: 'list-plain dash-list' }, d.coverage.map((c) => h('li', {},
           h('span', { class: 'mono' }, c.course.code), h('span', { class: 'truncate' }, c.course.title),
