@@ -109,6 +109,15 @@ const ready = applyRoleSwitch();
 
 /** Server mode: the answer to "who is signed in", asked once per page. */
 let currentUser = null;
+let goingToLogin = false;
+
+/** Return to this page after sign-in. Concurrent API responses share one navigation. */
+function goToLogin(user) {
+  if (goingToLogin || typeof location === 'undefined' || /^\/login(?:\.html)?\/?$/.test(location.pathname)) return;
+  goingToLogin = true;
+  const denied = user ? `&denied=${encodeURIComponent(user.role)}` : '';
+  location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}${denied}`;
+}
 
 /** A short pause in mock mode so loading states can be seen and designed. */
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -149,7 +158,13 @@ async function request(method, path, body) {
     throw { status: 0, message: 'Could not reach the server. Check your internet connection and try again.' };
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw { status: res.status, message: data.error || 'Something went wrong.' };
+  if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/api/auth/')) {
+      currentUser = null;
+      goToLogin();
+    }
+    throw { status: res.status, message: data.error || 'Something went wrong.' };
+  }
   if (path === '/api/auth/login' || path === '/api/auth/logout') currentUser = null;   // ask again next time
   return data;
 }
@@ -187,8 +202,7 @@ export const api = {
     const u = await this.user();
     if (!u || (roles.length && !roles.includes(u.role))) {
       // Signed in with the wrong role: say so on the login page instead of looping back to it.
-      const denied = u ? `&denied=${encodeURIComponent(u.role)}` : '';
-      location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}${denied}`;
+      goToLogin(u);
       return new Promise(() => {}); // stop the page script while the browser navigates away
     }
     return u;
