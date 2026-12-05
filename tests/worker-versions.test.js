@@ -198,6 +198,19 @@ test('publish supersedes the old version and queues one changed email per affect
   assert.equal((await call(env, 'GET', '/api/public/meta')).data.version.no, 2);
 });
 
+test('publication rolls back when notification queueing fails', async (t) => {
+  const { env, officer, committee } = await setup();
+  await v2Submitted(env);
+  await call(env, 'POST', '/api/versions/v2/approve', {}, committee);
+  await env.DB.exec(`CREATE TRIGGER reject_notice BEFORE INSERT ON notifications
+    BEGIN SELECT RAISE(ABORT, 'Notification storage unavailable'); END`);
+  t.mock.method(console, 'error', () => {});
+  assert.equal((await call(env, 'POST', '/api/versions/v2/publish', {}, officer)).status, 500);
+  const { results } = await env.DB.prepare("SELECT status FROM timetable_versions WHERE id IN ('v1', 'v2') ORDER BY id").all();
+  assert.deepEqual(results.map((v) => v.status), ['published', 'approved']);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'version.publish' AND target = 'Version 2'").first('n'), 0);
+});
+
 test('revise copies every entry and its groups into a new draft', async () => {
   const { env, officer } = await setup();
   const r = await call(env, 'POST', '/api/versions/v1/revise', {}, officer);
