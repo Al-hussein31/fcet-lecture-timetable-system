@@ -21,6 +21,9 @@ import { readUser } from './lib/sessions.js';
 import { loadState } from './lib/store.js';
 import * as pub from './routes/public.js';
 import * as auth from './routes/auth.js';
+import * as versions from './routes/versions.js';
+import * as entries from './routes/entries.js';
+import { dashboard } from './routes/dashboard.js';
 
 const STAFF = ['officer', 'admin', 'hod', 'committee'];
 const EDITORS = ['officer', 'admin'];
@@ -47,20 +50,20 @@ const ROUTES = [
   ['GET', '/api/me/issues', ['lecturer'], later],
   ['POST', '/api/me/issues', ['lecturer'], later],
 
-  ['GET', '/api/dashboard', ['officer', 'admin', 'hod'], later],
+  ['GET', '/api/dashboard', ['officer', 'admin', 'hod'], dashboard],
 
-  ['GET', '/api/versions', STAFF, later],
-  ['GET', '/api/versions/compare', STAFF, later],
-  ['GET', '/api/versions/:id', STAFF, later],
-  ['GET', '/api/versions/:id/check', STAFF, later],
-  ['POST', '/api/versions/:id/entries', EDITORS, later],
-  ['PUT', '/api/versions/:id/entries/:entryId', EDITORS, later],
-  ['DELETE', '/api/versions/:id/entries/:entryId', EDITORS, later],
-  ['POST', '/api/versions/:id/submit', EDITORS, later],
-  ['POST', '/api/versions/:id/approve', ['committee'], later],
-  ['POST', '/api/versions/:id/reject', ['committee'], later],
-  ['POST', '/api/versions/:id/publish', EDITORS, later],
-  ['POST', '/api/versions/:id/revise', EDITORS, later],
+  ['GET', '/api/versions', STAFF, versions.list],
+  ['GET', '/api/versions/compare', STAFF, versions.compare],
+  ['GET', '/api/versions/:id', STAFF, versions.get],
+  ['GET', '/api/versions/:id/check', STAFF, versions.check],
+  ['POST', '/api/versions/:id/entries', EDITORS, entries.add],
+  ['PUT', '/api/versions/:id/entries/:entryId', EDITORS, entries.edit],
+  ['DELETE', '/api/versions/:id/entries/:entryId', EDITORS, entries.remove],
+  ['POST', '/api/versions/:id/submit', EDITORS, versions.submit],
+  ['POST', '/api/versions/:id/approve', ['committee'], versions.approve],
+  ['POST', '/api/versions/:id/reject', ['committee'], versions.reject],
+  ['POST', '/api/versions/:id/publish', EDITORS, versions.publish],
+  ['POST', '/api/versions/:id/revise', EDITORS, versions.revise],
 
   ['PUT', '/api/rooms/:id/department', ['hod', 'officer', 'admin'], later],
   ...['departments', 'programmes', 'courses', 'lecturers', 'groups', 'rooms', 'allocations'].flatMap((kind) => [
