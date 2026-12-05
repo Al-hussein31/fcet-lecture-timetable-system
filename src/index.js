@@ -24,6 +24,10 @@ import * as auth from './routes/auth.js';
 import * as versions from './routes/versions.js';
 import * as entries from './routes/entries.js';
 import { dashboard } from './routes/dashboard.js';
+import * as records from './routes/records.js';
+import * as me from './routes/me.js';
+import * as issues from './routes/issues.js';
+import * as admin from './routes/admin.js';
 
 const STAFF = ['officer', 'admin', 'hod', 'committee'];
 const EDITORS = ['officer', 'admin'];
@@ -45,10 +49,10 @@ const ROUTES = [
   ['POST', '/api/auth/register', null, auth.register],
   ['POST', '/api/auth/verify', null, auth.verify],
 
-  ['GET', '/api/me/timetable', ['lecturer'], later],
-  ['GET', '/api/me/notifications', ['lecturer'], later],
-  ['GET', '/api/me/issues', ['lecturer'], later],
-  ['POST', '/api/me/issues', ['lecturer'], later],
+  ['GET', '/api/me/timetable', ['lecturer'], me.timetable],
+  ['GET', '/api/me/notifications', ['lecturer'], me.notifications],
+  ['GET', '/api/me/issues', ['lecturer'], me.issues],
+  ['POST', '/api/me/issues', ['lecturer'], me.report],
 
   ['GET', '/api/dashboard', ['officer', 'admin', 'hod'], dashboard],
 
@@ -65,23 +69,23 @@ const ROUTES = [
   ['POST', '/api/versions/:id/publish', EDITORS, versions.publish],
   ['POST', '/api/versions/:id/revise', EDITORS, versions.revise],
 
-  ['PUT', '/api/rooms/:id/department', ['hod', 'officer', 'admin'], later],
+  ['PUT', '/api/rooms/:id/department', ['hod', 'officer', 'admin'], records.assignRoom],
   ...['departments', 'programmes', 'courses', 'lecturers', 'groups', 'rooms', 'allocations'].flatMap((kind) => [
-    ['GET', `/api/${kind}`, STAFF, later],
-    ['POST', `/api/${kind}`, EDITORS, later],
-    ['PUT', `/api/${kind}/:id`, EDITORS, later],
-    ['DELETE', `/api/${kind}/:id`, EDITORS, later],
+    ['GET', `/api/${kind}`, STAFF, records.list],
+    ['POST', `/api/${kind}`, EDITORS, records.add],
+    ['PUT', `/api/${kind}/:id`, EDITORS, records.edit],
+    ['DELETE', `/api/${kind}/:id`, EDITORS, records.deactivate],
   ]),
 
   ['GET', '/api/notifications', EDITORS, later],
-  ['GET', '/api/issues', EDITORS, later],
-  ['POST', '/api/issues', EDITORS, later],
-  ['PUT', '/api/issues/:id', EDITORS, later],
-  ['GET', '/api/settings', 'any', later],
-  ['PUT', '/api/settings', ['admin'], later],
-  ['GET', '/api/users', ['admin'], later],
-  ['PUT', '/api/users/:id', ['admin'], later],
-  ['GET', '/api/audit', ['admin', 'officer'], later],
+  ['GET', '/api/issues', EDITORS, issues.list],
+  ['POST', '/api/issues', EDITORS, issues.record],
+  ['PUT', '/api/issues/:id', EDITORS, issues.update],
+  ['GET', '/api/settings', 'any', admin.getSettings],
+  ['PUT', '/api/settings', ['admin'], admin.putSettings],
+  ['GET', '/api/users', ['admin'], admin.listUsers],
+  ['PUT', '/api/users/:id', ['admin'], admin.putUser],
+  ['GET', '/api/audit', ['admin', 'officer'], admin.audit],
 ];
 
 /**
