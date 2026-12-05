@@ -1,0 +1,34 @@
+%% Architecture: plain HTML/CSS/JS pages, one Cloudflare Worker in plain JavaScript, D1 (SQL).
+flowchart LR
+  subgraph browser["Browser (phone or computer)"]
+    direction TB
+    pages["Pages<br/>index, board, login, lecturer/*, admin/*"]
+    ui["Shared UI<br/>layout.js, ui.js, table.js, week-grid.js"]
+    api["api.js<br/>the only door to the server"]
+    sharedB["shared/<br/>time.js, clash.js, rooms.js, board.js"]
+    pages --> ui
+    pages --> api
+    pages --> sharedB
+  end
+
+  subgraph worker["Cloudflare Worker (src/)"]
+    direction TB
+    router["index.js router<br/>checks sign-in and role"]
+    routes["routes/<br/>auth, courses, rooms, timetable, versions, publish, issues, settings"]
+    lib["lib/<br/>passwords, sessions, email, audit, diff"]
+    sharedS["shared/clash.js<br/>(same file as the browser)"]
+    cron["cron.js<br/>reminders every minute"]
+    router --> routes --> lib
+    routes --> sharedS
+    cron --> lib
+  end
+
+  db[("D1 database<br/>schema.sql")]
+  assets["Static assets<br/>public/ folder"]
+  mail["Resend<br/>email service"]
+
+  api -- "fetch /api/... JSON over HTTPS" --> router
+  browser -- "GET pages, CSS, JS" --> assets
+  routes -- "SQL" --> db
+  cron -- "SQL" --> db
+  lib -- "HTTPS" --> mail

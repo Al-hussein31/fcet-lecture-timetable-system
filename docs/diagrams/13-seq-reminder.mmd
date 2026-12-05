@@ -1,0 +1,24 @@
+%% Sequence: the lecture reminders, 30 and 10 minutes before each lecture (FR-26).
+sequenceDiagram
+  participant T as Cron Trigger (every minute)
+  participant W as Worker cron.js
+  participant D as D1 database
+  participant R as Resend email API
+  actor L as Lecturer inbox
+  T->>W: scheduled(event) at 09:30 Lagos time
+  W->>W: now = Monday 09:30. Targets: 10:00 (30 min) and 09:40 (10 min)
+  W->>D: Published sessions starting at those times today
+  D-->>W: CMP 301, Lecture Hall C, Dr. Aminat Yusuf, 10:00
+  W->>D: INSERT notification (unique per lecturer, session, date, kind)
+  alt Already sent this minute
+    D-->>W: Duplicate key, skip
+  else New reminder
+    W->>R: Send "In 30 minutes: CMP 301 Operating Systems"
+    alt Email accepted
+      R-->>L: Delivered (redirect mode: to the demo inbox, lecturer named in subject)
+      W->>D: status = sent, sent_at = now
+    else Email service fails
+      R-->>W: Error
+      W->>D: status = failed, attempts + 1 (retried next minute, up to 3 times)
+    end
+  end

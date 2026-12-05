@@ -1,0 +1,18 @@
+%%{init: {"flowchart": {"rankSpacing": 34, "nodeSpacing": 34}}}%%
+%% Activity diagram: how the officer prepares a timetable with the system.
+flowchart TB
+  start([Start of semester]) --> prep[Check records are up to date, then create a draft<br/>or a revision of the published version.<br/>General courses are already at their fixed times.]
+  prep --> pick[Pick an unscheduled course from the coverage list]
+  pick --> place[Choose groups, lecturer, day, time and a ranked room]
+  place --> chk{Hard clash?}
+  chk -- "yes: refused with the reason" --> place
+  chk -- no --> warn{Warning?}
+  warn -- "change it" --> place
+  warn -- "none, or accept it" --> saved[Session saved]
+  saved --> more{Courses still unscheduled?}
+  more -- yes --> pick
+  more -- no --> submit[Submit to the Timetable Committee]
+  submit --> rev{Committee decision}
+  rev -- "rejected: read comments, create a revision" --> pick
+  rev -- approved --> publish[Publish: students see it, affected lecturers are emailed]
+  publish --> stop([Timetable in use; reminders run every day])
