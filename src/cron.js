@@ -16,7 +16,7 @@
  * Implements: FR-26 (reminders before each lecture), NFR-15; spec section 12.
  */
 import { loadState, loadEntries, sessionsOf, publishedVersion } from './lib/store.js';
-import { queueEmails, deliverPending } from './lib/email.js';
+import { emailStatements, deliverPending } from './lib/email.js';
 import { lagosNow, DAY_NAMES, formatRange, toHHMM } from '../public/js/shared/time.js';
 
 /**
@@ -57,7 +57,7 @@ export async function runReminders(env, now) {
   }
   // INSERT OR IGNORE: a reminder already queued for this lecturer, session, date and kind is skipped.
   const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifications').first('n');
-  await queueEmails(env.DB, mails);
+  if (mails.length) await env.DB.batch(emailStatements(env.DB, mails));
   const after = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifications').first('n');
   return { queued: after - before };
 }

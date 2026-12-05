@@ -174,6 +174,18 @@ test('register creates a pending user and a verify email whose body holds the ac
   assert.match(n.body, /https:\/\/lts\.test\/verify\.html\?token=[0-9a-f]{64}/);
 });
 
+test('registration rolls back when activation mail queueing fails', async (t) => {
+  const env = makeEnv();
+  const l = await lecturerWithoutAccount(env);
+  await env.DB.exec(`CREATE TRIGGER reject_notice BEFORE INSERT ON notifications
+    BEGIN SELECT RAISE(ABORT, 'Notification storage unavailable'); END`);
+  t.mock.method(console, 'error', () => {});
+  const result = await call(env, 'POST', '/api/auth/register', { staffId: l.staff_id, email: l.email, password: 'ExamplePassword2026' });
+  assert.equal(result.status, 500);
+  assert.equal(await env.DB.prepare('SELECT id FROM users WHERE lecturer_id = ?').bind(l.id).first('id'), null);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'user.register' AND target = ?").bind(l.staff_id).first('n'), 0);
+});
+
 test('register refuses unknown staff IDs, other email domains, short passwords and existing accounts', async () => {
   const env = makeEnv();
   const l = await lecturerWithoutAccount(env);

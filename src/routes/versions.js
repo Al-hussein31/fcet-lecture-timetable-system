@@ -18,7 +18,7 @@
 import { fail } from '../lib/respond.js';
 import { newId } from '../lib/ids.js';
 import { logStatement } from '../lib/audit.js';
-import { queueEmails, deliverPending } from '../lib/email.js';
+import { emailStatements, deliverPending } from '../lib/email.js';
 import { loadEntries, sessionsOf, publishedVersion, checkContext } from '../lib/store.js';
 import { checkSessions } from '../../public/js/shared/clash.js';
 import { compareSessions, affectedLecturers } from '../../public/js/shared/diff.js';
@@ -162,8 +162,7 @@ export async function publish(ctx) {
     ctx.db.prepare("UPDATE timetable_versions SET status = 'published', published_at = ? WHERE id = ? AND status = 'approved'").bind(lagosStamp(), v.id),
     logStatement(ctx.db, ctx.user, 'version.publish', `Version ${v.no}`, `Published. ${mails.length} lecturers notified`),
   );
-  await ctx.db.batch(statements);
-  await queueEmails(ctx.db, mails);
+  await ctx.db.batch([...statements, ...emailStatements(ctx.db, mails)]);
   ctx.waitUntil(deliverPending(ctx.db, ctx.env, state.settings));   // the rest go with the next minute's job
   return { ok: true, notified: mails.length };
 }

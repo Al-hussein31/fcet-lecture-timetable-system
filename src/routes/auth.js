@@ -18,7 +18,7 @@ import { newId } from '../lib/ids.js';
 import { hashPassword, verifyPassword, randomToken, sha256 } from '../lib/passwords.js';
 import { createSession, clearCookie, endSession } from '../lib/sessions.js';
 import { logStatement } from '../lib/audit.js';
-import { queueEmail, deliverPending } from '../lib/email.js';
+import { emailStatements, deliverPending } from '../lib/email.js';
 import { lagosStamp } from '../../public/js/shared/time.js';
 
 /** Used when the username does not exist, so a wrong username takes as long as a wrong password. */
@@ -84,13 +84,16 @@ export async function register(ctx) {
     : db.prepare(`INSERT INTO users (id, username, display_name, email, password_hash, salt, role, lecturer_id, department_id, status, verify_token_hash, verify_expires_at, created_at)
                   VALUES (?, ?, ?, ?, ?, ?, 'lecturer', ?, ?, 'pending', ?, ?, ?)`)
       .bind(id, lecturer.staffId, lecturer.name, email, hash, salt, lecturer.id, lecturer.departmentId, tokenHash, expires, lagosStamp());
-  await db.batch([save, logStatement(db, { id }, 'user.register', lecturer.staffId, 'Registered, waiting for email confirmation')]);
-
   const link = `${new URL(ctx.request.url).origin}/verify.html?token=${token}`;
-  await queueEmail(db, {
+  const mail = {
     lecturerId: lecturer.id, kind: 'verify', recipient: email, subject: 'Activate your timetable account',
     body: `Dear ${lecturer.name},\n\nPlease confirm this is your university email to activate your FCET timetable account:\n${link}\n\nThe link works once and expires in 24 hours. If you did not register, ignore this email.`,
-  });
+  };
+  await db.batch([
+    save,
+    logStatement(db, { id }, 'user.register', lecturer.staffId, 'Registered, waiting for email confirmation'),
+    ...emailStatements(db, [mail]),
+  ]);
   // Send it now, after the answer goes back, instead of waiting for the next minute's job.
   ctx.waitUntil(deliverPending(db, ctx.env, state.settings));
   return { ok: true };
