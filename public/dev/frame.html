@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  dev/frame.html (design check tool, not part of the product)
+  Shows any page inside a frame of an exact width, so phone layouts can be checked on a desktop:
+  /dev/frame.html?w=390&src=/index.html
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Frame check</title>
+  <style>body { margin: 0; background: #ddd; } iframe { border: 0; display: block; background: #fff; }</style>
+</head>
+<body>
+  <iframe id="f" title="Page under test"></iframe>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const f = document.getElementById('f');
+    f.style.width = (q.get('w') || 390) + 'px';
+    f.style.height = (q.get('h') || 844) + 'px';
+    f.src = q.get('src');
+    // After the page loads, grow the frame to the page's full height so a screenshot shows it all.
+    f.addEventListener('load', () => setTimeout(() => {
+      if (q.get('full') !== '0') f.style.height = f.contentDocument.documentElement.scrollHeight + 'px';
+      document.body.dataset.ready = '1';
+    }, 600));
+  </script>
+</body>
+</html>
