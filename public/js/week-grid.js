@@ -1,0 +1,202 @@
+/**
+ * week-grid.js
+ *
+ * What it does: draws a list of sessions as a weekly timetable, like a printed timetable sheet:
+ * days across the top, times down the side, one coloured card per lecture.
+ * On phones the same sessions can be drawn as a simple list for one day (renderDayList).
+ *
+ * The positioning maths:
+ *   - Each grid row is one "step" (30 minutes) and is --row-h pixels tall.
+ *   - A card's top    = (start - dayStart) / step * rowHeight
+ *   - A card's height = (end - start)      / step * rowHeight
+ *   - Cards that overlap (clashes) share the column in lanes, worked out by layoutDay().
+ *
+ * Used by: the public timetable, the lecturer timetable, the editor and the committee review.
+ * Implements: FR-12, FR-23 (viewing), FR-15 to FR-17 (clashes shown with icon and text), NFR-01, NFR-10.
+ */
+import { layoutDay } from './shared/grid-layout.js';
+import { toHHMM, DAY_NAMES, DAY_SHORT, formatRange } from './shared/time.js';
+
+/** Height of one grid row (one step) in pixels. Must match --row-h in grid.css. */
+const ROW_H = 28;
+
+/** Small warning triangle icon, so a clash is never shown by colour alone. */
+const ICON_WARN = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 1.5 15 14H1L8 1.5Zm-.75 4.5v4h1.5V6h-1.5Zm0 5.25v1.5h1.5v-1.5h-1.5Z"/></svg>';
+
+/**
+ * Create an element with a class and optional text, in one line.
+ * @param {string} tag
+ * @param {string} [className]
+ * @param {string} [text]
+ * @returns {HTMLElement}
+ */
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+/**
+ * The full description of a session, used for the tooltip and for screen readers.
+ * @param {object} s Session
+ * @returns {string}
+ */
+export function describeSession(s) {
+  const groups = s.groups.map((g) => g.label).join(', ');
+  const kind = s.kind === 'practical' ? 'Practical' : 'Lecture';
+  return `${s.course.code} ${s.course.title}. ${kind}, ${DAY_NAMES[s.day]} ${formatRange(s.start, s.end)}. ` +
+    `${s.room.name}. ${s.lecturer.name}. ${groups}.`;
+}
+
+/**
+ * Build one session card.
+ * @param {object} s Session
+ * @param {{clash:boolean, warn:boolean, label?:Function, onClick?:Function}} o
+ * @returns {HTMLElement}
+ */
+function sessionCard(s, o) {
+  const card = el(o.onClick ? 'button' : 'div', `wg-card prog-${s.programme.toLowerCase()}`);
+  if (o.onClick) { card.type = 'button'; card.addEventListener('click', () => o.onClick(s)); }
+  if (s.kind === 'practical') card.classList.add('is-practical');
+  if (o.clash) card.classList.add('is-clash');
+  else if (o.warn) card.classList.add('is-warn');
+
+  const full = describeSession(s);
+  card.title = full;
+  card.setAttribute('aria-label', (o.clash ? 'Clash. ' : o.warn ? 'Needs checking. ' : '') + full);
+
+  const top = el('span', 'wg-card-top');
+  top.append(el('span', 'wg-code', s.course.code));
+  if (o.clash) { const f = el('span', 'wg-flag'); f.innerHTML = `${ICON_WARN}Clash`; top.append(f); }
+  else if (o.warn) { const f = el('span', 'wg-flag'); f.innerHTML = `${ICON_WARN}Check`; top.append(f); }
+  else if (s.kind === 'practical') top.append(el('span', 'wg-kind', 'Lab'));
+  card.append(top);
+
+  card.append(el('span', 'wg-title', s.course.title));
+  card.append(el('span', 'wg-meta', o.label ? o.label(s) : s.room.name));
+  card.append(el('span', 'wg-meta wg-meta-2', s.lecturer.name));
+  return card;
+}
+
+/**
+ * Draw sessions as a week grid inside `container` (replaces its contents).
+ *
+ * @param {HTMLElement} container
+ * @param {object[]} sessions Session[]
+ * @param {object} opts
+ * @param {number[]} opts.days days to show, for example [1,2,3,4,5]. Saturday is added automatically if a session falls on it.
+ * @param {number} opts.dayStart first time shown, minutes (480 = 08:00)
+ * @param {number} opts.dayEnd last time shown, minutes (1080 = 18:00)
+ * @param {number} opts.step minutes per row (30)
+ * @param {{day,start,end,label}[]} [opts.blocked] shaded times such as the Friday prayer block
+ * @param {Set<string>} [opts.clashIds] ids of sessions in a hard clash (shown red with "Clash")
+ * @param {Set<string>} [opts.warnIds] ids of sessions with a warning (shown amber with "Check")
+ * @param {(day:number, minutes:number) => void} [opts.onSlotClick] called when an empty slot is clicked
+ * @param {(s:object) => void} [opts.onSessionClick] called when a card is clicked
+ * @param {(s:object) => string} [opts.label] what the third line of a card says (default: room name)
+ * @param {string} [opts.emptyMessage]
+ */
+export function renderWeekGrid(container, sessions, opts) {
+  const { dayStart, dayEnd, step } = opts;
+  const clashIds = opts.clashIds || new Set();
+  const warnIds = opts.warnIds || new Set();
+  const days = [...opts.days];
+  if (sessions.some((s) => s.day === 6) && !days.includes(6)) days.push(6); // show Saturday only if used
+  const rows = (dayEnd - dayStart) / step;
+
+  container.replaceChildren();
+  const scroll = el('div', 'wg-scroll');
+  const grid = el('div', 'wg');
+  grid.style.setProperty('--days', days.length);
+  grid.style.setProperty('--rows', rows);
+  grid.setAttribute('role', 'region');
+  grid.setAttribute('aria-label', 'Weekly timetable');
+
+  // Header row: an empty corner, then one heading per day.
+  grid.append(el('div', 'wg-corner'));
+  for (const d of days) {
+    const h = el('div', 'wg-dayhead');
+    h.append(el('span', 'wg-dayhead-long', DAY_NAMES[d]), el('span', 'wg-dayhead-short', DAY_SHORT[d]));
+    grid.append(h);
+  }
+
+  // Time column: a label on every full hour.
+  const times = el('div', 'wg-times');
+  for (let m = dayStart; m < dayEnd; m += step) {
+    const t = el('div', 'wg-time', m % 60 === 0 ? toHHMM(m) : '');
+    times.append(t);
+  }
+  grid.append(times);
+
+  // One column per day.
+  for (const d of days) {
+    const col = el('div', 'wg-col');
+    col.dataset.day = d;
+
+    for (const b of (opts.blocked || []).filter((x) => x.day === d)) {
+      const band = el('div', 'wg-blocked');
+      band.style.top = `${((b.start - dayStart) / step) * ROW_H}px`;
+      band.style.height = `${((b.end - b.start) / step) * ROW_H}px`;
+      band.append(el('span', 'wg-blocked-label', b.label));
+      col.append(band);
+    }
+
+    if (opts.onSlotClick) {
+      col.classList.add('is-editable');
+      col.addEventListener('click', (ev) => {
+        if (ev.target !== col) return;                    // clicks on cards are handled by the card
+        const y = ev.clientY - col.getBoundingClientRect().top;
+        const minutes = dayStart + Math.floor(y / ROW_H) * step;
+        opts.onSlotClick(d, minutes);
+      });
+    }
+
+    for (const { session: s, lane, lanes } of layoutDay(sessions.filter((x) => x.day === d))) {
+      const card = sessionCard(s, { clash: clashIds.has(s.id), warn: warnIds.has(s.id), label: opts.label, onClick: opts.onSessionClick });
+      card.style.top = `${((s.start - dayStart) / step) * ROW_H}px`;
+      card.style.height = `${((s.end - s.start) / step) * ROW_H - 2}px`;
+      card.style.left = `calc(${(lane / lanes) * 100}% + 2px)`;
+      card.style.width = `calc(${100 / lanes}% - 4px)`;
+      card.dataset.id = s.id;
+      if ((s.end - s.start) <= 60) card.classList.add('is-short');
+      col.append(card);
+    }
+    grid.append(col);
+  }
+
+  scroll.append(grid);
+  container.append(scroll);
+  if (!sessions.length) {
+    container.append(el('p', 'wg-empty', opts.emptyMessage || 'No lectures scheduled for this selection.'));
+  }
+}
+
+/**
+ * Draw one day's sessions as a simple list (used on phones instead of the grid).
+ * @param {HTMLElement} container
+ * @param {object[]} sessions Session[] (any days; only `opts.day` is shown)
+ * @param {{day:number, clashIds?:Set<string>, warnIds?:Set<string>, onSessionClick?:Function, emptyMessage?:string}} opts
+ */
+export function renderDayList(container, sessions, opts) {
+  const list = sessions.filter((s) => s.day === opts.day).sort((a, b) => a.start - b.start);
+  container.replaceChildren();
+  if (!list.length) {
+    container.append(el('p', 'wg-empty', opts.emptyMessage || `No lectures on ${DAY_NAMES[opts.day]}.`));
+    return;
+  }
+  const ol = el('ol', 'dl');
+  for (const s of list) {
+    const li = el('li', 'dl-item');
+    const when = el('div', 'dl-when');
+    when.append(el('span', 'dl-start', toHHMM(s.start)), el('span', 'dl-end', toHHMM(s.end)));
+    const card = sessionCard(s, {
+      clash: opts.clashIds?.has(s.id), warn: opts.warnIds?.has(s.id), onClick: opts.onSessionClick,
+      label: (x) => `${x.room.name}, ${x.groups.map((g) => g.label).join(', ')}`,
+    });
+    card.classList.add('dl-card');
+    li.append(when, card);
+    ol.append(li);
+  }
+  container.append(ol);
+}
