@@ -21,3 +21,36 @@
 .sg-type { display: grid; grid-template-columns: 1fr max-content; gap: var(--s-2) var(--s-5); align-items: baseline; }
 .sg-type > * { margin: 0; }
 @media (max-width: 640px) { .sg-type { grid-template-columns: 1fr; } }
+
+/* ============================================================ public timetable (index.html) */
+.pt-head { margin-bottom: var(--s-4); }
+/* Controls: "view by" switch on the first line, the actual choices on the second */
+.pt-controls { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); padding: var(--s-4) var(--s-5); margin-bottom: var(--s-5); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-3); }
+.pt-filters { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; width: 100%; }
+.pt-select { margin: 0; min-width: min(320px, 100%); }
+
+/* Programme "line" buttons: each one wears its programme colour, like lines on a transit map */
+.pt-lines { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.pt-line {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  padding: 6px 14px 6px 6px; border-radius: 999px; cursor: pointer;
+  background: var(--c-surface); border: 1.5px solid var(--c-line-strong); color: var(--c-text);
+  font-weight: 600; font-size: var(--t-sm);
+}
+.pt-line-code { font-family: var(--font-mono); font-size: 12px; padding: 3px 8px; border-radius: 999px; color: var(--prog); background: var(--prog-tint); }
+.pt-line:hover { border-color: var(--prog); }
+.pt-line[aria-pressed="true"] { background: var(--prog); border-color: var(--prog); color: #fff; }
+.pt-line[aria-pressed="true"] .pt-line-code { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+.pt-title { margin-bottom: var(--s-3); }
+.pt-days { margin-bottom: var(--s-4); display: flex; }
+.pt-days button { flex: 1; }
+.pt-print-title { font-weight: 700; margin-bottom: 8px; }
+.report-form .note { margin-bottom: var(--s-4); }
+
+@media (max-width: 720px) {
+  .pt-controls { padding: var(--s-3); gap: var(--s-3); }
+  .pt-line-name { display: none; }
+  .pt-line { padding: 4px; }
+  .pt-filters { gap: var(--s-3); }
+}

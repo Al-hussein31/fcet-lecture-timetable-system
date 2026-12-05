@@ -100,6 +100,7 @@ function sessionCard(s, o) {
  * @param {(s:object) => void} [opts.onSessionClick] called when a card is clicked
  * @param {(s:object) => string} [opts.label] what the third line of a card says (default: room name)
  * @param {string} [opts.emptyMessage]
+ * @param {{day:number, minutes:number}} [opts.now] if given, today's column is tinted and a line marks the current time
  */
 export function renderWeekGrid(container, sessions, opts) {
   const { dayStart, dayEnd, step } = opts;
@@ -120,7 +121,7 @@ export function renderWeekGrid(container, sessions, opts) {
   // Header row: an empty corner, then one heading per day.
   grid.append(el('div', 'wg-corner'));
   for (const d of days) {
-    const h = el('div', 'wg-dayhead');
+    const h = el('div', `wg-dayhead${opts.now?.day === d ? ' is-today' : ''}`);
     h.append(el('span', 'wg-dayhead-long', DAY_NAMES[d]), el('span', 'wg-dayhead-short', DAY_SHORT[d]));
     grid.append(h);
   }
@@ -135,8 +136,16 @@ export function renderWeekGrid(container, sessions, opts) {
 
   // One column per day.
   for (const d of days) {
-    const col = el('div', 'wg-col');
+    const col = el('div', `wg-col${opts.now?.day === d ? ' is-today' : ''}`);
     col.dataset.day = d;
+
+    // The "now" line: only on today's column and only during the teaching day.
+    if (opts.now?.day === d && opts.now.minutes >= dayStart && opts.now.minutes < dayEnd) {
+      const line = el('div', 'wg-now');
+      line.style.top = rows((opts.now.minutes - dayStart) / step);
+      line.append(el('span', 'wg-now-label', toHHMM(opts.now.minutes)));
+      col.append(line);
+    }
 
     for (const b of (opts.blocked || []).filter((x) => x.day === d)) {
       const band = el('div', 'wg-blocked');

@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  board.html: "Now and next", a departure-board style screen for a TV in the faculty lobby.
+  Shows, for every room, the lecture happening now and the next one today. Updates every minute.
+  Demo tip: add ?at=2026-12-07T10:15 to the address to show any moment (Lagos time).
+  Built by js/pages/board.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Now and next | FCET Lecture Timetable</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/board.css">
+</head>
+<body class="board-body">
+  <main id="main" class="board" aria-live="polite"></main>
+  <script type="module" src="/js/pages/board.js"></script>
+</body>
+</html>

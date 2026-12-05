@@ -63,6 +63,13 @@
 .wg-col.is-editable { cursor: copy; }
 .wg-col.is-editable:hover { background-color: rgba(31, 107, 58, 0.025); }
 
+/* Today: a faint crest-blue column and a green "now" line (red is kept for clashes) */
+.wg-dayhead.is-today { color: var(--c-brand); box-shadow: inset 0 -3px 0 var(--c-crest-green); }
+.wg-col.is-today { background-color: color-mix(in srgb, var(--c-crest-blue) 18%, transparent); }
+.wg-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--c-crest-green); z-index: 5; pointer-events: none; }
+.wg-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-crest-green); }
+.wg-now-label { position: absolute; right: 4px; top: -18px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--c-brand); background: var(--c-surface); padding: 0 4px; border-radius: 4px; }
+
 /* Blocked time, for example the Friday prayer block: hatched so it reads as "not available" */
 .wg-blocked {
   position: absolute; left: 0; right: 0; z-index: 0;
