@@ -114,12 +114,13 @@ export function sessionsOf(state, entries, versionId) {
 }
 
 /**
- * The published version of the current term, or null when nothing is published yet.
+ * The published version of the requested term, or the current term by default.
  * @param {object} state
+ * @param {string} [termId]
  * @returns {object|null}
  */
-export function publishedVersion(state) {
-  return state.versions.find((v) => v.status === 'published' && v.termId === state.term?.id) ?? null;
+export function publishedVersion(state, termId = state.term?.id) {
+  return state.versions.find((v) => v.status === 'published' && v.termId === termId) ?? null;
 }
 
 /**

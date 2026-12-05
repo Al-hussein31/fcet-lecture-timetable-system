@@ -124,7 +124,9 @@ export async function publish(ctx) {
   const state = await ctx.state();
   const v = findVersion(state, ctx.params.id);
   if (v.status !== 'approved') throw fail(409, 'Only an approved version can be published (FR-21).');
-  const old = publishedVersion(state);
+  const old = publishedVersion(state, v.termId);
+  const termName = state.term?.id === v.termId ? state.term.name
+    : await ctx.db.prepare('SELECT name FROM terms WHERE id = ?').bind(v.termId).first('name');
   const fresh = await versionSessions(ctx, state, v.id);
   const lecturerById = new Map(state.lecturers.map((l) => [l.id, l]));
   const mails = [];
@@ -143,7 +145,7 @@ export async function publish(ctx) {
       ];
       mails.push({ lecturerId: lid, kind: 'changed', versionId: v.id, recipient: l.email,
         subject: `Timetable updated: version ${v.no}`,
-        body: `Dear ${l.name},\n\nThe faculty timetable (${state.term?.name ?? ''}) has been updated. Your changes:\n\n${lines.join('\n')}\n\nOpen My timetable to see your full week.` });
+        body: `Dear ${l.name},\n\nThe faculty timetable (${termName}) has been updated. Your changes:\n\n${lines.join('\n')}\n\nOpen My timetable to see your full week.` });
     }
   } else {
     // The first timetable of the term: everyone who teaches gets their list.
@@ -151,7 +153,7 @@ export async function publish(ctx) {
       const mine = fresh.filter((s) => s.lecturer.id === l.id);
       if (!mine.length) continue;
       mails.push({ lecturerId: l.id, kind: 'published', versionId: v.id, recipient: l.email,
-        subject: `Timetable published: ${state.term?.name ?? ''} (version ${v.no})`,
+        subject: `Timetable published: ${termName} (version ${v.no})`,
         body: `Dear ${l.name},\n\nThe faculty timetable has been published. You have ${mine.length} teaching sessions each week:\n\n${mine.map(line).join('\n')}\n\nOpen My timetable to see your week.` });
     }
   }
