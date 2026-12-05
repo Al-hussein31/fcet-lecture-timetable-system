@@ -28,7 +28,7 @@ const isOfficer = user.role === 'officer' || user.role === 'admin';
 let versions = await api.get('/api/versions');
 // The version in the address if it exists, otherwise the newest one.
 const wantedV = new URLSearchParams(location.search).get('v');
-let selectedId = versions.some((v) => v.id === wantedV) ? wantedV : versions[0].id;
+let selectedId = versions.some((v) => v.id === wantedV) ? wantedV : versions[0]?.id;
 /** A version's number from its id, using the list (ids are never parsed). */
 const noOf = (id) => versions.find((v) => v.id === id)?.no ?? '?';
 
@@ -128,6 +128,10 @@ function compareBox(v) {
 async function draw() {
   drawList();
   const v = versions.find((x) => x.id === selectedId);
+  if (!v) {
+    setContent(detailHost, h('p', { class: 'empty' }, 'No timetable versions yet.'));
+    return;
+  }
   const buttons = await actions(v);
   setContent(detailHost, 
     h('section', { class: 'card' },
