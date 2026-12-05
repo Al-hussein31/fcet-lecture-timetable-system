@@ -8,9 +8,23 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mockHandle, resetMock } from '../public/js/mock/mock-server.js';
+import { exportState, importState, mockHandle, resetMock } from '../public/js/mock/mock-server.js';
 
 const officer = { id: 'u-officer', name: 'Dr. Rasheed Adebisi', role: 'officer' };
+
+test('the design preview supports a timetable with no published version', async (t) => {
+  resetMock();
+  t.after(resetMock);
+  const state = JSON.parse(exportState());
+  state.versions.find((v) => v.status === 'published').status = 'superseded';
+  importState(JSON.stringify(state));
+  const lecturer = { id: 'u-l02', lecturerId: 'l02', role: 'lecturer' };
+  assert.equal((await mockHandle('GET', '/api/public/meta')).version, null);
+  assert.deepEqual((await mockHandle('GET', '/api/public/timetable')).sessions, []);
+  assert.deepEqual((await mockHandle('GET', '/api/public/board')).sessions, []);
+  assert.deepEqual((await mockHandle('GET', '/api/me/timetable', null, { user: lecturer })).sessions, []);
+  assert.equal((await mockHandle('GET', '/api/dashboard', null, { user: officer })).published, null);
+});
 
 test('public timetable filtered by programme and level returns only that group, as Sessions', async () => {
   resetMock();

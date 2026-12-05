@@ -114,6 +114,12 @@ function requireRole(ctx, ...roles) {
 
 const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
 const published = () => db.versions.find((v) => v.status === 'published');
+
+/** Publication summary used by public metadata and the staff dashboard. */
+function publishedSummary() {
+  const v = published();
+  return v ? { id: v.id, no: v.no, publishedAt: v.publishedAt } : null;
+}
 /** Expand a version's entries using the LIVE records, so new courses and rooms show up at once. */
 const sessionsOf = (versionId) => {
   const look = makeLookup(db);
@@ -164,10 +170,9 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
 
   /* Public pages, no login (FR-23, FR-29 for students) */
   if (method === 'GET' && p === '/api/public/meta') {
-    const v = published();
     return {
       term: { id: D.term.id, name: D.term.name },
-      version: { id: v.id, no: v.no, publishedAt: v.publishedAt },
+      version: publishedSummary(),
       programmes: db.programmes.map((x) => ({ id: x.id, code: x.code, name: x.name, department: db.departments.find((d) => d.id === x.departmentId).name })),
       levels: [100, 200, 300, 400],
       rooms: db.rooms.map((r) => ({ id: r.id, name: r.name })),
@@ -176,14 +181,14 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     };
   }
   if (method === 'GET' && p === '/api/public/timetable') {
-    let list = sessionsOf(published().id);
+    let list = sessionsOf(published()?.id);
     if (q.programme && q.level) list = list.filter((s) => s.groups.some((g) => g.programme === q.programme && g.level === Number(q.level)));
     else if (q.room) list = list.filter((s) => s.room.id === q.room);
     else if (q.lecturer) list = list.filter((s) => s.lecturer.id === q.lecturer);
     return { sessions: list };
   }
   if (method === 'GET' && p === '/api/public/board') {
-    return { rooms: db.rooms.filter((r) => !r.isExternal), sessions: sessionsOf(published().id) };
+    return { rooms: db.rooms.filter((r) => !r.isExternal), sessions: sessionsOf(published()?.id) };
   }
   if (method === 'POST' && p === '/api/public/issues') {
     const message = (body?.message || '').trim();
@@ -238,7 +243,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     requireRole(ctx, 'lecturer');
     const lecturer = find(db.lecturers, ctx.user.lecturerId, 'Lecturer');
     if (method === 'GET' && seg[1] === 'timetable') {
-      const sessions = sessionsOf(published().id).filter((s) => s.lecturer.id === lecturer.id);
+      const sessions = sessionsOf(published()?.id).filter((s) => s.lecturer.id === lecturer.id);
       const courses = db.allocations.filter((a) => a.lecturerId === lecturer.id).map((a) => db.courses.find((c) => c.id === a.courseId));
       return {
         lecturer: { staffId: lecturer.staffId, name: lecturer.name, email: lecturer.email, department: db.departments.find((d) => d.id === lecturer.departmentId).name, specialisation: lecturer.specialisation },
@@ -260,17 +265,17 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
 
   /* Staff dashboard (FR-11, FR-18) */
   if (method === 'GET' && p === '/api/dashboard') {
-    const current = versionList()[0];
-    const check = checkVersion(current.id);
+    const current = versionList()[0] ?? null;
+    const check = checkVersion(current?.id);
     const required = db.courses.reduce((n, c) => n + (c.theoryHours + c.practicalHours) * 60, 0);
     const missing = check.coverage.reduce((n, c) => n + (c.requiredMinutes - c.scheduledMinutes), 0);
     const teachingMinutes = teachingDaysOf(db.settings).length * (db.settings.dayEnd - db.settings.dayStart);
     const used = {};
-    for (const s of sessionsOf(current.id)) used[s.room.id] = (used[s.room.id] || 0) + (s.end - s.start);
+    for (const s of sessionsOf(current?.id)) used[s.room.id] = (used[s.room.id] || 0) + (s.end - s.start);
     return {
       term: { id: D.term.id, name: D.term.name },
       current,
-      published: { id: published().id, no: published().no, publishedAt: published().publishedAt },
+      published: publishedSummary(),
       counts: { hard: check.hard.length, warnings: check.warnings.length, unscheduled: check.coverage.length },
       coveragePercent: Math.round(((required - missing) / required) * 100),
       roomUsage: db.rooms.filter((r) => !r.isExternal).map((r) => ({ room: { id: r.id, name: r.name, type: r.type }, percent: Math.round(((used[r.id] || 0) / teachingMinutes) * 100) })),
