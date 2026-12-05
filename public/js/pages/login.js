@@ -15,7 +15,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout } from '../layout.js';
-import { h, icon } from '../ui.js';
+import { h, icon, setContent } from '../ui.js';
 
 renderLayout({ area: 'public', active: null });
 const main = document.getElementById('main');
@@ -44,7 +44,7 @@ const form = h('form', { class: 'auth-form', novalidate: true, onsubmit: signIn 
 
 const demoHost = h('section', { class: 'demo-accounts', 'aria-labelledby': 'demo-title' });
 
-main.replaceChildren(h('div', { class: 'auth' },
+setContent(main, h('div', { class: 'auth' },
   h('aside', { class: 'auth-side' },
     h('img', { src: '/img/crest.png', alt: 'Al-Hikmah University crest', class: 'auth-crest', width: '160', height: '144' }),
     h('h1', { class: 'auth-title' }, 'Lecture Timetable'),
@@ -78,7 +78,7 @@ async function signIn(e) {
   e.preventDefault();
   error.hidden = true;
   if (!username.value.trim() || !password.value) {
-    error.replaceChildren(icon('warn'), h('p', {}, 'Enter your staff ID or username and your password.'));
+    setContent(error, icon('warn'), h('p', {}, 'Enter your staff ID or username and your password.'));
     error.hidden = false;
     return;
   }
@@ -88,7 +88,7 @@ async function signIn(e) {
     const { user } = await api.post('/api/auth/login', { username: username.value.trim(), password: password.value });
     location.href = next && next.startsWith('/') ? next : HOME[user.role];
   } catch (err) {
-    error.replaceChildren(icon('warn'), h('p', {}, err.message));
+    setContent(error, icon('warn'), h('p', {}, err.message));
     error.hidden = false;
     submit.disabled = false;
     submit.textContent = 'Sign in';

@@ -276,8 +276,8 @@ th[aria-sort="descending"] .th-sort::after { content: " \2191"; }
 
 /* ============================================================ layout helpers */
 
-.stack { display: grid; gap: var(--s-4); }
-.stack-lg { display: grid; gap: var(--s-6); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+.stack-lg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
 .row { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-5); align-items: start; }
 .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }

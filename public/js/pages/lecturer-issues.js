@@ -10,7 +10,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
-import { h, icon, badge, toast, formatDateTime, emptyState } from '../ui.js';
+import { h, icon, badge, toast, formatDateTime, emptyState, setContent } from '../ui.js';
 import { DAY_SHORT, formatRange } from '../shared/time.js';
 
 const user = await api.requireUser('lecturer');
@@ -29,13 +29,13 @@ const message = h('textarea', { id: 'li-msg', name: 'message', class: 'textarea'
 const form = h('form', { class: 'card', novalidate: true, onsubmit: async (e) => {
   e.preventDefault();
   error.hidden = true;
-  if (!message.value.trim()) { error.hidden = false; error.replaceChildren(icon('warn'), 'Describe the problem before sending.'); message.focus(); return; }
+  if (!message.value.trim()) { error.hidden = false; setContent(error, icon('warn'), 'Describe the problem before sending.'); message.focus(); return; }
   try {
     await api.post('/api/me/issues', { entryId: session.value || null, message: message.value.trim() });
     toast('Report sent to the timetable officer');
     form.reset();
     await drawReports();
-  } catch (err) { error.hidden = false; error.replaceChildren(icon('warn'), err.message); }
+  } catch (err) { error.hidden = false; setContent(error, icon('warn'), err.message); }
 } },
 h('h2', {}, 'Report a problem'),
 h('div', { class: 'field' }, h('label', { for: 'li-session' }, 'Which lecture?'), session),
@@ -43,7 +43,7 @@ h('div', { class: 'field' }, h('label', { for: 'li-msg' }, 'What is wrong?'), me
 error,
 h('div', { class: 'form-actions' }, h('button', { type: 'submit', class: 'btn btn-primary' }, 'Send report')));
 
-main.replaceChildren(
+setContent(main, 
   pageHeader('Report an issue', { sub: 'Tell the timetable officer about a clash, a wrong room or a missing course. You will see the reply here.' }),
   h('div', { class: 'cols-2' },
     form,
@@ -55,7 +55,7 @@ main.replaceChildren(
 async function drawReports() {
   const list = await api.get('/api/me/issues');
   if (!list.length) { emptyState(reportsHost, 'You have not reported anything yet.'); return; }
-  reportsHost.replaceChildren(h('ul', { class: 'list-plain report-list' }, list.map((i) => h('li', {},
+  setContent(reportsHost, h('ul', { class: 'list-plain report-list' }, list.map((i) => h('li', {},
     h('div', { class: 'row' }, badge(i.status), i.courseCode ? h('span', { class: 'mono text-sm' }, i.courseCode) : null, h('span', { class: 'muted text-xs' }, formatDateTime(i.createdAt))),
     h('p', {}, i.message),
     i.response ? h('div', { class: 'note note-ok' }, icon('check'), h('p', {}, h('strong', {}, 'Reply: '), i.response)) : null))));
@@ -65,7 +65,7 @@ async function drawReports() {
 async function drawEmails() {
   const list = await api.get('/api/me/notifications');
   if (!list.length) { emptyState(emailsHost, 'No emails yet. You will get one when a timetable is published.'); return; }
-  emailsHost.replaceChildren(h('ul', { class: 'list-plain mail-list' }, list.map((n) => h('li', {},
+  setContent(emailsHost, h('ul', { class: 'list-plain mail-list' }, list.map((n) => h('li', {},
     h('span', { class: 'mail-icon', html: icon('mail').innerHTML }),
     h('div', { class: 'mail-text' }, h('strong', {}, n.subject), h('span', { class: 'muted text-sm truncate' }, n.body)),
     h('div', { class: 'mail-meta' }, badge(n.status), h('span', { class: 'muted text-xs' }, formatDateTime(n.sentAt || n.scheduledFor)))))));

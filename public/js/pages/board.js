@@ -17,7 +17,7 @@
 import { api } from '../api.js';
 import { boardRows } from '../shared/board.js';
 import { lagosNow, toHHMM, DAY_NAMES } from '../shared/time.js';
-import { h } from '../ui.js';
+import { h, setContent } from '../ui.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const atParam = new URLSearchParams(location.search).get('at');
@@ -68,7 +68,7 @@ async function refresh() {
   const n = lagosNow(nowDate());
   const rows = boardRows(rooms, sessions, n);
 
-  rowsHost.replaceChildren(...rows.map(({ room, current, next }) => {
+  setContent(rowsHost, ...rows.map(({ room, current, next }) => {
     const key = current?.id ?? 'free';
     const changed = lastShown.has(room.id) && lastShown.get(room.id) !== key;
     lastShown.set(room.id, key);

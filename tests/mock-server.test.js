@@ -98,3 +98,27 @@ test('email confirmation activates a pending lecturer account; an expired link i
   const login = await mockHandle('POST', '/api/auth/login', { username: 'AUI/FCET/0119', password: 'Lecturer#2026' });
   assert.equal(login.user.role, 'lecturer');
 });
+
+test('the review scenario puts version 2 back in front of the committee, which can then decide', async () => {
+  resetMock();
+  const { applyScenario } = await import('../public/js/mock/mock-server.js');
+  applyScenario('review');
+  const v2 = (await mockHandle('GET', '/api/versions')).find((v) => v.id === 'v2');
+  assert.equal(v2.status, 'submitted');
+  assert.equal(v2.decisions.length, 0);
+  const committee = { id: 'u-dap', name: 'Prof. Saidat Oyeleke', role: 'committee' };
+  await assert.rejects(mockHandle('POST', '/api/versions/v2/reject', { comments: '' }, { user: committee }), (e) => e.status === 400);
+  await mockHandle('POST', '/api/versions/v2/approve', { comments: '' }, { user: committee });
+  assert.equal((await mockHandle('GET', '/api/versions/v2')).version.status, 'approved');
+});
+
+test('mock state can be exported and imported, so changes survive moving between pages', async () => {
+  resetMock();
+  const { exportState, importState } = await import('../public/js/mock/mock-server.js');
+  await mockHandle('POST', '/api/public/issues', { programmeId: 'p-sen', level: 200, message: 'Saved across pages?' });
+  const saved = exportState();
+  resetMock();
+  assert.ok(!(await mockHandle('GET', '/api/issues', null, { user: officer })).some((i) => i.message === 'Saved across pages?'));
+  importState(saved);
+  assert.ok((await mockHandle('GET', '/api/issues', null, { user: officer })).some((i) => i.message === 'Saved across pages?'));
+});
