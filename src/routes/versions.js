@@ -140,8 +140,8 @@ function decide(decision) {
 export const approve = decide('approved');
 export const reject = decide('rejected');
 
-/** "CMP 301 theory, Tue 10:00 to 12:00, Lecture Theatre 2" for emails. */
-const line = (s) => `${s.course.code} ${s.kind}, ${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}, ${s.room.name}`;
+/** A session's time, venue and groups for publication emails. */
+const line = (s) => `${s.course.code} ${s.kind}, ${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}, ${s.room.name} (${s.groups.map((g) => g.label).join(', ')})`;
 
 /**
  * POST /api/versions/:id/publish: make an approved version the one everybody sees. The old
@@ -168,7 +168,7 @@ export async function publish(ctx) {
         ...diff.added.filter((s) => s.lecturer.id === lid).map((s) => `Added: ${line(s)}`),
         ...diff.removed.filter((s) => s.lecturer.id === lid).map((s) => `Removed: ${line(s)}`),
         ...diff.moved.filter((m) => m.from.lecturer.id === lid || m.to.lecturer.id === lid)
-          .map((m) => `Moved: ${line(m.from)}  now  ${line(m.to)}${m.to.lecturer.id !== lid ? ' (now taught by ' + m.to.lecturer.name + ')' : ''}`),
+          .map((m) => `Changed: ${line(m.from)}  now  ${line(m.to)}${m.to.lecturer.id !== lid ? ' (now taught by ' + m.to.lecturer.name + ')' : ''}`),
       ];
       mails.push({ lecturerId: lid, kind: 'changed', versionId: v.id, recipient: l.email,
         subject: `Timetable updated: version ${v.no}`,

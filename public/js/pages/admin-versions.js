@@ -105,7 +105,8 @@ function compareBox(v) {
   const def = v.basedOnId || others.find((x) => x.status === 'published')?.id || others[0]?.id;
   const select = h('select', { class: 'select', 'aria-label': 'Compare with', onchange: () => run(select.value) },
     others.map((x) => h('option', { value: x.id, selected: x.id === def }, `Version ${x.no}: ${statusLabel(x.status)}`)));
-  const line = (s, extra) => h('li', {}, h('span', { class: 'mono' }, s.course.code), ` ${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}, ${s.room.name}`, extra ?? '');
+  const slot = (s) => `${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}, ${s.room.name}, ${s.lecturer.name} (${s.groups.map((g) => g.label).join(', ')})`;
+  const line = (s, extra) => h('li', {}, h('span', { class: 'mono' }, s.course.code), ` ${slot(s)}`, extra ?? '');
 
   /** Load and draw the differences between `otherId` and this version. */
   async function run(otherId) {
@@ -114,7 +115,7 @@ function compareBox(v) {
     // replaceChildren would print "null" for an empty section, so empty ones are filtered out.
     setContent(result, ...[
       h('p', { class: 'muted text-sm' }, total ? `${plural(total, 'change')} from version ${noOf(otherId)} to version ${v.no}.` : `No differences from version ${noOf(otherId)}.`),
-      d.moved.length ? h('div', { class: 'diff-group diff-moved' }, h('h4', {}, `Moved (${d.moved.length})`), h('ul', {}, d.moved.map((m) => line(m.to, h('span', { class: 'muted' }, `, was ${DAY_SHORT[m.from.day]} ${formatRange(m.from.start, m.from.end)}, ${m.from.room.name}`))))) : null,
+      d.moved.length ? h('div', { class: 'diff-group diff-moved' }, h('h4', {}, `Changed (${d.moved.length})`), h('ul', {}, d.moved.map((m) => line(m.to, h('span', { class: 'muted' }, `, was ${slot(m.from)}`))))) : null,
       d.added.length ? h('div', { class: 'diff-group diff-added' }, h('h4', {}, `Added (${d.added.length})`), h('ul', {}, d.added.map((s) => line(s)))) : null,
       d.removed.length ? h('div', { class: 'diff-group diff-removed' }, h('h4', {}, icon('warn'), ` Removed (${d.removed.length})`), h('ul', {}, d.removed.map((s) => line(s)))) : null,
     ].filter(Boolean));
