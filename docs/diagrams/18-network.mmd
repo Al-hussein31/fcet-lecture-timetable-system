@@ -1,0 +1,29 @@
+%% Network: how requests travel. Everything public is HTTPS; the database is never exposed.
+flowchart TB
+  subgraph campus["Al-Hikmah campus"]
+    direction TB
+    lan["Faculty LAN and Wi-Fi"]
+    staff["Staff PCs"]
+    lobby["Lobby TV"]
+    staff --- lan
+    lobby --- lan
+  end
+  mobile["Students and lecturers<br/>on mobile data"]
+  isp["Internet service provider"]
+  internet(("Internet"))
+
+  subgraph edge["Cloudflare edge"]
+    direction TB
+    tls["TLS 1.3 (HTTPS)<br/>DDoS protection"]
+    worker["Worker"]
+    d1[("D1<br/>private, reachable only by the Worker")]
+    tls --> worker --> d1
+  end
+
+  resend["Resend email API"]
+  smtp["Email servers"]
+
+  lan --> isp --> internet
+  mobile --> internet
+  internet -- "HTTPS 443" --> tls
+  worker -- "HTTPS 443, outbound only" --> resend --> smtp

@@ -1,0 +1,26 @@
+%% Sequence: submit, committee review, rejection and resubmission, approval, publishing.
+sequenceDiagram
+  actor O as Timetable Officer
+  participant W as Worker
+  participant D as D1 database
+  actor C as Committee member
+  participant N as Notifier
+  O->>W: POST /versions/v2/submit
+  W->>D: Check version 2 has no hard clashes
+  W->>D: status = submitted
+  C->>W: GET /versions/v2 and /check
+  W-->>C: Timetable, clashes, warnings, coverage
+  C->>W: POST /versions/v2/reject (comments)
+  W->>D: status = rejected, save approval with comments
+  O->>W: POST /versions/v1/revise
+  W->>D: New draft version 3 (copy of version 1)
+  Note over O,W: Officer fixes the problems in version 3
+  O->>W: POST /versions/v3/submit
+  W->>D: status = submitted
+  C->>W: POST /versions/v3/approve
+  W->>D: status = approved
+  O->>W: POST /versions/v3/publish
+  W->>D: version 1 = superseded, version 3 = published
+  W->>N: queueChanges(version 1, version 3)
+  N->>D: One "Timetable updated" email per affected lecturer
+  W-->>O: Published, N lecturers notified

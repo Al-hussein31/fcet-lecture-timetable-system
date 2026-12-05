@@ -1,0 +1,29 @@
+%% Context diagram: the whole system as one process and everyone it exchanges information with.
+flowchart LR
+  officer["Sub-Dean / Timetable Officer"]
+  hod["Dean / HODs"]
+  committee["Timetable Committee"]
+  admin["System Administrator"]
+  lecturers["Lecturers"]
+  students["Students"]
+  email["Email service"]
+
+  sys(("0<br/>Lecture Timetable<br/>Management System"))
+
+  officer -- "academic records, timetable entries, revisions" --> sys
+  sys -- "clash warnings, coverage report, draft timetable" --> officer
+  hod -- "room allocations to departments" --> sys
+  sys -- "room list, draft timetable" --> hod
+  sys -- "submitted timetable, check summary" --> committee
+  committee -- "approval or rejection with comments" --> sys
+  admin -- "users, roles, settings" --> sys
+  sys -- "audit log" --> admin
+  lecturers -- "registration, issue reports" --> sys
+  sys -- "personal timetable" --> lecturers
+  students -- "problem reports" --> sys
+  sys -- "published timetable" --> students
+  sys -- "reminders, change notices" --> email
+  email -- "emails" --> lecturers
+
+  classDef ext fill:#FFFFFF,stroke:#182847,color:#182847
+  class officer,hod,committee,admin,lecturers,students,email ext

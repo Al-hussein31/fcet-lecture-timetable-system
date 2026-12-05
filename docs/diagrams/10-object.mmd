@@ -1,0 +1,60 @@
+%% Object diagram: a snapshot of real objects from the sample draft (version 3) showing the
+%% room clash the system catches: two lectures in Lecture Theatre 1 at the same time.
+classDiagram
+  direction LR
+  class e3010["e3010 : TimetableEntry"] {
+    day = 3 (Wednesday)
+    start = 660 (11:00)
+    end = 780 (13:00)
+    kind = theory
+  }
+  class e3011["e3011 : TimetableEntry"] {
+    day = 3 (Wednesday)
+    start = 660 (11:00)
+    end = 780 (13:00)
+    kind = theory
+  }
+  class cmp205["c-cmp205 : Course"] {
+    code = CMP 205
+    title = Computer Architecture and Organisation
+    creditUnits = 2
+  }
+  class cmp401["c-cmp401 : Course"] {
+    code = CMP 401
+    title = Research Methodology
+    creditUnits = 2
+  }
+  class r02["r02 : Room"] {
+    name = Lecture Theatre 1
+    capacity = 200
+    type = hall
+  }
+  class l02["l02 : Lecturer"] {
+    staffId = AUI/FCET/0102
+    name = Dr. Aminat Yusuf
+  }
+  class l27["l27 : Lecturer"] {
+    staffId = AUI/FCET/0127
+    name = Mr. Jamiu Oseni
+  }
+  class g200["cmp-200, cyb-200 : StudentGroup"] {
+    population = 120 + 80
+  }
+  class g400["cmp-400, sen-400, cyb-400, ins-400 : StudentGroup"] {
+    population = 80 + 55 + 40 + 25
+  }
+  class clash["clash1 : Clash"] {
+    type = room
+    entryIds = e3010, e3011
+    message = Room clash: Lecture Theatre 1 has CMP 205 and CMP 401 at the same time (Wed 11:00 to 13:00).
+  }
+  e3010 --> cmp205
+  e3010 --> l02
+  e3010 --> r02
+  e3010 --> g200
+  e3011 --> cmp401
+  e3011 --> l27
+  e3011 --> r02
+  e3011 --> g400
+  clash ..> e3010
+  clash ..> e3011

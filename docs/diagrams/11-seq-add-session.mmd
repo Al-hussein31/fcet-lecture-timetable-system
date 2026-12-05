@@ -1,0 +1,32 @@
+%% Sequence: the officer adds a session; the same clash rules run in the browser (instant
+%% feedback) and again on the server (the final word) before anything is saved.
+sequenceDiagram
+  actor O as Timetable Officer
+  participant E as Editor page
+  participant B as clash.js (browser)
+  participant W as Cloudflare Worker
+  participant S as clash.js (server)
+  participant D as D1 database
+  O->>E: Click an empty slot (Mon 10:00)
+  E->>E: Suggest groups, lecturer and length from the course
+  E->>B: rankRooms(rooms, need, sessions)
+  B-->>E: Rooms: free and fitting first
+  O->>E: Choose room, press Add session
+  E->>W: POST /api/versions/v3/entries
+  W->>W: Check sign-in and role (officer)
+  W->>D: Load entries of version 3
+  D-->>W: Entries
+  W->>S: check(entries + new session)
+  alt A hard clash (room, lecturer or group)
+    S-->>W: Clash found
+    W-->>E: 409 Room clash: Lecture Hall B is in use (Mon 10:00 to 12:00)
+    E-->>O: Not saved, with the reason
+  else No hard clash
+    S-->>W: Only warnings, if any
+    W->>D: INSERT timetable_entries, entry_groups
+    W->>D: INSERT audit_log
+    W-->>E: 201 Created
+    E->>W: GET /api/versions/v3/check
+    W-->>E: Clashes, warnings, coverage
+    E-->>O: Grid and problems panel updated
+  end

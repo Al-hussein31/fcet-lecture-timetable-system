@@ -1,0 +1,45 @@
+%% Physical database schema (spec section 8): every table, column and key in D1 (SQLite).
+erDiagram
+  departments { text id PK  text code UK  text name }
+  programmes { text id PK  text department_id FK  text code UK  text name }
+  courses { text id PK  text code UK  text title  int credit_units  text session_type  int level  int semester  int theory_hours  int practical_hours  int max_students  int is_general }
+  course_programmes { text course_id PK,FK  text programme_id PK,FK }
+  lecturers { text id PK  text staff_id UK  text name  text email  text department_id FK  text specialisation }
+  course_allocations { text id PK  text course_id FK  text lecturer_id FK  text term_id FK }
+  student_groups { text id PK  text programme_id FK  int level  int population  text label }
+  rooms { text id PK  text name  int capacity  text room_type  text facilities  text department_id FK  int is_external }
+  terms { text id PK  text name  int semester  text start_date  text end_date  int is_current }
+  timetable_versions { text id PK  text term_id FK  int version_no  text status  text based_on_id FK  text created_by FK  text created_at  text submitted_at  text published_at  text note }
+  timetable_entries { text id PK  text version_id FK  text course_id FK  text lecturer_id FK  text room_id FK  int day  int start_min  int end_min  text kind  int is_fixed  text note }
+  entry_groups { text entry_id PK,FK  text group_id PK,FK }
+  approvals { text id PK  text version_id FK  text user_id FK  text decision  text comments  text decided_at }
+  users { text id PK  text username UK  text display_name  text email  text password_hash  text salt  text role  text lecturer_id FK  text department_id FK  text status  text email_verified_at }
+  sessions { text token_hash PK  text user_id FK  text expires_at }
+  notifications { text id PK  text lecturer_id FK  text kind  text entry_id FK  text version_id FK  text for_date  text subject  text body  text recipient  text scheduled_for  text sent_at  text status  int attempts  text error }
+  issues { text id PK  text source  text user_id FK  text reporter_name  text reporter_programme_id FK  int reporter_level  text entry_id FK  text message  text status  text response  text created_at  text ip_hash }
+  audit_log { text id PK  text user_id FK  text action  text target_type  text target_id  text details  text at }
+  settings { text key PK  text value }
+
+  departments ||--o{ programmes : ""
+  departments |o--o{ rooms : ""
+  departments |o--o{ lecturers : ""
+  programmes ||--o{ student_groups : ""
+  courses ||--o{ course_programmes : ""
+  programmes ||--o{ course_programmes : ""
+  courses ||--o{ course_allocations : ""
+  lecturers ||--o{ course_allocations : ""
+  terms ||--o{ course_allocations : ""
+  terms ||--o{ timetable_versions : ""
+  timetable_versions ||--o{ timetable_entries : ""
+  courses ||--o{ timetable_entries : ""
+  lecturers |o--o{ timetable_entries : ""
+  rooms ||--o{ timetable_entries : ""
+  timetable_entries ||--o{ entry_groups : ""
+  student_groups ||--o{ entry_groups : ""
+  timetable_versions ||--o{ approvals : ""
+  users ||--o{ approvals : ""
+  lecturers |o--o| users : ""
+  users ||--o{ sessions : ""
+  lecturers ||--o{ notifications : ""
+  users |o--o{ issues : ""
+  users |o--o{ audit_log : ""

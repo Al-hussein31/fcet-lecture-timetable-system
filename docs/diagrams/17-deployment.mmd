@@ -1,0 +1,29 @@
+%% Deployment: where each part runs.
+flowchart TB
+  subgraph users["User devices"]
+    direction LR
+    pc["Staff computers<br/>officer, committee, admin"]
+    phone["Phones<br/>students, lecturers"]
+    tv["Lobby TV<br/>board.html in full screen"]
+  end
+
+  subgraph cf["Cloudflare (global edge network)"]
+    direction TB
+    w["Worker: fcet-timetable<br/>serves public/ as static assets<br/>and /api/* in plain JavaScript"]
+    d1[("D1 database<br/>fcet_timetable")]
+    cron["Cron Trigger<br/>* * * * * (every minute)"]
+    sec["Secrets<br/>RESEND_API_KEY, SESSION_SECRET"]
+    w --> d1
+    cron --> w
+    sec -.-> w
+  end
+
+  gh["GitHub repository<br/>source code, documents"]
+  dev["Developer laptop<br/>wrangler CLI"]
+  resend["Resend email API"]
+  inbox["Lecturer or demo inbox"]
+
+  users -- "HTTPS" --> w
+  dev -- "git push" --> gh
+  dev -- "wrangler deploy, wrangler d1 migrations" --> cf
+  w -- "HTTPS" --> resend --> inbox

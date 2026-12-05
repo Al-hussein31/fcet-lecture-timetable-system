@@ -1,0 +1,17 @@
+%% Logical ERD from the System Analysis (section 15), with crow's-foot cardinalities.
+erDiagram
+  DEPARTMENT ||--o{ PROGRAMME : contains
+  PROGRAMME ||--o{ STUDENT_GROUP : has
+  PROGRAMME }o--o{ COURSE : offers
+  COURSE ||--o{ COURSE_ALLOCATION : "is allocated in"
+  LECTURER ||--o{ COURSE_ALLOCATION : receives
+  DEPARTMENT |o--o{ ROOM : "is assigned"
+  TIMETABLE_VERSION ||--o{ TIMETABLE_ENTRY : contains
+  COURSE ||--o{ TIMETABLE_ENTRY : "is taught in"
+  LECTURER |o--o{ TIMETABLE_ENTRY : teaches
+  ROOM ||--o{ TIMETABLE_ENTRY : hosts
+  STUDENT_GROUP }o--o{ TIMETABLE_ENTRY : attends
+  TIMETABLE_VERSION ||--o{ APPROVAL : "is decided by"
+  USER_ACCOUNT |o--o| LECTURER : "belongs to"
+  LECTURER ||--o{ NOTIFICATION : receives
+  TIMETABLE_ENTRY |o--o{ NOTIFICATION : triggers
