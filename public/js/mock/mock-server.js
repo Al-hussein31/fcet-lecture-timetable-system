@@ -50,6 +50,30 @@ export function resetMock() {
 }
 resetMock();
 
+/**
+ * Save and restore the whole mock state as text. api.js keeps it in sessionStorage, so a
+ * change made on one page (for example approving a version) is still there on the next page.
+ * @returns {string}
+ */
+export function exportState() { return JSON.stringify(db); }
+
+/** @param {string} json text from exportState() */
+export function importState(json) { db = JSON.parse(json); }
+
+/**
+ * Demo scenarios for design reviews (mock mode only, chosen with ?scenario= in the address).
+ *   review: version 2 is waiting for the committee again (its rejection is undone), so the
+ *           Committee review screen can be shown and tried.
+ * @param {string} name
+ */
+export function applyScenario(name) {
+  if (name === 'review') {
+    const v2 = db.versions.find((v) => v.id === 'v2');
+    v2.status = 'submitted';
+    v2.decisions = [];
+  }
+}
+
 /** A fresh id with a prefix, for records created in the mock. */
 const newId = (prefix) => `${prefix}-new${db.nextId++}`;
 

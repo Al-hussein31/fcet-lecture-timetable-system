@@ -23,9 +23,35 @@ const USER_KEY = 'lts.user';
 
 /** Lazily loaded mock server (only downloaded in mock mode). */
 let mockModule = null;
+/** Where the mock's data is kept between pages of the same browser tab. */
+const MOCK_KEY = 'lts.mock.state';
+
 async function mock() {
-  if (!mockModule) mockModule = await import('./mock/mock-server.js');
+  if (!mockModule) {
+    mockModule = await import('./mock/mock-server.js');
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+    let saved = null;
+    // "?reset" or "?scenario=..." starts again from the sample data instead of the saved state.
+    try {
+      if (q.has('reset')) sessionStorage.removeItem(MOCK_KEY);
+      saved = q.has('reset') || q.has('scenario') ? null : sessionStorage.getItem(MOCK_KEY);
+    } catch { /* storage blocked */ }
+    if (saved) mockModule.importState(saved);
+    // Design review helper: "?scenario=review" puts a version in front of the committee.
+    if (q.get('scenario')) {
+      mockModule.applyScenario(q.get('scenario'));
+      saveMock();
+      // Remove it from the address so a reload keeps the changes made since.
+      q.delete('scenario');
+      history.replaceState(null, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+    }
+  }
   return mockModule;
+}
+
+/** Keep the mock's data for the next page ("?reset" in any address starts again from the samples). */
+function saveMock() {
+  try { sessionStorage.setItem(MOCK_KEY, mockModule.exportState()); } catch { /* storage blocked: changes last for this page only */ }
 }
 
 /** Read the signed-in user, or null. Storage can be blocked (private windows), so guard it. */
@@ -73,6 +99,7 @@ async function request(method, path, body) {
       const result = await (await mock()).mockHandle(method, path, body ?? null, { user: readUser() });
       if (path === '/api/auth/login') writeUser(result.user);
       if (path === '/api/auth/logout') writeUser(null);
+      if (method !== 'GET') saveMock();
       return result;
     } catch (err) {
       throw { status: err.status || 500, message: err.message || 'Something went wrong.' };

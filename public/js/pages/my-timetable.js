@@ -14,7 +14,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
-import { h, icon } from '../ui.js';
+import { h, icon, setContent } from '../ui.js';
 import { renderWeekGrid, renderDayList } from '../week-grid.js';
 import { lagosNow, formatRange, toHHMM, DAY_NAMES } from '../shared/time.js';
 import { nextLecture } from '../shared/next-lecture.js';
@@ -58,7 +58,7 @@ else todayHost.append(h('p', { class: 'empty' }, now.day > 5 ? 'No lectures toda
 
 const gridHost = h('div');
 
-main.replaceChildren(
+setContent(main, 
   pageHeader(`${greeting}, ${lecturer.name}`, {
     sub: `${lecturer.department}. ${sessions.length} teaching sessions a week in the published timetable (version ${meta.version.no}).`,
     actions: [h('button', { type: 'button', class: 'btn btn-secondary no-print', onclick: () => window.print() }, icon('print'), 'Print my week')],

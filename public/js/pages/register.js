@@ -14,7 +14,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout } from '../layout.js';
-import { h, icon } from '../ui.js';
+import { h, icon, setContent } from '../ui.js';
 
 renderLayout({ area: 'public', active: null });
 const main = document.getElementById('main');
@@ -33,7 +33,7 @@ function field(id, label, attrs, hint) {
     setError(msg) {
       wrap.classList.toggle('has-error', !!msg);
       err.hidden = !msg;
-      err.replaceChildren(...(msg ? [icon('warn'), msg] : []));
+      setContent(err, ...(msg ? [icon('warn'), msg] : []));
       if (msg) input.setAttribute('aria-describedby', `${id}-err`); else input.removeAttribute('aria-describedby');
     },
   };
@@ -65,14 +65,14 @@ const form = h('form', { class: 'auth-form', novalidate: true, onsubmit: async (
     await api.post('/api/auth/register', { staffId: staffId.input.value.trim(), email: email.input.value.trim(), password: pw.input.value });
     showSuccess(email.input.value.trim());
   } catch (err) {
-    formError.replaceChildren(icon('warn'), h('p', {}, err.message));
+    setContent(formError, icon('warn'), h('p', {}, err.message));
     formError.hidden = false;
     submit.disabled = false;
   }
 } }, formError, staffId.wrap, email.wrap, h('div', { class: 'form-row' }, pw.wrap, pw2.wrap), submit,
 h('p', { class: 'auth-alt' }, 'Already registered? ', h('a', { href: '/login.html' }, 'Sign in')));
 
-main.replaceChildren(h('div', { class: 'auth auth-narrow' },
+setContent(main, h('div', { class: 'auth auth-narrow' },
   h('div', { class: 'auth-main' },
     h('h1', {}, 'Create your lecturer account'),
     h('p', { class: 'muted' }, 'You can register if the timetable officer has added your staff ID to the faculty list. Students do not need an account.'),
@@ -80,7 +80,7 @@ main.replaceChildren(h('div', { class: 'auth auth-narrow' },
 
 /** Replace the form with the "check your email" message. */
 function showSuccess(address) {
-  main.replaceChildren(h('div', { class: 'auth auth-narrow' },
+  setContent(main, h('div', { class: 'auth auth-narrow' },
     h('div', { class: 'auth-main auth-done' },
       h('span', { class: 'auth-done-icon', html: '<svg viewBox="0 0 16 16" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5Zm.9 1.5L8 8.6l5.6-4.1H2.4Zm11.1 1.3L8 10.4 2.5 5.8v5.7h11V5.8Z"/></svg>' }),
       h('h1', {}, 'Check your university email'),

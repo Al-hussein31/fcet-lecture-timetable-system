@@ -11,14 +11,14 @@
  */
 import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
-import { h, icon } from '../ui.js';
+import { h, icon, setContent } from '../ui.js';
 
 const user = await api.requireUser('lecturer');
 renderLayout({ area: 'lecturer', active: 'profile', user });
 const main = document.getElementById('main');
 const { lecturer, courses } = await api.get('/api/me/timetable');
 
-main.replaceChildren(
+setContent(main, 
   pageHeader('Profile', { sub: 'Your details as the faculty holds them.' }),
   h('div', { class: 'cols-2' },
     h('section', { class: 'card', 'aria-labelledby': 'details-title' },

@@ -53,6 +53,17 @@ export const icons = {
   mail: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5Zm.9 1.5L8 8.6l5.6-4.1H2.4Zm11.1 1.3L8 10.4 2.5 5.8v5.7h11V5.8Z"/></svg>',
 };
 
+/**
+ * Replace an element's content. Unlike the browser's own replaceChildren(), empty values
+ * (null, undefined, false) are skipped instead of being shown as the text "null", so pages can
+ * write optional parts as `condition ? part : null`.
+ * @param {Element} el
+ * @param {...any} children
+ */
+export function setContent(el, ...children) {
+  el.replaceChildren(...children.flat(Infinity).filter((c) => c != null && c !== false));
+}
+
 /** An icon element. */
 export const icon = (name) => h('span', { class: 'icon', html: icons[name] });
 

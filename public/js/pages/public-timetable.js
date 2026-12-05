@@ -16,7 +16,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout } from '../layout.js';
-import { h, icon, modal, toast, formatDateTime } from '../ui.js';
+import { h, icon, modal, toast, formatDateTime, setContent } from '../ui.js';
 import { renderWeekGrid, renderDayList } from '../week-grid.js';
 import { DAY_NAMES, DAY_SHORT, formatRange, lagosNow } from '../shared/time.js';
 
@@ -83,7 +83,7 @@ const printTitle = h('div', { class: 'print-only pt-print-title' });
 const dayPicker = h('div', { class: 'segmented pt-days', role: 'group', 'aria-label': 'Day' });
 const results = h('div', { class: 'pt-results' });
 
-main.replaceChildren(head,
+setContent(main, head,
   h('section', { class: 'pt-controls no-print', 'aria-label': 'Choose a timetable' }, viewSwitch, filters),
   printTitle, heading, dayPicker, results);
 
@@ -92,7 +92,7 @@ main.replaceChildren(head,
 /** The three "view by" buttons. */
 function drawViewSwitch() {
   const options = [['programme', 'Programme'], ['room', 'Room'], ['lecturer', 'Lecturer']];
-  viewSwitch.replaceChildren(...options.map(([key, label]) =>
+  setContent(viewSwitch, ...options.map(([key, label]) =>
     h('button', { type: 'button', 'aria-pressed': String(view.by === key), onclick: () => {
       if (view.by === key) return;
       view = key === 'room' ? { by: 'room', room: meta.rooms[0].id }
@@ -105,7 +105,7 @@ function drawViewSwitch() {
 /** Programme "line" buttons and level buttons, or a room / lecturer dropdown. */
 function drawFilters() {
   if (view.by === 'programme') {
-    filters.replaceChildren(
+    setContent(filters, 
       h('div', { class: 'pt-lines', role: 'group', 'aria-label': 'Programme' },
         meta.programmes.map((p) => h('button', {
           type: 'button', class: `pt-line prog-${p.code.toLowerCase()}`, 'aria-pressed': String(view.programme === p.code),
@@ -118,7 +118,7 @@ function drawFilters() {
   const list = view.by === 'room' ? meta.rooms : meta.lecturers;
   const current = view.by === 'room' ? view.room : view.lecturer;
   const id = `pt-${view.by}`;
-  filters.replaceChildren(h('div', { class: 'field pt-select' },
+  setContent(filters, h('div', { class: 'field pt-select' },
     h('label', { for: id }, view.by === 'room' ? 'Room' : 'Lecturer'),
     h('select', { id, class: 'select', onchange: (e) => { view[view.by] = e.target.value; refresh(); } },
       list.map((x) => h('option', { value: x.id, selected: x.id === current }, x.name)))));
@@ -126,7 +126,7 @@ function drawFilters() {
 
 /** Day buttons for the phone view. */
 function drawDayPicker() {
-  dayPicker.replaceChildren(...meta.settings.teachingDays.map((d) =>
+  setContent(dayPicker, ...meta.settings.teachingDays.map((d) =>
     h('button', { type: 'button', 'aria-pressed': String(phoneDay === d), onclick: () => { phoneDay = d; drawResults(); drawDayPicker(); } },
       DAY_SHORT[d], now.day === d ? h('span', { class: 'visually-hidden' }, ' (today)') : null)));
 }
@@ -222,13 +222,13 @@ function openReportForm(s) {
       { label: 'Cancel', kind: 'ghost' },
       { label: 'Send report', kind: 'primary', onClick: async () => {
         const data = Object.fromEntries(new FormData(form).entries());
-        if (!data.message.trim()) { error.hidden = false; error.replaceChildren(icon('warn'), 'Describe the problem before sending.'); return false; }
+        if (!data.message.trim()) { error.hidden = false; setContent(error, icon('warn'), 'Describe the problem before sending.'); return false; }
         try {
           await api.post('/api/public/issues', { ...data, level: Number(data.level), entryId: s?.id ?? null });
           toast('Thanks. Your report was sent to the timetable officer.');
           return true;
         } catch (err) {
-          error.hidden = false; error.replaceChildren(icon('warn'), err.message);
+          error.hidden = false; setContent(error, icon('warn'), err.message);
           return false;
         }
       } },
