@@ -17,7 +17,7 @@
  */
 import { fail } from '../lib/respond.js';
 import { newId } from '../lib/ids.js';
-import { logStatement } from '../lib/audit.js';
+import { logStatement, saveGuarded } from '../lib/audit.js';
 import { emailStatements, deliverPending } from '../lib/email.js';
 import { loadEntries, sessionsOf, publishedVersion, checkContext } from '../lib/store.js';
 import { checkSessions } from '../../public/js/shared/clash.js';
@@ -45,6 +45,28 @@ export function findVersion(state, id) {
  */
 export async function versionSessions(ctx, state, versionId) {
   return sessionsOf(state, await loadEntries(ctx.db, versionId), versionId);
+}
+
+/**
+ * Require the version to still be a draft with the same entries and group links that were checked.
+ * @param {string} versionId
+ * @param {object[]} entries the ordered result of loadEntries()
+ * @returns {{condition:string, values:unknown[]}}
+ */
+export function unchangedDraft(versionId, entries) {
+  const snapshot = entries.map((e) => [e.id, e.courseId, e.lecturerId, e.roomId, e.day, e.start, e.end,
+    e.kind, Number(e.isFixed), e.note, e.groupIds]);
+  return {
+    condition: `EXISTS (SELECT 1 FROM timetable_versions WHERE id = ? AND status = 'draft')
+      AND (SELECT json_group_array(json_array(id, course_id, lecturer_id, room_id, day, start_min,
+                  end_min, kind, is_fixed, COALESCE(note, ''), json((
+                    SELECT json_group_array(group_id) FROM (
+                      SELECT group_id FROM entry_groups WHERE entry_id = e.id ORDER BY rowid
+                    )
+                  ))))
+           FROM (SELECT * FROM timetable_entries WHERE version_id = ? ORDER BY rowid) e) = ?`,
+    values: [versionId, versionId, JSON.stringify(snapshot)],
+  };
 }
 
 /** GET /api/versions: newest first. */
@@ -79,12 +101,14 @@ export async function submit(ctx) {
   const state = await ctx.state();
   const v = findVersion(state, ctx.params.id);
   if (v.status !== 'draft') throw fail(409, 'Only a draft can be submitted.');
-  const c = checkSessions(await versionSessions(ctx, state, v.id), checkContext(state));
+  const entries = await loadEntries(ctx.db, v.id);
+  const c = checkSessions(sessionsOf(state, entries, v.id), checkContext(state));
   if (c.hard.length) throw fail(409, `Fix the ${c.hard.length} clash${c.hard.length > 1 ? 'es' : ''} before submitting.`);
-  await ctx.db.batch([
-    ctx.db.prepare("UPDATE timetable_versions SET status = 'submitted', submitted_at = ? WHERE id = ? AND status = 'draft'").bind(lagosStamp(), v.id),
-    logStatement(ctx.db, ctx.user, 'version.submit', `Version ${v.no}`, `Submitted with ${c.warnings.length} warnings and ${c.coverage.length} unscheduled courses`),
-  ]);
+  await saveGuarded(ctx.db, [
+    logStatement(ctx.db, ctx.user, 'version.submit', `Version ${v.no}`,
+      `Submitted with ${c.warnings.length} warnings and ${c.coverage.length} unscheduled courses`, unchangedDraft(v.id, entries)),
+    ctx.db.prepare("UPDATE timetable_versions SET status = 'submitted', submitted_at = ? WHERE id = ?").bind(lagosStamp(), v.id),
+  ], fail(409, 'The draft changed. Reload it and try again.'));
   return { ok: true };
 }
 
@@ -100,13 +124,16 @@ function decide(decision) {
     if (v.status !== 'submitted') throw fail(409, 'Only a submitted version can be reviewed.');
     const comments = String(ctx.body.comments ?? '').trim().slice(0, 2000);
     if (decision === 'rejected' && !comments) throw fail(400, 'Add comments so the officer knows what to change.');
-    await ctx.db.batch([
-      ctx.db.prepare("UPDATE timetable_versions SET status = ? WHERE id = ? AND status = 'submitted'").bind(decision, v.id),
+    await saveGuarded(ctx.db, [
+      logStatement(ctx.db, ctx.user, decision === 'approved' ? 'version.approve' : 'version.reject', `Version ${v.no}`,
+        decision === 'approved' ? 'Approved' : 'Rejected with comments', {
+          condition: "EXISTS (SELECT 1 FROM timetable_versions WHERE id = ? AND status = 'submitted')",
+          values: [v.id],
+        }),
+      ctx.db.prepare('UPDATE timetable_versions SET status = ? WHERE id = ?').bind(decision, v.id),
       ctx.db.prepare('INSERT INTO approvals (id, version_id, user_id, decision, comments, decided_at) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(newId('ap'), v.id, ctx.user.id, decision, comments, lagosStamp()),
-      logStatement(ctx.db, ctx.user, decision === 'approved' ? 'version.approve' : 'version.reject', `Version ${v.no}`,
-        decision === 'approved' ? 'Approved' : 'Rejected with comments'),
-    ]);
+    ], fail(409, 'Only a submitted version can be reviewed.'));
     return { ok: true };
   };
 }
@@ -158,13 +185,18 @@ export async function publish(ctx) {
     }
   }
 
-  const statements = [];
+  const statements = [logStatement(ctx.db, ctx.user, 'version.publish', `Version ${v.no}`, `Published. ${mails.length} lecturers notified`, {
+    condition: `EXISTS (SELECT 1 FROM timetable_versions WHERE id = ? AND term_id = ? AND status = 'approved')
+      AND NOT EXISTS (SELECT 1 FROM timetable_versions WHERE term_id = ? AND status = 'published' AND id IS NOT ?)
+      AND (? IS NULL OR EXISTS (SELECT 1 FROM timetable_versions WHERE id = ? AND status = 'published'))`,
+    values: [v.id, v.termId, v.termId, old?.id ?? null, old?.id ?? null, old?.id ?? null],
+  })];
   if (old) statements.push(ctx.db.prepare("UPDATE timetable_versions SET status = 'superseded' WHERE id = ?").bind(old.id));
   statements.push(
     ctx.db.prepare("UPDATE timetable_versions SET status = 'published', published_at = ? WHERE id = ? AND status = 'approved'").bind(lagosStamp(), v.id),
-    logStatement(ctx.db, ctx.user, 'version.publish', `Version ${v.no}`, `Published. ${mails.length} lecturers notified`),
   );
-  await ctx.db.batch([...statements, ...emailStatements(ctx.db, mails)]);
+  await saveGuarded(ctx.db, [...statements, ...emailStatements(ctx.db, mails)],
+    fail(409, 'The published timetable changed. Reload the versions and try again.'));
   ctx.waitUntil(deliverPending(ctx.db, ctx.env, state.settings));   // the rest go with the next minute's job
   return { ok: true, notified: mails.length };
 }
