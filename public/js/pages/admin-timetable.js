@@ -47,12 +47,12 @@ const COURSES = byId(courses); const GROUPS = byId(groups); const ROOMS = byId(r
 
 const params = new URLSearchParams(location.search);
 // Open the version in the address if it exists, otherwise the current draft (or the newest version).
-const fallbackVersion = (versions.find((v) => v.status === 'draft') ?? versions[0]).id;
+const fallbackVersion = (versions.find((v) => v.status === 'draft') ?? versions[0])?.id;
 let versionId = versions.some((v) => v.id === params.get('version')) ? params.get('version') : fallbackVersion;
 let version; let sessions = []; let check = { hard: [], warnings: [], coverage: [] };
 
 /** What the grid shows: one group, one room or one lecturer. */
-let view = { by: 'group', id: groups[0].id };
+let view = { by: 'group', id: groups[0]?.id };
 let tab = ['clashes', 'warnings', 'unscheduled'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'clashes';
 
 /** Load the version, its sessions and its check result. */
@@ -397,8 +397,12 @@ async function refresh() {
   drawHead(); drawViewBar(); drawGrid(); drawPanel();
 }
 
-// Start on the group with the first clash, so the problems are visible straight away.
-await load();
-const firstClash = check.hard[0] && sessions.find((s) => s.id === check.hard[0].entryIds[0]);
-if (firstClash) view = { by: 'group', id: firstClash.groups[0].id };
-drawHead(); drawViewBar(); drawGrid(); drawPanel();
+if (versionId) {
+  // Start on the group with the first clash, so the problems are visible straight away.
+  await load();
+  const firstClash = check.hard[0] && sessions.find((s) => s.id === check.hard[0].entryIds[0]);
+  if (firstClash?.groups.length) view = { by: 'group', id: firstClash.groups[0].id };
+  drawHead(); drawViewBar(); drawGrid(); drawPanel();
+} else {
+  setContent(main, pageHeader('Timetable editor', { sub: 'No timetable versions yet.' }));
+}

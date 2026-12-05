@@ -58,6 +58,18 @@ test('server pages render before a timetable is published', async (t) => {
       assert.match(main.textContent, expected);
     });
   }
+
+  await env.DB.exec(`DELETE FROM approvals;
+    UPDATE timetable_versions SET based_on_id = NULL;
+    DELETE FROM timetable_versions;`);
+  globalThis.location.hash = '';
+  for (const page of ['admin-versions', 'admin-timetable']) {
+    await t.test(`${page} with no versions`, async () => {
+      main.replaceChildren();
+      await import(`../public/js/pages/${page}.js`);
+      assert.match(main.textContent, /No timetable versions yet/);
+    });
+  }
 });
 
 test('an expired session redirects once while incorrect sign-in stays on the sign-in page', async (t) => {
