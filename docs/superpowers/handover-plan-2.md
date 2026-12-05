@@ -1,6 +1,6 @@
 # Handover: Plan 2 (build) to next agent
 
-Branch `plan-2-build` (based on `plan-1-design-phase`, PR #1 open into main). Plan: `docs/superpowers/plans/2026-12-05-plan-2-build.md`. Spec: `docs/superpowers/specs/2026-12-05-lecture-timetable-system-design.md`. House rules: `~/.agents/AGENTS.md` (no em dashes anywhere, commit every step, never push main, no deploy).
+Branch `feature/server-build` (based on `feature/design-phase`, PR #1 open into main). Plan: `docs/superpowers/plans/2026-12-05-plan-2-build.md`. Spec: `docs/superpowers/specs/2026-12-05-lecture-timetable-system-design.md`. House rules: `~/.agents/AGENTS.md` (no em dashes anywhere, commit every step, never push main, no deploy).
 
 ## State
 - Tasks 1 to 8 are committed. Task 9 review and fixes are recorded below. `npm test` passes all 181 tests. The earlier build ledger is at `.superpowers/sdd/2026-12-05-plan-2-build/progress.md` (git-ignored, local only).
@@ -12,7 +12,7 @@ Branch `plan-2-build` (based on `plan-1-design-phase`, PR #1 open into main). Pl
 2. Review Focus from plan, check each: no published version (meta version null, sessions []); expired/forged cookie (me null, 401, api.js no login loop); apostrophes in names; Lagos day boundary; issue with missing entryId.
 3. Fix Critical + Important only. Each fix: failing test first, then fix, then full `npm test` green. Commit each fix, message ends with your attribution line. Minor: list in this file under "Deferred", do not fix.
 4. Update `docs/design/qa-checklist.md` (add Plan 2 server checks) and this file's "Review result". Commit.
-5. `git push origin plan-2-build`. Do NOT push main. Do NOT deploy (Plan 4 needs Hussein OK).
+5. `git push origin feature/server-build`. Do NOT push main. Do NOT deploy (Plan 4 needs Hussein OK).
 
 ## Known follow-ups (not this pass)
 - Plan 4 deploy: real D1 id in `wrangler.toml`, secrets RESEND_API_KEY + DEMO_INBOX via `wrangler secret put`, demo-data reset (demo admin password is public), compatibility_date can move up after wrangler upgrade.
