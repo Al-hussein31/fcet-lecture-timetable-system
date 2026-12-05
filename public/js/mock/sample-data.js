@@ -22,7 +22,7 @@
 /** The current term. Weekly lectures repeat between these dates. */
 export const term = {
   id: 't1', name: '2026/2027 First Semester', semester: 1,
-  startDate: '2026-09-07', endDate: '2026-12-18', isCurrent: true,
+  startDate: '2026-09-07', endDate: '2027-01-29', isCurrent: true,
 };
 
 /** Departments (analysis Appendix D). */
