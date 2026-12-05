@@ -9,7 +9,8 @@
  *   3. finds the route in the table below and checks the person's role (FR-30)
  *   4. runs the route and sends its answer as JSON, or a plain-English error
  *
- * It also runs the every-minute reminder job (scheduled), see src/cron.js.
+ * It also runs the every-minute reminder job (scheduled), see src/cron.js. After a request
+ * that writes emails (registration, publishing) it delivers them in the background.
  *
  * The route table is the whole API at a glance; docs/api-contract.md describes each one.
  * Roles: null = anyone (public), 'any' = anyone signed in, or a list of roles.
@@ -28,12 +29,11 @@ import * as records from './routes/records.js';
 import * as me from './routes/me.js';
 import * as issues from './routes/issues.js';
 import * as admin from './routes/admin.js';
+import * as notifications from './routes/notifications.js';
+import { runJob } from './cron.js';
 
 const STAFF = ['officer', 'admin', 'hod', 'committee'];
 const EDITORS = ['officer', 'admin'];
-
-/** Placeholder for routes added in the next build steps (roles are already enforced). */
-const later = () => { throw fail(501, 'This part of the server is not built yet.'); };
 
 /** [method, path pattern, roles, handler]. ":name" parts of a pattern become ctx.params.name. */
 const ROUTES = [
@@ -77,7 +77,7 @@ const ROUTES = [
     ['DELETE', `/api/${kind}/:id`, EDITORS, records.deactivate],
   ]),
 
-  ['GET', '/api/notifications', EDITORS, later],
+  ['GET', '/api/notifications', EDITORS, notifications.list],
   ['GET', '/api/issues', EDITORS, issues.list],
   ['POST', '/api/issues', EDITORS, issues.record],
   ['PUT', '/api/issues/:id', EDITORS, issues.update],
@@ -174,5 +174,10 @@ export default {
       console.error('Unexpected error', request.method, url.pathname, err);
       return json({ error: 'Something went wrong on the server.' }, 500);
     }
+  },
+
+  /** Every minute (Cron Trigger): lecture reminders, then email delivery. */
+  async scheduled(event, env, execCtx) {
+    execCtx.waitUntil(runJob(env, new Date(event.scheduledTime)));
   },
 };

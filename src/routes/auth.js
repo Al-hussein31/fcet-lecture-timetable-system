@@ -18,7 +18,7 @@ import { newId } from '../lib/ids.js';
 import { hashPassword, verifyPassword, randomToken, sha256 } from '../lib/passwords.js';
 import { createSession, clearCookie, endSession } from '../lib/sessions.js';
 import { logStatement } from '../lib/audit.js';
-import { queueEmail } from '../lib/email.js';
+import { queueEmail, deliverPending } from '../lib/email.js';
 import { lagosStamp } from '../../public/js/shared/time.js';
 
 /** Used when the username does not exist, so a wrong username takes as long as a wrong password. */
@@ -91,6 +91,8 @@ export async function register(ctx) {
     lecturerId: lecturer.id, kind: 'verify', recipient: email, subject: 'Activate your timetable account',
     body: `Dear ${lecturer.name},\n\nPlease confirm this is your university email to activate your FCET timetable account:\n${link}\n\nThe link works once and expires in 24 hours. If you did not register, ignore this email.`,
   });
+  // Send it now, after the answer goes back, instead of waiting for the next minute's job.
+  ctx.waitUntil(deliverPending(db, ctx.env, state.settings));
   return { ok: true };
 }
 

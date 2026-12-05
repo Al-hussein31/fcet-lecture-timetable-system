@@ -18,7 +18,7 @@
 import { fail } from '../lib/respond.js';
 import { newId } from '../lib/ids.js';
 import { logStatement } from '../lib/audit.js';
-import { queueEmails } from '../lib/email.js';
+import { queueEmails, deliverPending } from '../lib/email.js';
 import { loadEntries, sessionsOf, publishedVersion, checkContext } from '../lib/store.js';
 import { checkSessions } from '../../public/js/shared/clash.js';
 import { compareSessions, affectedLecturers } from '../../public/js/shared/diff.js';
@@ -164,6 +164,7 @@ export async function publish(ctx) {
   );
   await ctx.db.batch(statements);
   await queueEmails(ctx.db, mails);
+  ctx.waitUntil(deliverPending(ctx.db, ctx.env, state.settings));   // the rest go with the next minute's job
   return { ok: true, notified: mails.length };
 }
 
