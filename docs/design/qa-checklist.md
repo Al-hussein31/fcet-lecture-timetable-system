@@ -15,7 +15,7 @@ Widths: 390 px (phone, through `public/dev/frame.html`), 1440 px (laptop), 1920 
 | Text contrast at least 4.5:1 | Pass | `tests/tokens.test.js` checks text, status and programme colours; board amber is over 7:1 |
 | No JavaScript errors | Pass (all 23 pages) | Error listener injected before each page load |
 | No stray "null" or "undefined" text | Pass | Page text scanned on 17 key pages after switching every page to `setContent()` |
-| No em dashes in any file | Pass | `grep -rn $'—' public tests scripts docs` returns nothing |
+| No em dashes in any file | Pass | searching every file for the em dash character (Unicode U+2014) finds nothing |
 | Print: one landscape page per week, no navigation | Pass | Print media emulated on the public timetable; one-hour cards show code and title only on paper |
 | Reduced motion respected | Pass by design | `base.css` turns animations off under `prefers-reduced-motion`; board flips are animations |
 | Whole workflow works across pages | Pass | Committee approves version 2, officer publishes, public page shows version 2, outbox lists 4 "Timetable updated" emails, version 1 shows "Replaced" |
