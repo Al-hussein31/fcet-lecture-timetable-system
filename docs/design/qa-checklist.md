@@ -46,3 +46,17 @@ A separate reviewer agent checked the code and the screenshots. Fixed, each with
 | Committee could not open truncated cards; raw statuses in pickers; "Staff sign in" on the sign-in page | Read-only details dialog; plain labels everywhere; button hidden on that page |
 | Dialog titles shared one id; board headings outside the table | Unique id per dialog; headings inside the table |
 | Register page hard-coded the email domain | Read from Settings |
+
+## Plan 2 server checks
+
+Final review suite `npm test` passed all 181 tests. The local Worker smoke test used a fresh D1 database in a temporary directory. Email ran in outbox mode.
+
+| Check | Result | How it was checked |
+|---|---|---|
+| First publication and empty versions | Pass | No publication returns null metadata and empty public feeds. Public, lecturer and staff page modules render their empty states. The design preview returns the corresponding empty shapes. |
+| Session expiry and role checks | Pass | Session tokens are hashed at rest. Expired and forged cookies return `user: null`, staff endpoints return 401, wrong roles return 403, and concurrent 401 responses trigger one sign-in redirect. |
+| Lecturer registration and verification | Pass | Registration uses the staff roster mailbox. Activation links expire and work once. A failed activation email insert rolls back registration. |
+| Quoted names and stale issue links | Pass | A room with apostrophes and quotes saves, reads back exactly and can be scheduled. Missing or replaced session references still allow reports with a null course code. |
+| Timetable editor and approval | Pass | Draft changes and audit rows commit together. Clashes and stale writes are refused, fixed general lectures stay locked, and enabled Saturdays appear in metadata. The local Worker accepted a free save, submission, committee approval and publication. |
+| Publication and reminders | Pass | Publication, superseding and email queueing commit together. Tests cover group reassignments, retry idempotency and Sunday 23:30 UTC counting as Monday in Lagos. Local D1 served the new publication, recorded the notices in the outbox and answered the scheduled endpoint. |
+| D1 limits | Pass | Boundary checks cover at most 100 bound parameters per statement. The invocation check counts each D1 batch as one query, including the 12 statements in `loadState`. [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/) |
