@@ -124,9 +124,12 @@ test('a 500 from Resend marks failed and is retried until 3 attempts', async () 
   const calls = fakeResend(500);
   const settings = (await loadState(env.DB)).settings;
   for (let i = 0; i < 4; i++) await deliverPending(env.DB, env, settings);
-  const rows = (await env.DB.prepare('SELECT status, attempts, error FROM notifications').all()).results;
+  const rows = (await env.DB.prepare('SELECT id, status, attempts, error FROM notifications').all()).results;
   assert.ok(rows.every((x) => x.status === 'failed' && x.attempts === 3 && /500/.test(x.error)));
   assert.equal(calls.length, rows.length * 3);
+  for (const row of rows) {
+    assert.equal(calls.filter((c) => c.headers['Idempotency-Key'] === `notification/${row.id}`).length, 3);
+  }
 });
 
 test('the scheduled job queues and delivers in one run', async () => {

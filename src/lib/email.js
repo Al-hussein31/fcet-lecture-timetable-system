@@ -106,7 +106,11 @@ export async function deliverPending(db, env, settings) {
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `notification/${n.id}`,
+        },
         body: JSON.stringify({ from: env.EMAIL_FROM, to: [to], subject, text: n.body }),
       });
       if (!res.ok) error = `Resend answered ${res.status} ${res.statusText || ''}`.trim();
@@ -115,8 +119,8 @@ export async function deliverPending(db, env, settings) {
     }
     if (error) failed++; else sent++;
     updates.push(error
-      ? db.prepare("UPDATE notifications SET status = 'failed', attempts = attempts + 1, error = ? WHERE id = ?").bind(error, n.id)
-      : db.prepare("UPDATE notifications SET status = 'sent', attempts = attempts + 1, error = NULL, sent_at = ? WHERE id = ?").bind(now, n.id));
+      ? db.prepare("UPDATE notifications SET status = 'failed', attempts = attempts + 1, error = ? WHERE id = ? AND status IN ('queued', 'failed') AND attempts = ?").bind(error, n.id, n.attempts)
+      : db.prepare("UPDATE notifications SET status = 'sent', attempts = MAX(attempts, ?), error = NULL, sent_at = ? WHERE id = ? AND status IN ('queued', 'failed')").bind(n.attempts + 1, now, n.id));
   }
   if (updates.length) await db.batch(updates);
   return { sent, failed, outbox: 0 };
