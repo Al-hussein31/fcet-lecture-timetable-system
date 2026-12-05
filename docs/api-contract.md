@@ -1,16 +1,20 @@
 # API contract
 
-Every page talks to the server only through `public/js/api.js`. During the design phase the
-answers come from `public/js/mock/mock-server.js`; in Plan 2 the Cloudflare Worker must answer
-the same paths with the same shapes, so no page changes. This file is the reference for that
-work and was written from the mock, which the pages are tested against.
+Every page talks to the server only through `public/js/api.js`. The Cloudflare Worker
+(`src/index.js`, whose route table lists every path below with its roles) answers them; the
+design-phase mock (`public/js/mock/mock-server.js`, used with `?mock`) answers the same paths
+with the same shapes. The server tests in `tests/worker-*.test.js` check this contract.
 
 Rules for every route:
 
 - JSON in, JSON out. Errors are `{ "error": "Plain English message" }` with an HTTP status
   (the mock throws `{ status, message }`, which `api.js` turns into the same thing).
-- Status codes: `400` bad input, `401` not signed in, `403` wrong role, `404` not found,
-  `409` not allowed in the current state (clash, wrong version status), `410` link expired.
+- Status codes: `400` bad input, `401` not signed in, `403` wrong role (or a write not sent as
+  JSON: "Request blocked."), `404` not found, `409` not allowed in the current state (clash,
+  wrong version status, duplicate code), `410` link expired, `429` too many student reports
+  from one connection (5 per hour).
+- Every POST, PUT and DELETE must have `Content-Type: application/json` (protection against
+  forged cross-site requests). Signing in sets an `HttpOnly; Secure; SameSite=Lax` cookie.
 - Times are minutes from midnight; days are 1 (Monday) to 7 (Sunday); dates are Lagos time.
 - Pages never parse ids. Version numbers come from `no`; groups carry `programme` and `level`.
 
@@ -37,7 +41,7 @@ CheckResult { hard:     [{ type: 'room'|'lecturer'|'group', message, entryIds: [
 
 | Method and path | Body | Returns |
 |---|---|---|
-| `GET /api/public/meta` | | `{ term: {id,name}, version: {id,no,publishedAt}, programmes: [{id,code,name,department}], levels: [100,200,300,400], rooms: [{id,name}], lecturers: [{id,name}], settings: {teachingDays, dayStart, dayEnd, step, blocked: [{day,start,end,label}], emailDomain} }` |
+| `GET /api/public/meta` | | `{ term: {id,name}, version: {id,no,publishedAt} or null before anything is published, programmes: [{id,code,name,department}], levels: [100,200,300,400], rooms: [{id,name}], lecturers: [{id,name}], settings: {teachingDays, dayStart, dayEnd, step, blocked: [{day,start,end,label}], emailDomain} }` |
 | `GET /api/public/timetable?programme=SEN&level=300` (or `?room=r02`, `?lecturer=l07`) | | `{ sessions: Session[] }` from the published version |
 | `GET /api/public/board` | | `{ rooms: Room[], sessions: Session[] }` (all published sessions; the page picks today) |
 | `POST /api/public/issues` | `{ programmeId, level, name?, entryId?, message }` | `{ ok, id }`; `400` if message, programme or level missing. Stored with `source: 'student'` (unverified) |
@@ -50,8 +54,8 @@ CheckResult { hard:     [{ type: 'room'|'lecturer'|'group', message, entryIds: [
 | `POST /api/auth/logout` | | `{ ok }` |
 | `GET /api/auth/me` | | `{ user }` or `{ user: null }` |
 | `GET /api/auth/demo-accounts` | | `[{ role, username, password, label }]`, or `[]` when switched off in Settings |
-| `POST /api/auth/register` | `{ staffId, email, password }` | `{ ok }`; `400` unknown staff ID, wrong email domain, short password; `409` already registered |
-| `POST /api/auth/verify` | `{ token }` | `{ ok, name }`; `410` expired; `400` invalid or used |
+| `POST /api/auth/register` | `{ staffId, email, password }` | `{ ok }`; `400` unknown staff ID, wrong email domain, short password; `409` already registered. A still-pending account gets a new link |
+| `POST /api/auth/verify` | `{ token }` (64 hex characters from the emailed link, valid 24 hours, single use) | `{ ok, name }`; `410` expired; `400` invalid or used |
 
 ## Lecturer (role `lecturer`)
 
@@ -81,7 +85,7 @@ CheckResult { hard:     [{ type: 'room'|'lecturer'|'group', message, entryIds: [
 | `GET /api/{departments,programmes,courses,lecturers,groups,rooms,allocations}` | staff | | record arrays. Courses add `lecturers: [name]`; lecturers add `courses: [code]` and `account: 'active'|'pending'|'disabled'|'none'` |
 | `POST /api/{records}` / `PUT /api/{records}/:id` / `DELETE /api/{records}/:id` | officer, admin | record fields | `{ ok, id? }`. DELETE deactivates (`active: false`), never deletes |
 | `PUT /api/rooms/:id/department` | hod, officer, admin | `{ departmentId|null }` | `{ ok }` (FR-09) |
-| `GET /api/notifications` | officer, admin | | `{ mode: 'redirect'|'outbox'|'live', items: Notification[] }` |
+| `GET /api/notifications` | officer, admin | | `{ mode: 'redirect'|'outbox'|'live', keyMissing, items: Notification[] }`; `mode` is the mode really in force (outbox when no email key is set) |
 | `GET /api/issues` | officer, admin | | `Issue[]` (`{id,source:'lecturer'|'student'|'staff_recorded',reporterName,programme,level,courseCode,message,status,response,createdAt}`) |
 | `POST /api/issues` | officer, admin | `{ reporterName, programme?, level?, courseCode?, message }` | `{ ok, id }` (recorded on someone's behalf) |
 | `PUT /api/issues/:id` | officer, admin | `{ status?, response? }` | `{ ok }` |
