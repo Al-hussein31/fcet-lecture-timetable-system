@@ -54,3 +54,78 @@
   .pt-line { padding: 4px; }
   .pt-filters { gap: var(--s-3); }
 }
+
+/* ============================================================ sign in, register, verify */
+.auth { display: grid; grid-template-columns: minmax(280px, 440px) minmax(0, 520px); justify-content: center; gap: 0; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-3); overflow: hidden; max-width: 960px; margin: var(--s-4) auto; }
+.auth-narrow { grid-template-columns: minmax(0, 560px); }
+.auth-side { background: var(--c-navy); color: #E8EDF6; padding: var(--s-7) var(--s-6); display: flex; flex-direction: column; gap: var(--s-4); position: relative; }
+/* the crest's light-blue ring, echoed as a soft circle behind the crest */
+.auth-side::before { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; border: 22px solid color-mix(in srgb, var(--c-crest-blue) 14%, transparent); top: -40px; left: -60px; pointer-events: none; }
+.auth-crest { width: 120px; height: auto; position: relative; }
+.auth-title { color: #fff; font-size: var(--t-2xl); margin: var(--s-2) 0 0; }
+.auth-lede { color: #B9C3D6; margin: 0; }
+.auth-points { margin: var(--s-2) 0 0; padding-left: 1.1em; display: grid; gap: var(--s-2); color: #DCE3EF; font-size: var(--t-sm); }
+.auth-points li::marker { color: var(--c-crest-green); }
+.auth-student { margin-top: auto; display: flex; gap: var(--s-2); align-items: center; color: var(--c-crest-blue); font-weight: 600; font-size: var(--t-sm); }
+.auth-student:hover { color: #fff; }
+.auth-main { padding: var(--s-7) var(--s-6); }
+.auth-main h2 { font-size: var(--t-xl); }
+.auth-form { margin-top: var(--s-4); }
+.auth-form .note { margin-bottom: var(--s-4); }
+.auth-submit { width: 100%; margin-top: var(--s-2); }
+.auth-alt { margin: var(--s-4) 0 0; text-align: center; font-size: var(--t-sm); color: var(--c-text-muted); }
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 72px; }
+.pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+.demo-accounts { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px dashed var(--c-line-strong); }
+.demo-accounts h3 { font-size: var(--t-md); margin-bottom: var(--s-1); }
+.demo-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-2); }
+.demo-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border: 1px solid var(--c-line); border-radius: var(--r-1); background: var(--c-surface-2); }
+.demo-who { display: flex; flex-direction: column; font-size: var(--t-sm); }
+.auth-done { text-align: center; display: grid; justify-items: center; gap: var(--s-2); }
+.auth-done-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--c-info-tint); color: var(--c-info); margin-bottom: var(--s-2); }
+.auth-done-icon.is-ok { background: var(--c-ok-tint); color: var(--c-ok); }
+.auth-done-icon.is-danger { background: var(--c-danger-tint); color: var(--c-danger); }
+@media (max-width: 760px) {
+  .auth { grid-template-columns: minmax(0, 1fr); margin: 0; }
+  .auth-side { padding: var(--s-5); }
+  .auth-side::before { display: none; }
+  .auth-crest { width: 72px; }
+  .auth-points { display: none; }
+  .auth-main { padding: var(--s-5); }
+}
+
+/* ============================================================ lecturer pages */
+.lec-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s-5); margin-bottom: var(--s-6); align-items: start; }
+@media (max-width: 900px) { .lec-top { grid-template-columns: minmax(0, 1fr); } }
+.lec-week { margin-bottom: var(--s-6); }
+
+/* The "next lecture" card: the one thing a lecturer opens this page for */
+.next-card { background: var(--c-navy); color: #E8EDF6; border-radius: var(--r-3); padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-3); border-top: 6px solid var(--c-crest-blue); }
+.next-card.is-soon { border-top-color: var(--c-crest-green); }
+.next-card.is-now { border-top-color: var(--c-crest-green); background: #12331F; }
+.next-when { margin: 0; font-size: var(--t-2xl); font-weight: 700; color: #fff; letter-spacing: -0.01em; line-height: 1.1; }
+.next-course { margin: 0; font-size: var(--t-lg); color: #DCE3EF; }
+.next-course .mono { color: var(--c-crest-blue); font-weight: 600; }
+.next-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin: var(--s-2) 0 0; }
+.next-facts dt { font-size: var(--t-xs); color: #9FAAC0; }
+.next-facts dd { margin: 0; font-weight: 600; color: #fff; }
+.next-reminder { margin: var(--s-2) 0 0; display: flex; gap: var(--s-2); align-items: center; font-size: 13px; color: #B9C3D6; }
+@media (max-width: 560px) { .next-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } .next-card { padding: var(--s-5); } }
+
+.course-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.course-list li { display: grid; grid-template-columns: 84px 1fr auto; gap: var(--s-3); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); }
+.course-list li:last-child { border-bottom: 0; }
+.course-code { font-weight: 600; color: var(--c-navy); }
+@media (max-width: 560px) { .course-list li { grid-template-columns: 76px 1fr; } .course-list li > :last-child { grid-column: 2; } }
+
+.report-list { display: grid; gap: var(--s-4); }
+.report-list li { padding-bottom: var(--s-4); border-bottom: 1px solid var(--c-line); }
+.report-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.report-list p { margin: var(--s-2) 0; }
+.mail-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); }
+.mail-list li:last-child { border-bottom: 0; }
+.mail-icon { color: var(--c-text-muted); }
+.mail-text { display: flex; flex-direction: column; min-width: 0; }
+.mail-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+@media (max-width: 560px) { .mail-list li { grid-template-columns: minmax(0, 1fr); } .mail-icon { display: none; } .mail-meta { flex-direction: row; align-items: center; justify-content: space-between; } }

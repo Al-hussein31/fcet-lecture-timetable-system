@@ -257,6 +257,17 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
   if (method === 'POST' && p === '/api/auth/logout') return { ok: true };
   if (method === 'GET' && p === '/api/auth/me') return { user: ctx.user ?? null };
   if (method === 'GET' && p === '/api/auth/demo-accounts') return db.settings.demoAccounts ? D.demoAccounts : [];
+  if (method === 'POST' && p === '/api/auth/verify') {
+    // The real server checks a signed, single-use token. The mock accepts "demo-<staff ID>".
+    const token = String(body?.token || '');
+    if (token === 'expired') throw fail(410, 'This link has expired. Register again to get a new link.');
+    const staffId = token.startsWith('demo-') ? token.slice(5) : '';
+    const u = db.users.find((x) => x.username === staffId && x.status === 'pending');
+    if (!u) throw fail(400, 'This link is not valid. It may have been used already.');
+    u.status = 'active';
+    log(u, 'user.verify', u.username, 'Email confirmed, account activated');
+    return { ok: true, name: u.displayName };
+  }
   if (method === 'POST' && p === '/api/auth/register') {
     const staffId = String(body?.staffId || '').trim().toUpperCase();
     const email = String(body?.email || '').trim().toLowerCase();

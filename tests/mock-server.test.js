@@ -89,3 +89,12 @@ test('login with a wrong password says so without saying which part was wrong', 
   const ok = await mockHandle('POST', '/api/auth/login', { username: 'subdean', password: 'Officer#2026' });
   assert.equal(ok.user.role, 'officer');
 });
+
+test('email confirmation activates a pending lecturer account; an expired link is refused', async () => {
+  resetMock();
+  await assert.rejects(mockHandle('POST', '/api/auth/verify', { token: 'expired' }), (err) => err.status === 410);
+  const r = await mockHandle('POST', '/api/auth/verify', { token: 'demo-AUI/FCET/0119' });
+  assert.equal(r.ok, true);
+  const login = await mockHandle('POST', '/api/auth/login', { username: 'AUI/FCET/0119', password: 'Lecturer#2026' });
+  assert.equal(login.user.role, 'lecturer');
+});
