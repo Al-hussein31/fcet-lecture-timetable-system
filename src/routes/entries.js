@@ -15,9 +15,9 @@
  */
 import { fail } from '../lib/respond.js';
 import { newId } from '../lib/ids.js';
-import { logStatement } from '../lib/audit.js';
+import { logStatement, saveGuarded } from '../lib/audit.js';
 import { loadEntries, sessionsOf, checkContext } from '../lib/store.js';
-import { findVersion } from './versions.js';
+import { findVersion, unchangedDraft } from './versions.js';
 import { checkSessions } from '../../public/js/shared/clash.js';
 import { DAY_SHORT, formatRange } from '../../public/js/shared/time.js';
 
@@ -81,20 +81,28 @@ function groupStatements(db, entryId, groupIds) {
 /** "CMP 301 Mon 10:00 to 12:00" for the audit log. */
 const describe = (state, e) => `${state.courses.find((c) => c.id === e.courseId)?.code ?? ''} ${DAY_SHORT[e.day]} ${formatRange(e.start, e.end)}`;
 
+/** Save an audited draft change only if the checked entries and status still match. */
+async function saveEntryChange(ctx, version, entries, action, details, statements) {
+  await saveGuarded(ctx.db, [
+    logStatement(ctx.db, ctx.user, action, `Version ${version.no}`, details, unchangedDraft(version.id, entries)),
+    ...statements,
+  ], fail(409, 'The draft changed. Reload it and try again.'));
+}
+
 /** POST /api/versions/:id/entries: add a session. */
 export async function add(ctx) {
   const state = await ctx.state();
   const v = draftVersion(state, ctx.params.id);
   const data = readEntry(ctx.body, state);
   const entry = { id: newId('e'), ...data, isFixed: false, note: '' };
-  refuseClashes(state, [...await loadEntries(ctx.db, v.id), entry], v.id, entry.id);
+  const entries = await loadEntries(ctx.db, v.id);
+  refuseClashes(state, [...entries, entry], v.id, entry.id);
   const db = ctx.db;
-  await db.batch([
+  await saveEntryChange(ctx, v, entries, 'entry.add', describe(state, entry), [
     db.prepare(`INSERT INTO timetable_entries (id, version_id, course_id, lecturer_id, room_id, day, start_min, end_min, kind, is_fixed, note)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '')`)
       .bind(entry.id, v.id, entry.courseId, entry.lecturerId, entry.roomId, entry.day, entry.start, entry.end, entry.kind),
     ...groupStatements(db, entry.id, entry.groupIds),
-    logStatement(db, ctx.user, 'entry.add', `Version ${v.no}`, describe(state, entry)),
   ]);
   return { ok: true, id: entry.id };
 }
@@ -110,13 +118,12 @@ export async function edit(ctx) {
   const entry = { ...old, ...data };              // keeps isFixed and the note
   refuseClashes(state, entries.map((e) => (e.id === old.id ? entry : e)), v.id, entry.id);
   const db = ctx.db;
-  await db.batch([
+  await saveEntryChange(ctx, v, entries, 'entry.edit', describe(state, entry), [
     db.prepare(`UPDATE timetable_entries SET course_id = ?, lecturer_id = ?, room_id = ?, day = ?, start_min = ?, end_min = ?, kind = ?
                  WHERE id = ? AND version_id = ?`)
       .bind(entry.courseId, entry.lecturerId, entry.roomId, entry.day, entry.start, entry.end, entry.kind, entry.id, v.id),
     db.prepare('DELETE FROM entry_groups WHERE entry_id = ?').bind(entry.id),
     ...groupStatements(db, entry.id, entry.groupIds),
-    logStatement(db, ctx.user, 'entry.edit', `Version ${v.no}`, describe(state, entry)),
   ]);
   return { ok: true, id: entry.id };
 }
@@ -125,11 +132,11 @@ export async function edit(ctx) {
 export async function remove(ctx) {
   const state = await ctx.state();
   const v = draftVersion(state, ctx.params.id);
-  const row = await ctx.db.prepare('SELECT course_id, day, start_min, end_min FROM timetable_entries WHERE id = ? AND version_id = ?').bind(ctx.params.entryId, v.id).first();
-  if (!row) throw fail(404, 'Session not found.');
-  await ctx.db.batch([
-    ctx.db.prepare('DELETE FROM timetable_entries WHERE id = ? AND version_id = ?').bind(ctx.params.entryId, v.id),   // its groups go with it (ON DELETE CASCADE)
-    logStatement(ctx.db, ctx.user, 'entry.delete', `Version ${v.no}`, `Removed ${describe(state, { courseId: row.course_id, day: row.day, start: row.start_min, end: row.end_min })}`),
+  const entries = await loadEntries(ctx.db, v.id);
+  const entry = entries.find((e) => e.id === ctx.params.entryId);
+  if (!entry) throw fail(404, 'Session not found.');
+  await saveEntryChange(ctx, v, entries, 'entry.delete', `Removed ${describe(state, entry)}`, [
+    ctx.db.prepare('DELETE FROM timetable_entries WHERE id = ? AND version_id = ?').bind(entry.id, v.id),   // its groups go with it (ON DELETE CASCADE)
   ]);
   return { ok: true };
 }

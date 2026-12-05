@@ -87,6 +87,22 @@ test('adding a free session saves it with its groups and records it in the audit
   assert.equal(await env.DB.prepare("SELECT COUNT(*) n FROM audit_log WHERE action = 'entry.add'").first('n'), 1);
 });
 
+test('a concurrent timetable change forces a draft save to be checked again', async (t) => {
+  const { env, officer } = await setup();
+  const batch = env.DB.batch;
+  t.mock.method(env.DB, 'batch', (statements) => {
+    if (statements.some((s) => s.sql.includes('INSERT INTO timetable_entries'))) {
+      env.DB.raw.exec(`INSERT INTO timetable_entries (id, version_id, course_id, room_id, day, start_min, end_min, kind)
+        VALUES ('concurrent-entry', 'v3', 'c-cmp101', 'r01', 6, 480, 540, 'theory');`);
+    }
+    return batch(statements);
+  });
+  const body = { courseId: 'c-cmp101', lecturerId: 'l18', roomId: 'r01', groupIds: ['cmp-100'], day: 6, start: 480, end: 540, kind: 'theory' };
+  assert.equal((await call(env, 'POST', '/api/versions/v3/entries', body, officer)).status, 409);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM timetable_entries WHERE version_id = 'v3' AND room_id = 'r01' AND day = 6 AND start_min = 480").first('n'), 1);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'entry.add'").first('n'), 0);
+});
+
 test('an FCET course in a borrowed room is checked for room clashes too', async () => {
   const { env, officer } = await setup();
   const before = await env.DB.prepare("SELECT COUNT(*) n FROM timetable_entries WHERE version_id = 'v3'").first('n');
@@ -173,6 +189,21 @@ test('the committee approves or rejects a submitted version; only the committee 
   assert.equal((await call(env, 'POST', '/api/versions/v2/reject', { comments: 'No' }, committee)).status, 409);
 });
 
+test('a committee decision that arrives second is refused without another approval or audit', async (t) => {
+  const { env, committee } = await setup();
+  await v2Submitted(env);
+  const batch = env.DB.batch;
+  t.mock.method(env.DB, 'batch', (statements) => {
+    if (statements.some((s) => s.sql.includes('INSERT INTO approvals'))) {
+      env.DB.raw.exec("UPDATE timetable_versions SET status = 'rejected' WHERE id = 'v2'");
+    }
+    return batch(statements);
+  });
+  assert.equal((await call(env, 'POST', '/api/versions/v2/approve', {}, committee)).status, 409);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM approvals WHERE version_id = 'v2'").first('n'), 0);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'version.approve' AND target = 'Version 2'").first('n'), 0);
+});
+
 test('only an approved version can be published', async () => {
   const { env, officer } = await setup();
   const r = await call(env, 'POST', '/api/versions/v3/publish', {}, officer);
@@ -221,6 +252,23 @@ test('publication rolls back when notification queueing fails', async (t) => {
   const { results } = await env.DB.prepare("SELECT status FROM timetable_versions WHERE id IN ('v1', 'v2') ORDER BY id").all();
   assert.deepEqual(results.map((v) => v.status), ['published', 'approved']);
   assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'version.publish' AND target = 'Version 2'").first('n'), 0);
+});
+
+test('publication refuses a stale comparison after another version is published', async (t) => {
+  const { env, officer } = await setup();
+  await env.DB.prepare("UPDATE timetable_versions SET status = 'approved' WHERE id = 'v2'").run();
+  const batch = env.DB.batch;
+  t.mock.method(env.DB, 'batch', (statements) => {
+    if (statements.some((s) => s.sql.includes("SET status = 'published'"))) {
+      env.DB.raw.exec(`UPDATE timetable_versions SET status = 'superseded' WHERE id = 'v1';
+        UPDATE timetable_versions SET status = 'published' WHERE id = 'v3';`);
+    }
+    return batch(statements);
+  });
+  assert.equal((await call(env, 'POST', '/api/versions/v2/publish', {}, officer)).status, 409);
+  const { results } = await env.DB.prepare("SELECT id FROM timetable_versions WHERE status = 'published'").all();
+  assert.deepEqual(results, [{ id: 'v3' }]);
+  assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM notifications WHERE kind = 'changed' AND version_id = 'v2'").first('n'), 0);
 });
 
 test('revise copies every entry and its groups into a new draft', async () => {
