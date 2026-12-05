@@ -95,6 +95,9 @@
   cursor: default;
 }
 button.wg-card { cursor: pointer; }
+/* Drag to move (editor): the card follows the pointer above everything else. */
+.wg-card.is-draggable { touch-action: none; cursor: grab; }
+.wg-card.is-dragging { cursor: grabbing; z-index: 5; opacity: 0.85; box-shadow: var(--shadow-2, var(--shadow-1)); transition: none; }
 button.wg-card:hover { box-shadow: var(--shadow-1); border-color: color-mix(in srgb, var(--prog) 45%, transparent); }
 
 /* Programme colours: each card picks up its programme's colour pair */
