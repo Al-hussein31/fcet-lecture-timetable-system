@@ -1,0 +1,13 @@
+# Original group files (kept local, not in the repo for now)
+*.docx
+*.pdf
+!docs/**/*.pdf
+
+# Secrets
+.env
+.dev.vars
+
+# Tooling
+node_modules/
+.wrangler/
+.DS_Store
