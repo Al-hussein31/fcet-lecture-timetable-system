@@ -39,7 +39,17 @@ function initialView() {
   try { const saved = JSON.parse(localStorage.getItem(STORE_KEY)); if (saved?.by) return saved; } catch { /* storage blocked */ }
   return { by: 'programme', programme: 'CMP', level: 100 };
 }
-let view = initialView();
+/**
+ * Keep only views that exist. A mistyped or outdated link (unknown programme, level, room or
+ * lecturer) falls back to the first programme at 100 level instead of breaking the page.
+ */
+function validView(v) {
+  const ok = (v.by === 'programme' && meta.programmes.some((p) => p.code === v.programme) && meta.levels.includes(Number(v.level)))
+    || (v.by === 'room' && meta.rooms.some((r) => r.id === v.room))
+    || (v.by === 'lecturer' && meta.lecturers.some((l) => l.id === v.lecturer));
+  return ok ? { ...v, level: Number(v.level) || v.level } : { by: 'programme', programme: meta.programmes[0].code, level: 100 };
+}
+let view = validView(initialView());
 // On phones, start on today (or Monday at the weekend).
 let phoneDay = meta.settings.teachingDays.includes(now.day) ? now.day : meta.settings.teachingDays[0];
 

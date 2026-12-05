@@ -16,15 +16,15 @@ import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
 import { h, icon, setContent } from '../ui.js';
 import { renderWeekGrid, renderDayList } from '../week-grid.js';
-import { lagosNow, formatRange, toHHMM, DAY_NAMES } from '../shared/time.js';
+import { lagosNow, formatRange, toHHMM, DAY_NAMES, parseLagosTime } from '../shared/time.js';
 import { nextLecture } from '../shared/next-lecture.js';
 
 const user = await api.requireUser('lecturer');
 renderLayout({ area: 'lecturer', active: 'my-timetable', user });
 const main = document.getElementById('main');
 
-const atParam = new URLSearchParams(location.search).get('at');
-const now = lagosNow(atParam ? new Date(`${atParam}:00+01:00`) : new Date());
+// "?at=" pretends it is that Lagos time (demo); an invalid value falls back to the real clock.
+const now = lagosNow(parseLagosTime(new URLSearchParams(location.search).get('at')) ?? new Date());
 const [{ lecturer, courses, sessions }, meta] = await Promise.all([api.get('/api/me/timetable'), api.get('/api/public/meta')]);
 
 /** "Good morning" / "Good afternoon" / "Good evening" by Lagos time. */

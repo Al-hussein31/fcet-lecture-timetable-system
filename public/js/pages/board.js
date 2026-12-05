@@ -16,13 +16,12 @@
  */
 import { api } from '../api.js';
 import { boardRows } from '../shared/board.js';
-import { lagosNow, toHHMM, DAY_NAMES } from '../shared/time.js';
+import { lagosNow, toHHMM, DAY_NAMES, parseLagosTime } from '../shared/time.js';
 import { h, setContent } from '../ui.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const atParam = new URLSearchParams(location.search).get('at');
-// "?at=2026-12-07T10:15" is Lagos time, which is UTC+1.
-const frozen = atParam ? new Date(`${atParam}:00+01:00`) : null;
+// "?at=2026-12-07T10:15" freezes the board at that Lagos time; anything invalid is ignored.
+const frozen = parseLagosTime(new URLSearchParams(location.search).get('at'));
 const nowDate = () => frozen ?? new Date();
 
 const main = document.getElementById('main');

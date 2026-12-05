@@ -15,6 +15,26 @@ npm run dev     # serves the public/ folder at http://localhost:8080
 npm test        # runs the unit tests with Node's built-in test runner
 ```
 
+## Design-phase demo tips
+
+The pages currently run on realistic sample data inside the browser (no server yet). Add these to any page address:
+
+| Add to the address | What it does |
+|---|---|
+| `?as=officer` (or `committee`, `hod`, `lecturer`, `admin`) | Opens the page signed in as that demo role |
+| `?reset` | Starts again from the original sample data |
+| `?scenario=review` | Puts version 2 in front of the Timetable Committee, to demo approval |
+| `?at=2026-12-07T10:15` | On the board and My timetable: pretend it is that time (Lagos) |
+
+Other commands:
+
+```bash
+npm run sample                      # rebuild the sample timetable from public/js/mock/sample-data.js
+bash scripts/render-diagrams.sh     # turn docs/diagrams/*.mmd into SVG and PNG (needs Google Chrome)
+```
+
+Screenshots of every screen are in `docs/design/screens/`. The Figma import steps are in `docs/design/figma-import.md`.
+
 ## Folder guide
 
 | Folder | What is inside |

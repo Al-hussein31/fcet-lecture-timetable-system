@@ -44,7 +44,9 @@ const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
 const COURSES = byId(courses); const GROUPS = byId(groups); const ROOMS = byId(rooms); const LECTURERS = byId(lecturers);
 
 const params = new URLSearchParams(location.search);
-let versionId = params.get('version') || (versions.find((v) => v.status === 'draft') ?? versions[0]).id;
+// Open the version in the address if it exists, otherwise the current draft (or the newest version).
+const fallbackVersion = (versions.find((v) => v.status === 'draft') ?? versions[0]).id;
+let versionId = versions.some((v) => v.id === params.get('version')) ? params.get('version') : fallbackVersion;
 let version; let sessions = []; let check = { hard: [], warnings: [], coverage: [] };
 
 /** What the grid shows: one group, one room or one lecturer. */
