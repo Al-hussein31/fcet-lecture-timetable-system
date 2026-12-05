@@ -265,10 +265,11 @@ rejected or published --"Create revision"--> new draft (copy of all entries, ver
   - Brand: deep green around `#1F6B3A`
   - Text and dark surfaces: navy `#182847`
   - Background: warm off-white "paper"
-  - Red from the crest only for clashes and errors
+  - Red only for clashes and errors
+  - Crest accents (sampled from the official crest supplied by Hussein): crest green `#21A466` and crest light blue `#C0E4F3`, for highlights and soft panels. Crest green is too light for white text, so buttons use the deep green
   - Programme colours: blue (CMP), violet (SEN), amber (CYB), teal (INS)
   - Board: near-black with amber type
-- University crest on login, public header, documents and deck. Footer on the live site: "FCET Group 1 student project".
+- University crest: `public/img/crest.png`, cut out of Hussein's `logo.jpg` (1280 px source) with `docs/design/source/cutout-crest.py`. Used on login, public header, documents and deck. Footer on the live site: "FCET Group 1 student project".
 - All colours, fonts and spacing live as CSS variables in `tokens.css`, so the Figma styles and the code use the same names.
 - Final fonts, spacing scale and component look are settled in the Figma phase.
 
