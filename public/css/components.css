@@ -128,9 +128,10 @@ main { max-width: 1440px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s
   font-size: var(--t-md);
 }
 .textarea { min-height: 110px; resize: vertical; }
+/* Dropdown arrow: a small navy chevron drawn as an inline SVG (crisp everywhere, also in Figma) */
 .select { appearance: none; padding-right: var(--s-6);
-  background-image: linear-gradient(45deg, transparent 50%, var(--c-navy) 50%), linear-gradient(135deg, var(--c-navy) 50%, transparent 50%);
-  background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23182847' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 14px center; background-size: 12px 8px; background-repeat: no-repeat; }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--c-text-muted); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--c-brand) 35%, transparent); outline-offset: 0; border-color: var(--c-brand); }
 .field.has-error .input, .field.has-error .select, .field.has-error .textarea { border-color: var(--c-danger); }

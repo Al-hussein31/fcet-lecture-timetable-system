@@ -23,7 +23,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
-import { h, icon, icons, badge, modal, toast, confirmBox, plural, setContent } from '../ui.js';
+import { h, icon, icons, badge, modal, toast, confirmBox, plural, statusLabel, setContent } from '../ui.js';
 import { renderWeekGrid } from '../week-grid.js';
 import { rankRooms } from '../shared/rooms.js';
 import { DAY_NAMES, DAY_SHORT, toHHMM, formatRange } from '../shared/time.js';
@@ -73,10 +73,14 @@ const isDraft = () => version.status === 'draft';
 /** Title, version picker and the read-only banner. */
 function drawHead() {
   const picker = h('select', { class: 'select ed-version', 'aria-label': 'Version', onchange: async (e) => { versionId = e.target.value; history.replaceState(null, '', `?version=${versionId}${location.hash}`); await refresh(); } },
-    versions.map((v) => h('option', { value: v.id, selected: v.id === versionId }, `Version ${v.no} (${v.status})`)));
+    versions.map((v) => h('option', { value: v.id, selected: v.id === versionId }, `Version ${v.no}: ${statusLabel(v.status)}`)));
   setContent(headHost, pageHeader('Timetable editor', {
     sub: h('span', { class: 'row' }, `Version ${version.no}`, badge(version.status), h('span', { class: 'muted' }, `${sessions.length} sessions`)),
-    actions: [picker, h('a', { class: 'btn btn-secondary', href: '/admin/versions.html' }, 'All versions')],
+    actions: [
+      // A keyboard-friendly way to add a session (clicking an empty slot needs a mouse).
+      isDraft() && canEdit ? h('button', { type: 'button', class: 'btn btn-primary', onclick: () => openForm({}) }, icon('plus'), 'Add session') : null,
+      picker, h('a', { class: 'btn btn-secondary', href: '/admin/versions.html' }, 'All versions'),
+    ].filter(Boolean),
   }));
   if (isDraft()) {
     setContent(banner, canEdit ? h('p', { class: 'muted text-sm ed-hint' }, 'Click an empty slot to add a session. Click a session to edit it. Clashes block saving.') : null);
@@ -91,7 +95,7 @@ function drawHead() {
 /** Create a new draft from this version and open it. */
 async function createRevision() {
   const r = await api.post(`/api/versions/${versionId}/revise`);
-  toast(`Version ${r.id.slice(1)} created as a draft`);
+  toast(`Version ${r.no} created as a draft`);
   location.href = `/admin/timetable.html?version=${r.id}`;
 }
 
@@ -231,8 +235,10 @@ function openForm(o) {
   const error = h('div', { class: 'note note-danger', role: 'alert', hidden: true });
 
   // Courses offered: in a group view, that group's courses first.
-  const inView = view.by === 'group' ? courses.filter((c) => groupsOfCourse(c).some((g) => g.id === view.id)) : [];
-  const others = courses.filter((c) => !inView.includes(c));
+  // Deactivated courses are not offered for new sessions.
+  const activeCourses = courses.filter((c) => c.active !== false);
+  const inView = view.by === 'group' ? activeCourses.filter((c) => groupsOfCourse(c).some((g) => g.id === view.id)) : [];
+  const others = activeCourses.filter((c) => !inView.includes(c));
   let courseIdDefault = editing?.course.id || o.courseId || inView.find((c) => check.coverage.some((x) => x.course.id === c.id))?.id || (inView[0] || courses[0]).id;
   if (view.by === 'lecturer' && !editing && !o.courseId) courseIdDefault = allocations.find((a) => a.lecturerId === view.id)?.courseId || courseIdDefault;
 
@@ -263,7 +269,7 @@ function openForm(o) {
     setContent(lecturer, 
       c.isGeneral ? h('option', { value: '' }, 'Other faculty') : null,
       allocated.length ? h('optgroup', { label: 'Allocated to this course' }, allocated.map((id) => h('option', { value: id }, LECTURERS[id].name))) : null,
-      h('optgroup', { label: 'Other lecturers' }, lecturers.filter((l) => !allocated.includes(l.id) && !l.onSabbatical).map((l) => h('option', { value: l.id }, l.name))));
+      h('optgroup', { label: 'Other lecturers' }, lecturers.filter((l) => !allocated.includes(l.id) && !l.onSabbatical && l.active !== false).map((l) => h('option', { value: l.id }, l.name))));
     lecturer.value = editing && first ? (editing.lecturer.id ?? '') : (allocated[0] ?? '');
     // Suggest the kind and length still missing for this course (credit-unit guideline, analysis 8.1).
     const done = sessions.filter((s) => s.course.id === c.id && s.id !== editing?.id);
@@ -285,7 +291,8 @@ function openForm(o) {
     const groupIds = [...groupBoxes.querySelectorAll('input:checked')].map((i) => i.value);
     const expected = c.maxStudents || groupIds.reduce((n, id) => n + GROUPS[id].population, 0);
     const need = { day: Number(day.value), start: Number(start.value), end: Number(start.value) + Number(length.value), expected, kind: kind.value, departmentId: c.departmentId, ignoreEntryId: editing?.id };
-    const ranked = rankRooms(rooms.filter((r) => !r.isExternal || c.isGeneral), need, sessions);
+    // All active rooms, borrowed ones included (business rule 13); rankRooms lists borrowed rooms last.
+    const ranked = rankRooms(rooms.filter((r) => r.active !== false), need, sessions);
     const current = roomHost.querySelector('input:checked')?.value || editing?.room.id || ranked[0]?.room.id;
     setContent(roomHost, ...ranked.map((r) => h('label', { class: `room-opt${r.free ? '' : ' is-busy'}` },
       h('input', { type: 'radio', name: 'room', value: r.room.id, checked: r.room.id === current }),
@@ -326,6 +333,7 @@ function openForm(o) {
         const groupIds = [...groupBoxes.querySelectorAll('input:checked')].map((i) => i.value);
         const roomId = roomHost.querySelector('input:checked')?.value;
         if (!groupIds.length || !roomId) { error.hidden = false; setContent(error, icon('warn'), h('p', {}, 'Choose at least one student group and a room.')); return false; }
+        if (Number(start.value) + Number(length.value) > S.dayEnd) { error.hidden = false; setContent(error, icon('warn'), h('p', {}, `This session would end after ${toHHMM(S.dayEnd)}, the end of the teaching day. Choose an earlier start or a shorter length.`)); return false; }
         const payload = { courseId: course.value, lecturerId: lecturer.value || null, kind: kind.value, day: Number(day.value), start: Number(start.value), end: Number(start.value) + Number(length.value), roomId, groupIds };
         try {
           if (editing) await api.put(`/api/versions/${versionId}/entries/${editing.id}`, payload);

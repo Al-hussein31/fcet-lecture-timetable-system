@@ -18,7 +18,8 @@ import { h, icon, setContent } from '../ui.js';
 
 renderLayout({ area: 'public', active: null });
 const main = document.getElementById('main');
-const DOMAIN = 'alhikmah.edu.ng';
+// The official email domain comes from Settings, so the page and the server always agree.
+const DOMAIN = (await api.get('/api/public/meta')).settings.emailDomain;
 
 /**
  * One labelled field with a place for its own error message.

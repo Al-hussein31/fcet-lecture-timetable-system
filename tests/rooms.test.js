@@ -50,3 +50,10 @@ test('for a practical, a free lab ranks above a free hall and the hall is marked
   assert.equal(ranked[0].room.id, 'lab');
   assert.equal(ranked.find((r) => r.room.id === 'small').fitsType, false);
 });
+
+test('borrowed rooms from other faculties are offered, but after the faculty rooms in the same tier', () => {
+  const withExternal = [...rooms, { id: 'ext', name: 'Borrowed Hall', capacity: 300, type: 'hall', departmentId: null, isExternal: true }];
+  const order = rankRooms(withExternal, { ...need, departmentId: null }, []).map((r) => r.room.id);
+  assert.ok(order.includes('ext'));
+  assert.ok(order.indexOf('ext') > order.indexOf('big'), 'external after the free fitting faculty halls');
+});

@@ -17,7 +17,7 @@
  */
 import { api } from '../api.js';
 import { renderLayout, pageHeader } from '../layout.js';
-import { h, icon, badge, toast, confirmBox, formatDateTime, plural, setContent } from '../ui.js';
+import { h, icon, badge, toast, confirmBox, formatDateTime, plural, setContent, statusLabel } from '../ui.js';
 import { DAY_SHORT, formatRange } from '../shared/time.js';
 
 const user = await api.requireUser('officer', 'admin', 'committee', 'hod');
@@ -26,7 +26,11 @@ const main = document.getElementById('main');
 const isOfficer = user.role === 'officer' || user.role === 'admin';
 
 let versions = await api.get('/api/versions');
-let selectedId = new URLSearchParams(location.search).get('v') || versions[0].id;
+// The version in the address if it exists, otherwise the newest one.
+const wantedV = new URLSearchParams(location.search).get('v');
+let selectedId = versions.some((v) => v.id === wantedV) ? wantedV : versions[0].id;
+/** A version's number from its id, using the list (ids are never parsed). */
+const noOf = (id) => versions.find((v) => v.id === id)?.no ?? '?';
 
 const listHost = h('div', { class: 'ver-list' });
 const detailHost = h('div', { class: 'ver-detail' });
@@ -44,7 +48,7 @@ function drawList() {
 
 /** Build the history timeline of one version. */
 function history(v) {
-  const items = [h('li', {}, h('div', {}, h('div', { class: 't-what' }, `Created by ${v.createdByName}`), h('div', { class: 't-when' }, formatDateTime(v.createdAt)), v.basedOnId ? h('div', { class: 't-detail' }, `Copied from version ${v.basedOnId.slice(1)}. ${v.note}`) : h('div', { class: 't-detail' }, v.note)))];
+  const items = [h('li', {}, h('div', {}, h('div', { class: 't-what' }, `Created by ${v.createdByName}`), h('div', { class: 't-when' }, formatDateTime(v.createdAt)), v.basedOnId ? h('div', { class: 't-detail' }, `Copied from version ${noOf(v.basedOnId)}. ${v.note}`) : h('div', { class: 't-detail' }, v.note)))];
   if (v.submittedAt) items.push(h('li', {}, h('div', {}, h('div', { class: 't-what' }, 'Submitted to the Timetable Committee'), h('div', { class: 't-when' }, formatDateTime(v.submittedAt)))));
   for (const d of v.decisions) {
     items.push(h('li', { class: d.decision === 'rejected' ? 'is-danger' : 'is-ok' }, h('div', {},
@@ -88,7 +92,7 @@ async function actions(v) {
     } }, 'Publish'));
   }
   if (isOfficer && ['published', 'rejected', 'superseded'].includes(v.status)) {
-    out.push(h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => act('revise', `/api/versions/${v.id}/revise`, {}, (r) => `Version ${r.id.slice(1)} created as a draft`) }, 'Create revision'));
+    out.push(h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => act('revise', `/api/versions/${v.id}/revise`, {}, (r) => `Version ${r.no} created as a draft`) }, 'Create revision'));
   }
   if (!['draft'].includes(v.status)) out.push(h('a', { class: 'btn btn-ghost', href: `/admin/timetable.html?version=${v.id}` }, 'View timetable'));
   return out;
@@ -100,7 +104,7 @@ function compareBox(v) {
   const result = h('div', { class: 'ver-diff' });
   const def = v.basedOnId || others.find((x) => x.status === 'published')?.id || others[0]?.id;
   const select = h('select', { class: 'select', 'aria-label': 'Compare with', onchange: () => run(select.value) },
-    others.map((x) => h('option', { value: x.id, selected: x.id === def }, `Version ${x.no} (${x.status})`)));
+    others.map((x) => h('option', { value: x.id, selected: x.id === def }, `Version ${x.no}: ${statusLabel(x.status)}`)));
   const line = (s, extra) => h('li', {}, h('span', { class: 'mono' }, s.course.code), ` ${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}, ${s.room.name}`, extra ?? '');
 
   /** Load and draw the differences between `otherId` and this version. */
@@ -109,7 +113,7 @@ function compareBox(v) {
     const total = d.added.length + d.removed.length + d.moved.length;
     // replaceChildren would print "null" for an empty section, so empty ones are filtered out.
     setContent(result, ...[
-      h('p', { class: 'muted text-sm' }, total ? `${plural(total, 'change')} from version ${otherId.slice(1)} to version ${v.no}.` : `No differences from version ${otherId.slice(1)}.`),
+      h('p', { class: 'muted text-sm' }, total ? `${plural(total, 'change')} from version ${noOf(otherId)} to version ${v.no}.` : `No differences from version ${noOf(otherId)}.`),
       d.moved.length ? h('div', { class: 'diff-group diff-moved' }, h('h4', {}, `Moved (${d.moved.length})`), h('ul', {}, d.moved.map((m) => line(m.to, h('span', { class: 'muted' }, `, was ${DAY_SHORT[m.from.day]} ${formatRange(m.from.start, m.from.end)}, ${m.from.room.name}`))))) : null,
       d.added.length ? h('div', { class: 'diff-group diff-added' }, h('h4', {}, `Added (${d.added.length})`), h('ul', {}, d.added.map((s) => line(s)))) : null,
       d.removed.length ? h('div', { class: 'diff-group diff-removed' }, h('h4', {}, icon('warn'), ` Removed (${d.removed.length})`), h('ul', {}, d.removed.map((s) => line(s)))) : null,

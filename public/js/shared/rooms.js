@@ -10,8 +10,8 @@
  *   tier 1: free, big enough, right type
  *   tier 2: free, but too small or the wrong type (allowed, but the checker will warn)
  *   tier 3: busy at that time (choosing it would be a room clash)
- * Inside a tier, the smallest room that is big enough comes first, so big halls stay free
- * for big classes.
+ * Inside a tier, the faculty's own rooms come before rooms borrowed from other faculties, and
+ * the smallest room that is big enough comes first, so big halls stay free for big classes.
  *
  * Used by: the timetable editor's "Add session" room picker. Shared with the server (Plan 2).
  * Implements: FR-10 (assign rooms), FR-14 (consider population and course type), business rules 8, 9, 10.
@@ -39,6 +39,7 @@ export function rankRooms(rooms, need, sessions) {
     else if (free) tier = 2;
     return { room, free, fitsCapacity, fitsType, ownDepartment, tier };
   });
-  ranked.sort((a, b) => a.tier - b.tier || a.room.capacity - b.room.capacity);
+  // Borrowed rooms from other faculties (business rule 13) come after the faculty's own rooms.
+  ranked.sort((a, b) => a.tier - b.tier || Number(!!a.room.isExternal) - Number(!!b.room.isExternal) || a.room.capacity - b.room.capacity);
   return ranked.map(({ tier, ...rest }) => rest);   // the tier is internal; callers use the flags
 }
