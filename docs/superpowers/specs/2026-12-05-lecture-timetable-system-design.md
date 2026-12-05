@@ -28,7 +28,7 @@ What success looks like:
 
 **Non-goals**
 - Automatic timetable generation. The analysis says the system supports the officer's decisions and must not assign rooms by itself. We suggest and warn; the officer decides.
-- Student accounts. Students view without login (FR-23).
+- Student accounts. Students view without login (FR-23). They can send an unverified problem report from the public timetable (section 13), which needs no account.
 - Importing from spreadsheets or other university systems (analysis 11.5 marks it as future).
 - Other faculties. FCET only.
 
@@ -165,7 +165,7 @@ The login page shows a "Demo accounts" panel (one per role) so graders can try e
 | `users` | id, username, display_name, email, password_hash, salt, role, lecturer_id (nullable), department_id (nullable), status (`pending`/`active`/`disabled`), email_verified_at | `department_id` limits an HOD to their own department's room assignments |
 | `sessions` | token_hash, user_id, expires_at | |
 | `notifications` | id, lecturer_id, kind, entry_id, version_id, for_date, subject, body, recipient, scheduled_for, sent_at, status, attempts, error | Unique on (lecturer_id, entry_id, for_date, kind) so a reminder is never sent twice. Kinds: `reminder_30`, `reminder_10`, `published`, `changed`, `verify` |
-| `issues` | id, user_id, entry_id (nullable), message, status, response, created_at | FR-29 |
+| `issues` | id, source (`lecturer`/`staff_recorded`/`student`), user_id (nullable), reporter_name, reporter_programme_id, reporter_level, entry_id (nullable), message, status (`open`/`in_review`/`resolved`/`dismissed`), response, created_at, ip_hash | FR-29. Student reports are marked unverified. `ip_hash` (SHA-256 of the IP, never the raw IP) supports the rate limit |
 | `audit_log` | id, user_id, action, target_type, target_id, details, at | NFR-11 |
 | `settings` | key, value | Teaching grid and rules, see section 10 |
 
@@ -229,10 +229,10 @@ rejected or published --"Create revision"--> new draft (copy of all entries, ver
 - Cron runs every minute. Using Lagos time it finds published entries in the current term, for today's weekday, that start exactly 30 or 10 minutes from now (within the current minute). It inserts a `notifications` row per lecturer (the unique key stops duplicates), then sends.
 - Email content: course code and title, day, start and end time, venue, groups.
 - **Email mode setting**, to keep real people safe:
-  - `outbox` (default): nothing leaves the system. Emails are recorded and shown on the Outbox page. This is the safe demo mode.
-  - `redirect`: emails really send, but every one goes to one demo inbox address (set by us), with the intended recipient shown in the subject. Used to prove live email in the demo.
+  - `outbox`: nothing leaves the system. Emails are recorded and shown on the Outbox page. This is the safe demo mode.
+  - `redirect` (default when the email key is set, so FR-26 "shall send" is true on the live site): emails really send, but every one goes to one demo inbox address (set by us), with the intended recipient shown in the subject.
   - `live`: send to the real recipient. Only for a real deployment with real data. Not used in this project.
-- Sending uses the Resend HTTP API with a key held as a Worker secret (`RESEND_API_KEY`). If the key is missing the system stays in outbox mode and says so on the Outbox page.
+- Sending uses the Resend HTTP API with a key held as a Worker secret (`RESEND_API_KEY`). If the key is missing the system falls back to outbox mode and says so on the Outbox page.
 - Sender: until a university domain is verified with Resend, mail goes from Resend's test sender, which can only deliver to the Resend account owner's own address. That fits redirect mode exactly.
 - Failed sends are retried up to 3 times by the cron and the status is shown in the outbox (analysis risk: email delivery failure).
 
@@ -240,23 +240,24 @@ rejected or published --"Create revision"--> new draft (copy of all entries, ver
 
 **Public (no login)**
 1. Timetable (`index.html`): pick programme and level (default), or view by room or lecturer. Week grid on desktop, one day at a time on phones. Shows the published version number and date. Print-friendly stylesheet, so "Print / Save as PDF" replaces the old PDF.
-2. Board (`board.html`): dark, departure-board style "Now and next" per room with a live clock. Refreshes every minute. Built for a lobby TV, and the showpiece screen of the demo.
+2. Report a problem (form on the public timetable, can be opened from a specific session): programme, level, optional name, optional session, message. Lands in the issues inbox as "Student report (unverified)". Limit: 5 reports per hour from one network, enforced by the Worker. Resolves analysis 17.3 item 19.
+3. Board (`board.html`): dark, departure-board style "Now and next" per room with a live clock. Refreshes every minute. Built for a lobby TV, and the showpiece screen of the demo.
 
 **Auth**
-3. Login with demo accounts panel. 4. Lecturer registration. 5. Email verification result.
+4. Login with demo accounts panel. 5. Lecturer registration. 6. Email verification result.
 
 **Lecturer**
-6. My timetable: today's lectures with a countdown to the next one, my week grid, my courses (FR-25). 7. Profile. 8. Report an issue and see replies (FR-29), plus the emails sent to me.
+7. My timetable: today's lectures with a countdown to the next one, my week grid, my courses (FR-25). 8. Profile. 9. Report an issue and see replies (FR-29), plus the emails sent to me.
 
 **Staff (shown by role)**
-9. Dashboard: current version and status, hard clash count, coverage percentage, room usage, recent activity.
-10. Timetable editor: week grid for a draft with view by group, room or lecturer. Click an empty slot to add a session (course, then groups suggested from the course, lecturer suggested from allocations, duration suggested from the credit guideline, room picker). Click a session to edit or delete. Drag to move, with the clash check running while dragging. A side panel lists clashes, warnings and unscheduled courses; clicking one jumps to it.
-11. Versions: list with status badges, history timeline, compare two versions, submit, publish, create revision.
-12. Committee review: read-only grid with clash and coverage summary, approve or reject with comments.
-13. Records: departments and programmes, courses (with allocations), lecturers, student groups, rooms (with department assignment for HODs). All built from one reusable table component (`table.js`): search, sort, add, edit, deactivate.
-14. Outbox: every notification with status and a preview.
-15. Issues inbox: reply and close.
-16. Settings, Users and roles, Audit log.
+10. Dashboard: current version and status, hard clash count, coverage percentage, room usage, recent activity.
+11. Timetable editor: week grid for a draft with view by group, room or lecturer. Click an empty slot to add a session (course, then groups suggested from the course, lecturer suggested from allocations, duration suggested from the credit guideline, room picker). Click a session to edit or delete. Drag to move, with the clash check running while dragging. A side panel lists clashes, warnings and unscheduled courses; clicking one jumps to it.
+12. Versions: list with status badges, history timeline, compare two versions, submit, publish, create revision.
+13. Committee review: read-only grid with clash and coverage summary, approve or reject with comments.
+14. Records: departments and programmes, courses (with allocations), lecturers, student groups, rooms (with department assignment for HODs). All built from one reusable table component (`table.js`): search, sort, add, edit, deactivate.
+15. Outbox: every notification with status and a preview.
+16. Issues inbox: all reports by source (lecturer, student, recorded by staff), reply, change status. Includes a "Record an issue" button so the officer can log a complaint brought in person by a course rep (FR-29 "report or record").
+17. Settings, Users and roles, Audit log.
 
 ## 14. Visual direction
 
@@ -286,14 +287,14 @@ Generated by `scripts/make-seed.js` from readable lists, so it is easy to change
   - v3 draft containing a few deliberate clashes and gaps for the live demo
 - One demo account per role, plus some lecturers already registered and one pending.
 
-## 16. Calls made by the builder (Claude), open to change
+## 16. Decisions (reviewed with Hussein on 5 Dec 2026)
 
 1. Hard clashes block saving outright rather than allowing an override. Room shortages are handled by adding an external room (rule 13).
 2. One committee member's decision approves or rejects.
-3. Students cannot submit issues; they go through course reps or lecturers as today (analysis 17.3 item 19 left this open).
+3. Students can send unverified problem reports from the public timetable (decided by Hussein: option B). Staff can also record issues on behalf of course reps.
 4. Lecturer verification uses the approved staff ID list plus an email link.
 5. Sample Friday prayer block 12:30 to 14:00, labelled as a sample.
-6. Email defaults to outbox mode; redirect mode is used to show real email in the demo.
+6. Email sends for real in redirect mode (all mail to one demo inbox) whenever the key is set; outbox-only is the fallback. The Friday block (5) is a warning, not a hard clash.
 
 ## 17. Testing approach
 
