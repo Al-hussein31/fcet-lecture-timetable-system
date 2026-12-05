@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 source_dir = Path("docs/deliverables/src")
 output_dir = source_dir.parent
@@ -70,6 +71,21 @@ def word_contents(body):
     return body.replace("{{CONTENTS}}", styled("Contents Title", "Contents") + "\n\n" +
                         styled("Contents Entry", contents))
 
+def keep_table_rows_together(document, scratch):
+    local_copy = scratch / "formatted.docx"
+    with ZipFile(document) as original, ZipFile(local_copy, "w") as revised:
+        for part in original.infolist():
+            data = original.read(part)
+            if part.filename == "word/document.xml":
+                data = re.sub(
+                    rb"<w:tr>(<w:trPr>)?",
+                    lambda match: (b"<w:tr><w:trPr><w:cantSplit />" +
+                                   (b"" if match[1] else b"</w:trPr>")),
+                    data,
+                )
+            revised.writestr(part, data)
+    local_copy.replace(document)
+
 team = rows_from_markdown(team_file.read_text(encoding="utf-8"))
 team_table = table(("Name", "Matric no.", "Role"), team)
 duties = {
@@ -116,6 +132,8 @@ for source in sources:
         if is_deck:
             command.extend(("--slide-level=1", "--toc-depth=1"))
         subprocess.run(command, input=body, text=True, check=True)
+        if not is_deck:
+            keep_table_rows_together(scratch_file, Path(scratch))
         scratch_file.replace(output)
     print(f"Built {output}")
 PY
