@@ -19,7 +19,7 @@
 - Every file starts with a header comment: what it does, which pages use it, `Implements:` requirement IDs (for example `Implements: FR-23, NFR-10`). Every JS function has a JSDoc comment. Inline comments explain why.
 - Faculty name, exactly: "Faculty of Computing Engineering and Technology (FCET)". University: "Al-Hikmah University, Ilorin".
 - Live-site footer text, exactly: "FCET Group 1 student project".
-- Colours: brand green `#1F6B3A`, navy `#182847`, warm paper background, crest red only for clashes and errors, programme colours blue (CMP), violet (SEN), amber (CYB), teal (INS), board near-black with amber type.
+- Colours: brand green `#1F6B3A`, navy `#182847`, crest green `#21A466` and crest light blue `#C0E4F3` as accents, warm paper background, red only for clashes and errors, programme colours blue (CMP), violet (SEN), amber (CYB), teal (INS), board near-black with amber type.
 - Clash and error states always show an icon and text as well as red.
 - Times are minutes from midnight (`600` = 10:00). Days are integers `1` (Monday) to `6` (Saturday). Time zone Africa/Lagos.
 - Every page works at 390 px wide with no horizontal page scroll (wide grids scroll inside their own box only), and at 1440 px.
@@ -92,21 +92,23 @@ Writes (`POST`, `PUT`, `DELETE`) in mock mode resolve `{ ok: true }` and change 
 ### Task 1: Project skeleton, design tokens and fonts
 
 **Files:**
-- Create: `package.json` (scripts only, no dependencies), `README.md`, `public/css/tokens.css`, `public/css/base.css`, `public/fonts/*.woff2`, `public/img/crest.png`, `tests/tokens.test.js`
+- Create: `package.json` (scripts only, no dependencies), `README.md`, `public/css/tokens.css`, `public/css/base.css`, `public/fonts/*.woff2`, `tests/tokens.test.js`
+- Already present: `public/img/crest.png` (624 by 560, transparent, cut from Hussein's official `logo.jpg`)
 
 **Interfaces:**
-- Produces: CSS custom properties used by all later CSS: `--c-brand`, `--c-brand-ink`, `--c-navy`, `--c-paper`, `--c-surface`, `--c-line`, `--c-text`, `--c-text-muted`, `--c-danger`, `--c-danger-tint`, `--c-warn`, `--c-warn-tint`, `--c-ok`, `--c-prog-cmp`, `--c-prog-sen`, `--c-prog-cyb`, `--c-prog-ins` and each `-tint`, `--c-board-bg`, `--c-board-amber`, `--font-ui`, `--font-mono`, spacing `--s-1` to `--s-8` (4 px steps up to 64 px), radii `--r-1` `--r-2` `--r-3`, `--shadow-1` `--shadow-2`.
+- Produces: CSS custom properties used by all later CSS: `--c-brand`, `--c-brand-ink`, `--c-crest-green`, `--c-crest-blue`, `--c-navy`, `--c-paper`, `--c-surface`, `--c-line`, `--c-text`, `--c-text-muted`, `--c-danger`, `--c-danger-tint`, `--c-warn`, `--c-warn-tint`, `--c-ok`, `--c-prog-cmp`, `--c-prog-sen`, `--c-prog-cyb`, `--c-prog-ins` and each `-tint`, `--c-board-bg`, `--c-board-amber`, `--font-ui`, `--font-mono`, spacing `--s-1` to `--s-8` (4 px steps up to 64 px), radii `--r-1` `--r-2` `--r-3`, `--shadow-1` `--shadow-2`.
 - Produces: `npm test` runs `node --test tests/`; `npm run dev` runs `python3 -m http.server 8080 -d public`.
 
 - [ ] **Step 1: Write the failing test** `tests/tokens.test.js`: read `public/css/tokens.css`, parse every `--name: #hex;` into a map, and assert:
   - every variable named in Interfaces above exists;
   - `--c-brand` is `#1F6B3A` and `--c-navy` is `#182847` (case-insensitive);
   - WCAG contrast ratio of `--c-text` on `--c-paper`, `--c-text` on `--c-surface`, `#FFFFFF` on `--c-brand`, `--c-danger` on `--c-danger-tint`, and each `--c-prog-*` on its `--c-prog-*-tint` is at least 4.5;
-  - `--c-board-amber` on `--c-board-bg` is at least 7.
+  - `--c-board-amber` on `--c-board-bg` is at least 7;
+  - `--c-crest-green` is `#21A466` and `--c-crest-blue` is `#C0E4F3`.
   Write `contrast(hexA, hexB): number` inside the test file (relative luminance formula from WCAG 2.2).
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL, tokens file missing.
 - [ ] **Step 3: Create `tokens.css` and `base.css`.** Pick the remaining hex values so the contrast tests pass. `base.css` sets box-sizing, `@font-face` for both fonts, body on `--c-paper` with `--c-text`, type scale (12, 14, 16, 20, 24, 32, 44 px), focus ring in `--c-brand`, `prefers-reduced-motion` respected, `.visually-hidden` helper.
-- [ ] **Step 4: Fonts and crest.** Download the `woff2` files from `cdn.jsdelivr.net/npm/@fontsource/instrument-sans@<pinned>/files/` and `@fontsource/jetbrains-mono@<pinned>/files/` (pin exact versions, latin subset). For the crest, find the highest-resolution official crest on `alhikmahuniversity.edu.ng` (the site icon at `/wp-content/uploads/2020/09/cropped-au-logo-192x192.png` is blurry). If nothing is at least 256 px and sharp, use the 192 px icon for now and add a line to `README.md`: "Replace public/img/crest.png with an official high-resolution crest." Then tell the lead so Hussein can be asked for one.
+- [ ] **Step 4: Fonts and crest.** Download the `woff2` files from `cdn.jsdelivr.net/npm/@fontsource/instrument-sans@<pinned>/files/` and `@fontsource/jetbrains-mono@<pinned>/files/` (pin exact versions, latin subset). The crest is already in place; also export `public/img/crest-64.png` and `public/img/favicon.png` (32 px) from it with `sips -Z`.
 - [ ] **Step 5: Run** `npm test`. Expected: PASS.
 - [ ] **Step 6: Commit** `feat: add design tokens, base styles and fonts`.
 
