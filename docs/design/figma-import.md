@@ -1,75 +1,67 @@
-# Figma import guide
+# Figma: what is there and how it was made
 
-How the design-phase screens and diagrams get into Figma. The screens are real HTML pages, so
-Figma receives exactly what the code shows. Nothing is designed twice.
+Two Figma files hold the design phase. Both are private drafts in Hussein's Figma account
+(team "AL -Hussein", Starter plan).
 
-## Before you start
+| File | Link | What it holds |
+|---|---|---|
+| Design file | https://www.figma.com/design/kq0bWpFk5lS7kJkH5Kk4W4 | Cover and guide, design system, all key screens, clickable prototype |
+| FigJam board | https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G | The 18 analysis and design diagrams |
 
-1. Start the preview on the Mac: `npm run dev` in the project folder. It serves `public/` at
-   `http://localhost:8080`.
-2. Open each page once with `?reset` (for example `http://localhost:8080/index.html?reset`) so
-   the sample data is fresh.
+The Starter plan allows 3 pages per design file, so the design file uses exactly three.
 
-## Route A (preferred): Claude puts the screens into Figma
+## Design file
 
-Needs a one-time sign-in by Hussein:
+**Cover and guide**
+- Cover (navy, crest, programme colours). To make it the file thumbnail: right-click the
+  Cover frame in Figma, choose "Set as thumbnail" (this cannot be done through the API).
+- "How to use this file" guide.
 
-1. In Claude Code, type `/mcp`, choose **figma**, choose **Authenticate**, and allow access in
-   the browser window that opens. (If the Figma tools still do not appear, restart Claude Code.)
-2. Tell Claude: "Figma is connected, do the import."
+**Design system**
+- Variable collection "FCET tokens": 35 colours (`color/...`), 8 spacing steps (`space/s-1` to
+  `s-8`) and 3 radii (`radius/r-1` to `r-3`), each with its CSS name as the web code syntax,
+  for example `var(--c-brand)`. Values come from `public/css/tokens.css`.
+- 11 text styles (Display, Heading 1 to 3, Body, Body strong, Small, Caption, Mono / code,
+  Mono / time, Board / clock) in Instrument Sans and JetBrains Mono.
+- Components, every colour and radius bound to the variables:
+  - **Button**: Style = Primary, Secondary, Ghost, Danger; text property Label.
+  - **Status badge**: 12 statuses with the plain-English labels the system uses.
+  - **Lecture card**: Programme (CMP, SEN, CYB, INS, GEN) x State (Default, Clash, Check, Lab),
+    20 variants, text properties Code, Title, Room, Lecturer.
+- "Component examples" frame built from instances, and the live styleguide page.
 
-Claude then:
+**Screens** (captured from the working pages, editable layers, named `Area / Screen / Device`)
+- Public: timetable (desktop and phone), Now and next board (TV at 10:15, and Sunday with no
+  lectures), sign in (desktop and phone), lecturer registration, activation link expired.
+- Lecturer: My timetable (desktop and phone), Report an issue.
+- Staff: dashboard, timetable editor, versions, committee review, courses, rooms (HOD view),
+  issues inbox, settings.
+- Prototype flows (press Present on the Screens page):
+  1. Student views the timetable (timetable, then the board).
+  2. Lecturer signs in and reports an issue.
+  3. Officer works on the draft (dashboard, editor, versions, back to the dashboard).
+  4. Committee approves a version.
 
-1. Creates the file **FCET Lecture Timetable System** (`create_new_file`).
-2. Builds the design system with `use_figma`: colour variables named exactly as in
-   `public/css/tokens.css` (`c-brand`, `c-navy`, `c-crest-green`, programme colours ...), text
-   styles in Instrument Sans and JetBrains Mono, spacing and radius variables.
-3. Captures every screen below with `generate_figma_design` at 1440 px and the key ones at
-   390 px, onto pages named Styleguide, Public, Lecturer, Staff.
-4. Places the 18 diagrams from `docs/diagrams/out/*.svg` on a page named Diagrams.
-5. Checks the fonts and colours in Figma against the live pages and reports what it fixed.
+## FigJam board
 
-## Route B (manual): html.to.design plugin
+Two labelled areas:
+- **Analysis (SRS)**: 01 context, 02 DFD level 0, 03 to 05 DFD level 1, 06 use case, 07 logical ERD.
+- **Design**: 08 database schema, 09 class, 10 object, 11 to 13 sequence, 14 state, 15 activity,
+  16 architecture, 17 deployment, 18 network.
 
-1. Open Figma desktop, sign in, create the file **FCET Lecture Timetable System**.
-2. Install the **html.to.design** plugin (Figma Community) and its browser extension.
-   Figma's servers cannot reach `localhost`, so local pages are imported through the extension:
-   open the page in the browser, click the extension, choose "Send to Figma".
-3. Import each URL below at 1440 px wide, and the phone ones at 390 px, onto these pages:
-   Styleguide, Public, Lecturer, Staff.
-4. Create a page **Diagrams** and drag in the 18 SVG files from `docs/diagrams/out/`.
+All are editable FigJam diagrams except 09 (class) and 10 (object), which FigJam's diagram
+tool does not support; those are the rendered images from `docs/diagrams/out/`.
+The Mermaid sources stay the source of truth in `docs/diagrams/*.mmd`.
 
-## Screens, in Figma order
+## Adding or refreshing a screen
 
-`?as=` signs in as a demo role (design preview only). Add `&reset` if the data looks changed.
+Screens were captured with Figma's `generate_figma_design` tool through the Figma MCP
+connector: each page is loaded in an exact-width frame (`public/dev/frame.html?w=1440&src=...`)
+and Figma's capture script is injected from the browser (the HTML files are not changed).
 
-| Figma page | Screen | URL | Also at 390 px |
-|---|---|---|---|
-| Styleguide | Design system | `/styleguide.html` | yes |
-| Public | Timetable | `/index.html?programme=SEN&level=300` | yes |
-| Public | Report a problem (open the dialog) | `/index.html?programme=CYB&level=300` |  |
-| Public | Now and next board (TV, 1920 px) | `/board.html?at=2026-12-07T10:15` | yes |
-| Public | Board, no lectures | `/board.html?at=2026-12-06T10:00` |  |
-| Public | Sign in | `/login.html` | yes |
-| Public | Register | `/register.html` |  |
-| Public | Link expired | `/verify.html?token=expired` |  |
-| Lecturer | My timetable | `/lecturer/my-timetable.html?as=lecturer&at=2026-12-07T08:35` | yes |
-| Lecturer | Profile | `/lecturer/profile.html?as=lecturer` |  |
-| Lecturer | Report an issue | `/lecturer/issues.html?as=lecturer` |  |
-| Staff | Dashboard | `/admin/dashboard.html?as=officer` |  |
-| Staff | Timetable editor | `/admin/timetable.html?as=officer` | yes |
-| Staff | Editor, add session dialog | click an empty slot in the editor |  |
-| Staff | Versions | `/admin/versions.html?as=officer` |  |
-| Staff | Committee review | `/admin/review.html?as=committee&scenario=review` |  |
-| Staff | Departments and programmes | `/admin/structure.html?as=officer` |  |
-| Staff | Courses | `/admin/courses.html?as=officer` |  |
-| Staff | Lecturers | `/admin/lecturers.html?as=officer` |  |
-| Staff | Student groups | `/admin/groups.html?as=officer` |  |
-| Staff | Rooms (HOD view) | `/admin/rooms.html?as=hod` |  |
-| Staff | Issues | `/admin/issues.html?as=officer` |  |
-| Staff | Outbox | `/admin/outbox.html?as=officer` |  |
-| Staff | Settings | `/admin/settings.html?as=admin` |  |
-| Staff | Users | `/admin/users.html?as=admin` |  |
-| Staff | Audit log | `/admin/audit.html?as=admin` |  |
+Not captured yet (can be added the same way, or with the capture toolbar Figma shows in the
+browser after a capture): lecturer profile, departments and programmes, lecturers, student
+groups, outbox, users, audit log, and phone sizes of the staff pages.
 
-Screenshots of all of these are already in `docs/design/screens/` for documents and slides.
+Start the preview with `npm run dev` and use `?reset` on a page to start from the sample data.
+`?as=officer` (or committee, hod, lecturer, admin) opens a page as that demo role.
