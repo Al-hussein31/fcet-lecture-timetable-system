@@ -20,3 +20,5 @@ docs/private/
 docs/deliverables/*.docx
 docs/deliverables/*.pptx
 docs/deliverables/*.pdf
+docs/deliverables/.build-*/
+!docs/deliverables/src/reference.docx
