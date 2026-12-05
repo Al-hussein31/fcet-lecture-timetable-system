@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, call, signIn, AS } from './helpers/worker.js';
+import { mockHandle, resetMock } from '../public/js/mock/mock-server.js';
 
 async function setup() {
   const env = makeEnv();
@@ -112,6 +113,20 @@ test('an issue with an unknown entryId is stored with courseCode null', async ()
   assert.equal(issue.courseCode, null);
   const s = await call(env, 'POST', '/api/public/issues', { programmeId: 'p-sen', level: 200, entryId: 'e-gone', message: 'Missing class' });
   assert.equal(s.status, 200);
+});
+
+test('enabling Saturday makes it a teaching day in both the server and design preview', async () => {
+  const env = makeEnv();
+  const admin = await signIn(env, ...AS.admin);
+  resetMock();
+  const changes = { teachingDays: [1, 2, 3, 4, 5], saturdayEnabled: true };
+  assert.equal((await call(env, 'PUT', '/api/settings', changes, admin)).status, 200);
+  await mockHandle('PUT', '/api/settings', changes, { user: { id: 'u-admin', role: 'admin' } });
+  const real = (await call(env, 'GET', '/api/public/meta')).data.settings;
+  const mock = (await mockHandle('GET', '/api/public/meta')).settings;
+  assert.deepEqual([real.teachingDays, mock.teachingDays], [[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]]);
+  assert.equal((await call(env, 'PUT', '/api/settings', { teachingDays: [] }, admin)).status, 200);
+  assert.deepEqual((await call(env, 'GET', '/api/public/meta')).data.settings.teachingDays, [6]);
 });
 
 test('the officer records an issue for a course rep and answers it', async () => {

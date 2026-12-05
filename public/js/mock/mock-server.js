@@ -21,7 +21,7 @@ import { versions as SAMPLE_VERSIONS, entriesByVersion as SAMPLE_ENTRIES } from 
 import { toSession, makeLookup } from '../shared/expand.js';
 import { checkSessions } from '../shared/clash.js';
 import { compareSessions, affectedLecturers } from '../shared/diff.js';
-import { DAY_SHORT, formatRange } from '../shared/time.js';
+import { DAY_SHORT, formatRange, teachingDaysOf } from '../shared/time.js';
 
 /* ------------------------------------------------------------------ state */
 
@@ -172,7 +172,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       levels: [100, 200, 300, 400],
       rooms: db.rooms.map((r) => ({ id: r.id, name: r.name })),
       lecturers: db.lecturers.map((l) => ({ id: l.id, name: l.name })),
-      settings: { teachingDays: db.settings.teachingDays, dayStart: db.settings.dayStart, dayEnd: db.settings.dayEnd, step: db.settings.step, blocked: db.settings.blocked, emailDomain: db.settings.emailDomain },
+      settings: { teachingDays: teachingDaysOf(db.settings), dayStart: db.settings.dayStart, dayEnd: db.settings.dayEnd, step: db.settings.step, blocked: db.settings.blocked, emailDomain: db.settings.emailDomain },
     };
   }
   if (method === 'GET' && p === '/api/public/timetable') {
@@ -264,7 +264,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     const check = checkVersion(current.id);
     const required = db.courses.reduce((n, c) => n + (c.theoryHours + c.practicalHours) * 60, 0);
     const missing = check.coverage.reduce((n, c) => n + (c.requiredMinutes - c.scheduledMinutes), 0);
-    const teachingMinutes = db.settings.teachingDays.length * (db.settings.dayEnd - db.settings.dayStart);
+    const teachingMinutes = teachingDaysOf(db.settings).length * (db.settings.dayEnd - db.settings.dayStart);
     const used = {};
     for (const s of sessionsOf(current.id)) used[s.room.id] = (used[s.room.id] || 0) + (s.end - s.start);
     return {

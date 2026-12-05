@@ -10,6 +10,7 @@
  */
 import { fail } from '../lib/respond.js';
 import { logStatement } from '../lib/audit.js';
+import { teachingDaysOf } from '../../public/js/shared/time.js';
 
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
@@ -18,7 +19,7 @@ const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
  * nothing when the value is fine.
  */
 const SETTING_RULES = {
-  teachingDays: (v) => (Array.isArray(v) && v.length && v.every((d) => isInt(d, 1, 7)) ? null : 'Choose at least one teaching day.'),
+  teachingDays: (v) => (Array.isArray(v) && v.every((d) => isInt(d, 1, 7)) ? null : 'Choose valid teaching days.'),
   saturdayEnabled: (v) => (typeof v === 'boolean' ? null : 'Saturday must be on or off.'),
   dayStart: (v) => (isInt(v, 0, 1439) ? null : 'The day must start at a valid time.'),
   dayEnd: (v) => (isInt(v, 1, 1440) ? null : 'The day must end at a valid time.'),
@@ -49,6 +50,7 @@ export async function putSettings(ctx) {
     if (problem) throw fail(400, problem);
   }
   const next = { ...current, ...ctx.body };
+  if (!teachingDaysOf(next).length) throw fail(400, 'Choose at least one teaching day.');
   if (next.dayStart >= next.dayEnd) throw fail(400, 'The teaching day must end after it starts.');
   if (!changes.length) return { ok: true };
   await ctx.db.batch([

@@ -12,7 +12,7 @@ import { fail } from '../lib/respond.js';
 import { newId } from '../lib/ids.js';
 import { sha256 } from '../lib/passwords.js';
 import { loadEntries, sessionsOf, publishedVersion } from '../lib/store.js';
-import { lagosStamp } from '../../public/js/shared/time.js';
+import { lagosStamp, teachingDaysOf } from '../../public/js/shared/time.js';
 
 /** Most reports one connection may send per hour, so the inbox cannot be flooded. */
 const REPORTS_PER_HOUR = 5;
@@ -43,7 +43,7 @@ export async function meta(ctx) {
     levels: [100, 200, 300, 400],
     rooms: state.rooms.filter((r) => r.active).map((r) => ({ id: r.id, name: r.name })),
     lecturers: state.lecturers.filter((l) => l.active).map((l) => ({ id: l.id, name: l.name })),
-    settings: { teachingDays: s.teachingDays, dayStart: s.dayStart, dayEnd: s.dayEnd, step: s.step, blocked: s.blocked, emailDomain: s.emailDomain },
+    settings: { teachingDays: teachingDaysOf(s), dayStart: s.dayStart, dayEnd: s.dayEnd, step: s.step, blocked: s.blocked, emailDomain: s.emailDomain },
   };
 }
 

@@ -22,6 +22,17 @@ export const DAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fri
 export const DAY_SHORT = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /**
+ * Days used by the timetable, including Saturday when it is enabled separately.
+ * @param {{teachingDays:number[], saturdayEnabled?:boolean}} settings
+ * @returns {number[]} days in week order
+ */
+export function teachingDaysOf({ teachingDays, saturdayEnabled }) {
+  const days = new Set(teachingDays);
+  if (saturdayEnabled) days.add(6);
+  return [...days].sort((a, b) => a - b);
+}
+
+/**
  * Convert "HH:MM" into minutes from midnight.
  * @param {string} hhmm for example "08:30"
  * @returns {number} for example 510

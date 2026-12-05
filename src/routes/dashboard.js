@@ -11,6 +11,7 @@
 import { checkSessions } from '../../public/js/shared/clash.js';
 import { checkContext, publishedVersion } from '../lib/store.js';
 import { versionSessions } from './versions.js';
+import { teachingDaysOf } from '../../public/js/shared/time.js';
 
 /** GET /api/dashboard */
 export async function dashboard(ctx) {
@@ -28,7 +29,7 @@ export async function dashboard(ctx) {
 
   // Room usage: booked minutes against the teaching week.
   const s = state.settings;
-  const teachingMinutes = s.teachingDays.length * (s.dayEnd - s.dayStart);
+  const teachingMinutes = teachingDaysOf(s).length * (s.dayEnd - s.dayStart);
   const used = {};
   for (const x of sessions) used[x.room.id] = (used[x.room.id] || 0) + (x.end - x.start);
 
