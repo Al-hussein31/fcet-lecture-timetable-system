@@ -210,7 +210,7 @@ CREATE TABLE approvals (
 CREATE TABLE notifications (
   id            TEXT PRIMARY KEY,
   lecturer_id   TEXT REFERENCES lecturers(id),
-  kind          TEXT NOT NULL CHECK (kind IN ('reminder_30', 'reminder_10', 'published', 'changed', 'verify')),
+  kind          TEXT NOT NULL CHECK (kind LIKE 'reminder\_%' ESCAPE '\' OR kind IN ('published', 'changed', 'verify')),  -- reminder_30, reminder_10 (minutes before)
   entry_id      TEXT,                          -- no foreign key: draft entries may be removed later
   version_id    TEXT,
   for_date      TEXT,                          -- the lecture date a reminder is for
