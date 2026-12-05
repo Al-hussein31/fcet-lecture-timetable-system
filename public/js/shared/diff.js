@@ -45,9 +45,11 @@ export function compareSessions(oldSessions, newSessions) {
   for (const [k, s] of a) {
     if (!b.has(k)) { removed.push(s); continue; }
     const t = b.get(k);
-    // A change of day, time or room is a "move". A change of lecturer counts too, because
-    // both the old and the new lecturer need to hear about it.
-    if (s.day !== t.day || s.start !== t.start || s.end !== t.end || s.room.id !== t.room.id || s.lecturer.id !== t.lecturer.id) {
+    // A lecturer needs to hear about changes to the booking or to who attends it.
+    const beforeGroups = new Set((s.groups ?? []).map((g) => g.id));
+    const afterGroups = new Set((t.groups ?? []).map((g) => g.id));
+    const groupsChanged = beforeGroups.size !== afterGroups.size || [...beforeGroups].some((id) => !afterGroups.has(id));
+    if (groupsChanged || s.day !== t.day || s.start !== t.start || s.end !== t.end || s.room.id !== t.room.id || s.lecturer.id !== t.lecturer.id) {
       moved.push({ from: s, to: t });
     }
   }

@@ -27,6 +27,17 @@ test('a session in only one version is added or removed; same time is unchanged'
   assert.deepEqual(d.moved, []);
 });
 
+test('a group reassignment alone notifies the lecturer, while group order does not', () => {
+  const a = { id: 'g1' };
+  const b = { id: 'g2' };
+  const c = { id: 'g3' };
+  const original = S('e1', 'c1', { groups: [a, b] });
+  const reassigned = S('e2', 'c1', { groups: [a, c] });
+  assert.deepEqual(affectedLecturers(compareSessions([original], [reassigned])), ['l1']);
+  const reordered = S('e3', 'c1', { groups: [b, a] });
+  assert.deepEqual(affectedLecturers(compareSessions([original], [reordered])), []);
+});
+
 test('affectedLecturers skips null and repeats', () => {
   const d = {
     added: [S('a', 'c1', { lecturer: { id: 'l1' } }), S('b', 'c2', { lecturer: { id: null } })],
