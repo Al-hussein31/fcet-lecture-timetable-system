@@ -6,9 +6,9 @@
  * On phones the same sessions can be drawn as a simple list for one day (renderDayList).
  *
  * The positioning maths:
- *   - Each grid row is one "step" (30 minutes) and is --row-h pixels tall.
- *   - A card's top    = (start - dayStart) / step * rowHeight
- *   - A card's height = (end - start)      / step * rowHeight
+ *   - Each grid row is one "step" (30 minutes) and is var(--row-h) tall (28px on screen).
+ *   - A card's top    = (start - dayStart) / step  rows
+ *   - A card's height = (end - start)      / step  rows
  *   - Cards that overlap (clashes) share the column in lanes, worked out by layoutDay().
  *
  * Used by: the public timetable, the lecturer timetable, the editor and the committee review.
@@ -17,8 +17,12 @@
 import { layoutDay } from './shared/grid-layout.js';
 import { toHHMM, DAY_NAMES, DAY_SHORT, formatRange } from './shared/time.js';
 
-/** Height of one grid row (one step) in pixels. Must match --row-h in grid.css. */
-const ROW_H = 28;
+/*
+ * Card positions are written as multiples of the CSS variable --row-h (28px on screen, set in
+ * grid.css), so print.css can shrink the rows and every card follows.
+ */
+/** CSS length for `n` grid rows, for example rows(2.5) is "calc(var(--row-h) * 2.5)". */
+const rows = (n) => `calc(var(--row-h) * ${n})`;
 
 /** Small warning triangle icon, so a clash is never shown by colour alone. */
 const ICON_WARN = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 1.5 15 14H1L8 1.5Zm-.75 4.5v4h1.5V6h-1.5Zm0 5.25v1.5h1.5v-1.5h-1.5Z"/></svg>';
@@ -103,13 +107,13 @@ export function renderWeekGrid(container, sessions, opts) {
   const warnIds = opts.warnIds || new Set();
   const days = [...opts.days];
   if (sessions.some((s) => s.day === 6) && !days.includes(6)) days.push(6); // show Saturday only if used
-  const rows = (dayEnd - dayStart) / step;
+  const rowCount = (dayEnd - dayStart) / step;
 
   container.replaceChildren();
   const scroll = el('div', 'wg-scroll');
   const grid = el('div', 'wg');
   grid.style.setProperty('--days', days.length);
-  grid.style.setProperty('--rows', rows);
+  grid.style.setProperty('--rows', rowCount);
   grid.setAttribute('role', 'region');
   grid.setAttribute('aria-label', 'Weekly timetable');
 
@@ -136,8 +140,8 @@ export function renderWeekGrid(container, sessions, opts) {
 
     for (const b of (opts.blocked || []).filter((x) => x.day === d)) {
       const band = el('div', 'wg-blocked');
-      band.style.top = `${((b.start - dayStart) / step) * ROW_H}px`;
-      band.style.height = `${((b.end - b.start) / step) * ROW_H}px`;
+      band.style.top = rows((b.start - dayStart) / step);
+      band.style.height = rows((b.end - b.start) / step);
       band.append(el('span', 'wg-blocked-label', b.label));
       col.append(band);
     }
@@ -147,15 +151,16 @@ export function renderWeekGrid(container, sessions, opts) {
       col.addEventListener('click', (ev) => {
         if (ev.target !== col) return;                    // clicks on cards are handled by the card
         const y = ev.clientY - col.getBoundingClientRect().top;
-        const minutes = dayStart + Math.floor(y / ROW_H) * step;
+        const rowPx = col.getBoundingClientRect().height / rowCount;   // real row height, whatever the CSS says
+        const minutes = dayStart + Math.floor(y / rowPx) * step;
         opts.onSlotClick(d, minutes);
       });
     }
 
     for (const { session: s, lane, lanes } of layoutDay(sessions.filter((x) => x.day === d))) {
       const card = sessionCard(s, { clash: clashIds.has(s.id), warn: warnIds.has(s.id), label: opts.label, onClick: opts.onSessionClick });
-      card.style.top = `${((s.start - dayStart) / step) * ROW_H}px`;
-      card.style.height = `${((s.end - s.start) / step) * ROW_H - 2}px`;
+      card.style.top = rows((s.start - dayStart) / step);
+      card.style.height = `calc(${rows((s.end - s.start) / step)} - 2px)`;
       card.style.left = `calc(${(lane / lanes) * 100}% + 2px)`;
       card.style.width = `calc(${100 / lanes}% - 4px)`;
       card.dataset.id = s.id;

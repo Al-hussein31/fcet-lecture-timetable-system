@@ -10,7 +10,9 @@
  */
 
 .wg-scroll {
-  /* On narrow screens the grid scrolls inside this box; the page itself never scrolls sideways. */
+  /* On narrow screens the grid scrolls inside this box; the page itself never scrolls sideways.
+     position: relative keeps any absolutely positioned child clipped inside this box too. */
+  position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--c-line);
@@ -19,7 +21,7 @@
 }
 
 .wg {
-  --row-h: 28px;                                      /* must match ROW_H in week-grid.js */
+  --row-h: 28px;                                      /* one 30-minute row; week-grid.js positions cards in multiples of this */
   display: grid;
   grid-template-columns: 60px repeat(var(--days), minmax(136px, 1fr));
   grid-template-rows: auto calc(var(--rows) * var(--row-h));
