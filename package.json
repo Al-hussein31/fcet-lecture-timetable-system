@@ -8,6 +8,8 @@
     "test": "node --test \"tests/**/*.test.js\"",
     "dev": "python3 -m http.server 8080 -d public",
     "sample": "node scripts/make-sample-timetable.js",
-    "seed": "node scripts/make-seed.js"
+    "seed": "node scripts/make-seed.js",
+    "db:reset": "wrangler d1 execute lts --local --file db/schema.sql -y && wrangler d1 execute lts --local --file db/seed.sql -y",
+    "start": "wrangler dev"
   }
 }

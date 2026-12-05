@@ -99,3 +99,13 @@ export function parseLagosTime(text) {
   const date = new Date(`${text}:00+01:00`);              // +01:00 is Lagos time
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/**
+ * A Lagos date and time stamp, "YYYY-MM-DDTHH:MM", the format every record in the system uses
+ * (createdAt, publishedAt, ...). Readable in the database and sorts correctly as text.
+ * @param {Date} [date] defaults to now
+ * @returns {string}
+ */
+export function lagosStamp(date = new Date()) {
+  return new Date(date.getTime() + 60 * 60 * 1000).toISOString().slice(0, 16);
+}
