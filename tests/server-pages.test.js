@@ -59,3 +59,30 @@ test('server pages render before a timetable is published', async (t) => {
     });
   }
 });
+
+test('an expired session redirects once while incorrect sign-in stays on the sign-in page', async (t) => {
+  const env = makeEnv();
+  const cookie = await signIn(env, ...AS.officer);
+  const navigations = [];
+  globalThis.location = {
+    pathname: '/admin/dashboard.html', search: '?tab=rooms',
+    set href(url) { navigations.push(url); },
+  };
+  t.mock.method(globalThis, 'fetch', async (path, init) => {
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    const { status, data } = await call(env, init.method, path, body, cookie);
+    return Response.json(data, { status });
+  });
+
+  const { api: staffPage } = await import('../public/js/api.js?staff-page');
+  assert.equal((await staffPage.user()).role, 'officer');
+  await env.DB.prepare("UPDATE sessions SET expires_at = '2000-01-01T00:00:00.000Z'").run();
+  const responses = await Promise.allSettled([staffPage.get('/api/dashboard'), staffPage.get('/api/issues')]);
+  assert.ok(responses.every((r) => r.status === 'rejected' && r.reason.status === 401));
+  assert.deepEqual(navigations, ['/login.html?next=%2Fadmin%2Fdashboard.html%3Ftab%3Drooms']);
+
+  globalThis.location.pathname = '/login.html';
+  const { api: loginPage } = await import('../public/js/api.js?login-page');
+  await assert.rejects(loginPage.post('/api/auth/login', { username: AS.officer[0], password: 'Incorrect' }), { status: 401 });
+  assert.equal(navigations.length, 1);
+});
