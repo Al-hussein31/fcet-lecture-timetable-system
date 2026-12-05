@@ -84,6 +84,56 @@ function sessionCard(s, o) {
 }
 
 /**
+ * Let a card be dragged to another day or time (timetable editor only). Uses pointer events,
+ * so a mouse, a pen and a finger all work. A press that moves less than 6 pixels is still a
+ * normal click (which opens the session), so dragging never gets in the way of clicking.
+ * Keyboard users move a session with the Edit dialog instead.
+ * @param {HTMLElement} card
+ * @param {object} s the Session
+ * @param {{dayStart:number, step:number, rowCount:number, onMove:Function}} o
+ */
+function makeDraggable(card, s, o) {
+  let drag = null;
+  card.classList.add('is-draggable');
+  card.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0) return;
+    const r = card.getBoundingClientRect();
+    drag = { x: ev.clientX, y: ev.clientY, offsetY: ev.clientY - r.top, moving: false };
+    card.setPointerCapture(ev.pointerId);
+  });
+  card.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x;
+    const dy = ev.clientY - drag.y;
+    if (!drag.moving && Math.hypot(dx, dy) < 6) return;
+    drag.moving = true;
+    card.classList.add('is-dragging');
+    card.style.transform = `translate(${dx}px, ${dy}px)`;
+  });
+  const end = (ev, cancelled) => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    card.classList.remove('is-dragging');
+    card.style.transform = '';
+    if (!d.moving || cancelled) return;
+    // Stop the click that follows a drag from opening the session.
+    card.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true });
+    // Which day column is under the pointer? Look past the card itself.
+    card.style.pointerEvents = 'none';
+    const col = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.wg-col');
+    card.style.pointerEvents = '';
+    if (!col) return;
+    const box = col.getBoundingClientRect();
+    const rowPx = box.height / o.rowCount;
+    const minutes = o.dayStart + ((ev.clientY - d.offsetY - box.top) / rowPx) * o.step;
+    o.onMove(s, Number(col.dataset.day), minutes);
+  };
+  card.addEventListener('pointerup', (ev) => end(ev, false));
+  card.addEventListener('pointercancel', (ev) => end(ev, true));
+}
+
+/**
  * Draw sessions as a week grid inside `container` (replaces its contents).
  *
  * @param {HTMLElement} container
@@ -98,6 +148,8 @@ function sessionCard(s, o) {
  * @param {Set<string>} [opts.warnIds] ids of sessions with a warning (shown amber with "Check")
  * @param {(day:number, minutes:number) => void} [opts.onSlotClick] called when an empty slot is clicked
  * @param {(s:object) => void} [opts.onSessionClick] called when a card is clicked
+ * @param {(s:object, day:number, minutes:number) => void} [opts.onMove] if given, cards can be dragged;
+ *        called with the day column and the time where the card's top edge was dropped
  * @param {(s:object) => string} [opts.label] what the third line of a card says (default: room name)
  * @param {string} [opts.emptyMessage]
  * @param {{day:number, minutes:number}} [opts.now] if given, today's column is tinted and a line marks the current time
@@ -174,6 +226,7 @@ export function renderWeekGrid(container, sessions, opts) {
       card.style.width = `calc(${100 / lanes}% - 4px)`;
       card.dataset.id = s.id;
       if ((s.end - s.start) <= 60) card.classList.add('is-short');
+      if (opts.onMove) makeDraggable(card, s, { dayStart, step, rowCount, onMove: opts.onMove });
       col.append(card);
     }
     grid.append(col);
