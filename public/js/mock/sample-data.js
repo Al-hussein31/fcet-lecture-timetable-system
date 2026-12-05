@@ -313,20 +313,24 @@ export const demoAccounts = [
   { role: 'admin', username: 'admin', password: 'Admin#2026', label: 'System Administrator' },
 ];
 
-/** Sample emails already recorded by the system (FR-26 to FR-28). Times are Lagos time. */
+/**
+ * Sample emails already recorded by the system (FR-26 to FR-28). Times are Lagos time.
+ * The reminder texts quote times and rooms from the generated version 1. If the generator
+ * changes, check them again (npm run sample prints the timetable sizes).
+ */
 export const notifications = [
   { id: 'n1', lecturerId: 'l02', kind: 'published', recipient: 'aminat.yusuf@alhikmah.edu.ng', subject: 'Timetable published: 2026/2027 First Semester (version 1)', body: 'The faculty timetable has been published. You have 3 teaching sessions each week: CMP 301 and CMP 205. Open My timetable to see days, times and venues.', scheduledFor: '2026-11-14T10:05', sentAt: '2026-11-14T10:05', status: 'sent' },
   { id: 'n2', lecturerId: 'l06', kind: 'published', recipient: 'tunde.ogunleye@alhikmah.edu.ng', subject: 'Timetable published: 2026/2027 First Semester (version 1)', body: 'The faculty timetable has been published. Open My timetable to see your sessions for CMP 201 and CMP 207.', scheduledFor: '2026-11-14T10:05', sentAt: '2026-11-14T10:05', status: 'sent' },
-  { id: 'n3', lecturerId: 'l02', kind: 'reminder_30', recipient: 'aminat.yusuf@alhikmah.edu.ng', subject: 'In 30 minutes: CMP 301 Operating Systems', body: 'Reminder: CMP 301 Operating Systems starts at 10:00 in Lecture Hall C (CMP 300L).', scheduledFor: '2026-12-04T09:30', sentAt: '2026-12-04T09:30', status: 'sent' },
-  { id: 'n4', lecturerId: 'l02', kind: 'reminder_10', recipient: 'aminat.yusuf@alhikmah.edu.ng', subject: 'In 10 minutes: CMP 301 Operating Systems', body: 'Reminder: CMP 301 Operating Systems starts at 10:00 in Lecture Hall C (CMP 300L).', scheduledFor: '2026-12-04T09:50', sentAt: '2026-12-04T09:50', status: 'sent' },
-  { id: 'n5', lecturerId: 'l08', kind: 'reminder_30', recipient: 'chinedu.okafor@alhikmah.edu.ng', subject: 'In 30 minutes: CYB 301 Ethical Hacking and Penetration Testing', body: 'Reminder: CYB 301 practical starts at 14:00 in Cybernetic Lab (CYB 300L).', scheduledFor: '2026-12-04T13:30', sentAt: null, status: 'failed', error: 'Email service timed out. Will retry.' },
+  { id: 'n3', lecturerId: 'l02', kind: 'reminder_30', recipient: 'aminat.yusuf@alhikmah.edu.ng', subject: 'In 30 minutes: CMP 301 Operating Systems', body: 'Reminder: CMP 301 Operating Systems starts at 09:00 in Lecture Hall C (CMP 300L).', scheduledFor: '2026-11-30T08:30', sentAt: '2026-11-30T08:30', status: 'sent' },
+  { id: 'n4', lecturerId: 'l02', kind: 'reminder_10', recipient: 'aminat.yusuf@alhikmah.edu.ng', subject: 'In 10 minutes: CMP 301 Operating Systems', body: 'Reminder: CMP 301 Operating Systems starts at 09:00 in Lecture Hall C (CMP 300L).', scheduledFor: '2026-11-30T08:50', sentAt: '2026-11-30T08:50', status: 'sent' },
+  { id: 'n5', lecturerId: 'l08', kind: 'reminder_30', recipient: 'chinedu.okafor@alhikmah.edu.ng', subject: 'In 30 minutes: CYB 301 Ethical Hacking and Penetration Testing', body: 'Reminder: CYB 301 practical starts at 13:00 in Forensic Lab (CYB 300L).', scheduledFor: '2026-12-02T12:30', sentAt: null, status: 'failed', error: 'Email service timed out. Will retry.' },
   { id: 'n6', lecturerId: 'l19', kind: 'verify', recipient: 'nkechi.eze@alhikmah.edu.ng', subject: 'Activate your timetable account', body: 'Click the link to confirm this is your university email and activate your account. The link expires in 24 hours.', scheduledFor: '2026-12-03T16:20', sentAt: '2026-12-03T16:20', status: 'sent' },
-  { id: 'n7', lecturerId: 'l07', kind: 'reminder_30', recipient: 'khadijat.bello@alhikmah.edu.ng', subject: 'In 30 minutes: CMP 307 Database Management Systems', body: 'Reminder: CMP 307 starts at 08:00 in iLab (Internet Lab) (CMP 300L).', scheduledFor: '2026-12-07T07:30', sentAt: null, status: 'queued' },
+  { id: 'n7', lecturerId: 'l07', kind: 'reminder_30', recipient: 'khadijat.bello@alhikmah.edu.ng', subject: 'In 30 minutes: CMP 307 Database Management Systems', body: 'Reminder: CMP 307 practical starts at 13:00 in iLab (Internet Lab) (CMP 300L).', scheduledFor: '2026-12-09T12:30', sentAt: null, status: 'queued' },
 ];
 
 /** Sample issue reports (FR-29), from all three sources. */
 export const issues = [
-  { id: 'i1', source: 'lecturer', userId: 'u-l07', reporterName: 'Mrs. Khadijat Bello', courseCode: 'INS 205', message: 'INS 205 practical is in a room without enough working PCs. Please move it to iLab or Forensic Lab.', status: 'resolved', response: 'Moved to Forensic Lab from version 1. Thank you.', createdAt: '2026-11-17T09:12' },
+  { id: 'i1', source: 'lecturer', userId: 'u-l07', reporterName: 'Mrs. Khadijat Bello', courseCode: 'INS 205', message: 'INS 205 practical is in a room without enough working PCs. Please move it to iLab or Forensic Lab.', status: 'resolved', response: 'Moved to a lab with working PCs from version 1. Thank you.', createdAt: '2026-11-17T09:12' },
   { id: 'i2', source: 'student', userId: null, reporterName: 'Course rep, CYB 300L', programme: 'CYB', level: 300, courseCode: 'CYB 305', message: 'CYB 305 is missing from our timetable printout for Thursday. Is it still holding?', status: 'open', response: null, createdAt: '2026-12-02T18:40' },
   { id: 'i3', source: 'staff_recorded', userId: 'u-officer', reporterName: 'SEN 200L course rep (in person)', programme: 'SEN', level: 200, courseCode: 'CMP 201', message: 'SEN 200L students say CMP 201 is too far from SEN 203 on Tuesday; they need 10 minutes to walk between buildings.', status: 'in_review', response: null, createdAt: '2026-12-03T11:05' },
   { id: 'i4', source: 'student', userId: null, reporterName: '', programme: 'INS', level: 100, courseCode: null, message: 'Please can the timetable show which lectures are in the Main Auditorium? New students do not know the building.', status: 'open', response: null, createdAt: '2026-12-04T20:15' },
