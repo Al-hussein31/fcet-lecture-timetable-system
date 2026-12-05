@@ -61,6 +61,9 @@ hr { border: 0; border-top: 1px solid var(--c-line); margin: var(--s-5) 0; }
 /* Keyboard focus: always visible, never removed. Mouse clicks do not show it (focus-visible). */
 :focus-visible { outline: 3px solid var(--c-brand); outline-offset: 2px; border-radius: 4px; }
 
+/* The hidden attribute always wins, even over components that set their own display. */
+[hidden] { display: none !important; }
+
 /* Text only screen readers can hear, for example labels on icon-only buttons. */
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;

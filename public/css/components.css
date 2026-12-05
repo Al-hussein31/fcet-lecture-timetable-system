@@ -75,13 +75,13 @@ main { max-width: 1440px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s
 .page-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 
 @media (max-width: 960px) {
-  .topbar-inner { flex-wrap: wrap; gap: var(--s-3); padding: var(--s-2) var(--s-4); }
+  .topbar-inner { flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
   .nav { order: 4; flex-basis: 100%; }
   .nav-list { display: none; flex-direction: column; align-items: stretch; padding-bottom: var(--s-2); }
   .nav-list.is-open { display: flex; }
   .nav-link { width: 100%; }
   .nav-sub { position: static; box-shadow: none; border: 0; padding: 0 0 0 var(--s-4); }
-  .topbar .nav-toggle { display: inline-flex; margin-left: auto; }
+  .topbar .nav-toggle { display: inline-flex; }
   .account { margin-left: auto; }
   .account-name { display: none; }
   main { padding: var(--s-5) var(--s-4) var(--s-7); }
