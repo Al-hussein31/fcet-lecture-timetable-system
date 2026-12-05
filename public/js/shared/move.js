@@ -12,13 +12,14 @@
 
 /**
  * The new day and times for a dragged session, or null if it cannot go there.
- * @param {{day:number, start:number, end:number}} session where it is now
+ * @param {{day:number, start:number, end:number, isFixed?:boolean}} session where it is now
  * @param {number} day the day column it was dropped on (1 = Monday)
  * @param {number} start minutes from midnight where its top edge was dropped
  * @param {{teachingDays:number[], saturdayEnabled?:boolean, dayStart:number, dayEnd:number, step:number}} settings
  * @returns {{day:number, start:number, end:number}|null} null = refuse (or nothing changed)
  */
 export function moveSession(session, day, start, settings) {
+  if (session.isFixed) return null;
   const taught = settings.teachingDays.includes(day) || (day === 6 && settings.saturdayEnabled);
   if (!taught) return null;
   const length = session.end - session.start;

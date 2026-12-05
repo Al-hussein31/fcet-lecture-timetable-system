@@ -297,8 +297,10 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       requireRole(ctx, 'officer', 'admin');
       if (v.status !== 'draft') throw fail(409, `Version ${v.no} is ${v.status}. Only drafts can be edited. Create a revision to make changes.`);
       const list = db.entries[v.id];
+      const existing = seg[3] ? find(list, seg[3], 'Session') : null;
+      if (existing?.isFixed) throw fail(409, 'This session is fixed by another faculty.');
       if (method === 'DELETE') {
-        const e = find(list, seg[3], 'Session');
+        const e = existing;
         db.entries[v.id] = list.filter((x) => x !== e);
         log(ctx.user, 'entry.delete', `Version ${v.no}`, `Removed ${courseCode(e.courseId)}`);
         return { ok: true };
@@ -316,7 +318,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       let entry;
       try {
         if (method === 'POST') { entry = { id: newId('e'), ...data }; list.push(entry); }
-        else if (method === 'PUT') { entry = find(list, seg[3], 'Session'); Object.assign(entry, data); }
+        else if (method === 'PUT') { entry = existing; Object.assign(entry, data); }
         // Hard clashes block saving (spec decision 1): undo and explain.
         const hard = checkVersion(v.id).hard.filter((h) => h.entryIds.includes(entry.id));
         if (hard.length) throw fail(409, hard.map((h) => h.message).join(' '));

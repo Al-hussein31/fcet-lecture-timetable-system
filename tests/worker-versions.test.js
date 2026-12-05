@@ -159,11 +159,24 @@ test('editing a non-draft version is 409 with the exact message', async () => {
 
 test('deleting a session from a draft removes it and its group links', async () => {
   const { env, officer } = await setup();
-  const id = (await env.DB.prepare("SELECT id FROM timetable_entries WHERE version_id = 'v3' LIMIT 1").first('id'));
+  const id = (await env.DB.prepare("SELECT id FROM timetable_entries WHERE version_id = 'v3' AND is_fixed = 0 LIMIT 1").first('id'));
   assert.equal((await call(env, 'DELETE', `/api/versions/v3/entries/${id}`, undefined, officer)).status, 200);
   assert.equal(await entryRow(env, id), null);
   assert.equal(await env.DB.prepare('SELECT COUNT(*) n FROM entry_groups WHERE entry_id = ?').bind(id).first('n'), 0);
   assert.equal((await call(env, 'DELETE', '/api/versions/v3/entries/e-nope', undefined, officer)).status, 404);
+});
+
+test('a draft keeps general lectures fixed by another faculty', async () => {
+  const { env, officer } = await setup();
+  const path = '/api/versions/v3/entries/e3001';
+  const before = await entryRow(env, 'e3001');
+  const moved = await call(env, 'PUT', path, {
+    courseId: before.course_id, roomId: before.room_id, groupIds: ['cmp-100'],
+    day: 6, start: 480, end: 600, kind: before.kind,
+  }, officer);
+  assert.equal(moved.status, 409);
+  assert.equal((await call(env, 'DELETE', path, undefined, officer)).status, 409);
+  assert.deepEqual(await entryRow(env, 'e3001'), before);
 });
 
 test('submitting a draft that still has hard clashes is refused with 409', async () => {
