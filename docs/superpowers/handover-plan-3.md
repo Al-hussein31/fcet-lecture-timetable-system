@@ -1,6 +1,6 @@
 # Handover: Plan 3 (documents) for Codex
 
-Branch `feature/documents` (from `feature/server-build`), worktree `/Users/MAC/Work/personal/LTS_GROUP_1-docs`. House rules: `~/.agents/AGENTS.md` (never em dashes, never the word "lads", commit every finished document, never push main, no deploy, plain English).
+Branch `feature/documents` (from `feature/server-build`), worktree `/Users/MAC/Work/personal/LTS_GROUP_1-docs`. House rules: `~/.agents/AGENTS.md` (follow the house writing rules, commit every finished document, never push main, no deploy, plain English).
 
 ## PRIVACY RULE (Hussein's decision, do not break)
 The repo is PUBLIC. Member names and matric numbers live ONLY in `docs/private/team.md` (git-ignored). Finished `.docx`, `.pptx` and `.pdf` files in `docs/deliverables/` are git-ignored too and stay on this Mac.
@@ -36,4 +36,20 @@ Every document: cover page with crest, "Al-Hikmah University, Ilorin", "Faculty 
 Commit sources, reference files and the build script (message ends with your attribution line; no names in it). `git push origin feature/documents` (if git metadata is read-only, commit and push from a temporary clone, and never copy docs/private into it). Fill "Result" below with what was produced, where the files are, and anything uncertain.
 
 ## Result
-(fill in)
+
+All six deliverables were built in order. The finished files and their PDF review copies are local to `docs/deliverables/`.
+
+| File | PDF review |
+|---|---:|
+| `01-Planning-Document.docx` | 4 pages |
+| `02-Software-Requirements-Specification.docx` | 13 pages |
+| `03-System-Design-Report.docx` | 19 pages |
+| `04-Test-Report.docx` | 6 pages |
+| `05-User-Guide.docx` | 9 pages |
+| `06-Presentation-Deck.pptx` | 16 slides |
+
+Each PDF was rendered to images and checked visually. The data dictionary was checked against all 138 columns in 19 SQL tables. The five Word sources, presentation source and reference templates are in `docs/deliverables/src/`. Run `scripts/build-docs.sh` from the checkout with Pandoc and Python 3.8 or newer. The script reads the ignored `docs/private/team.md` roster at build time. The exported documents, review PDFs and roster stay on this Mac.
+
+`npm test` recorded 181 passes and zero failures. The local Worker and D1 checklist recorded 29 manual passes, zero failures and one case marked Not run. The local scheduled endpoint responded. Manual timing at both reminder offsets, live mail, faculty-scale performance, restore rehearsal and production checks remain open. Cloudflare deployment is planned. Figma links refer to the private design-phase files recorded in the Figma handover.
+
+The linked worktree metadata was read-only. The six ordered source commits were created from a temporary clone on `feature/documents`. The staged diff and commit message passed the roster privacy check before each commit.
