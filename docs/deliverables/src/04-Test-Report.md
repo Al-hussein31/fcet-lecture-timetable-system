@@ -10,12 +10,12 @@ The test scope covers the browser helpers, rule engine, sample data, SQLite sche
 
 The manual cases start from the seeded v1 publication and v3 draft. Cases add disposable records, copy v1, then reject, revise, approve and publish a local timetable. The browser experience is covered separately by the recorded Plan 2 review and the design QA checklist. The current pass counts below use the checks executed for this report.
 
-| Execution | Result |
-|---------------------|-------------------------------------------------|
-| Automated, `npm test` on Node.js 26.7.0 | 181 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo. Exit 0. |
-| Manual, isolated Wrangler 4.118.0 Worker and D1 | 29 of 30 FR cases passed, 0 failed, 1 Not run. |
-| Production environment | Not run. Deployment is planned. |
-| Live email, agreed load and restore rehearsal | Not run. |
+| Execution | Date | Result |
+|---------------------|----------------------|-------------------------------------------------|
+| Automated, `npm test` on Node.js 26.7.0 | 15 to 16 December 2026 | 181 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo. Exit 0. |
+| Manual, isolated Wrangler 4.118.0 Worker and D1 | 15 to 16 December 2026 | 29 of 30 FR cases passed, 0 failed, 1 Not run. |
+| Live environment | 17 December 2026 | Limited smoke check completed. Full production acceptance, live email, load and recovery checks remain open. |
+| Live email, agreed load and restore rehearsal | 15 to 16 December 2026 | Not run. |
 
 # 2. Automated inventory
 
@@ -121,6 +121,20 @@ Deferred items from Plan 2 include stricter settings/media-type validation, a di
 | Alerts are generated at the agreed timing and channel. | FR-27 passed for local change notices. Automated email/cron tests passed. Manual timed delivery and provider inbox verification are Not run. |
 | Staff can revise and republish while retaining history. | FR-20, FR-22, FR-27 and FR-28 passed locally. |
 
-# 6. Outstanding release checks
+# 6. Live deployment check
 
-Production role walkthroughs, live mail to the controlled demo inbox, manual timing at both reminder offsets, backup restore and faculty-scale latency benchmarks are **Not run**. Confirm the agreed normal load and maximum dataset before judging the SRS response-time targets. Repeat production checks after release approval and configuration.
+On 17 December 2026, the deployed system at [timetable.lodenix.dev](https://timetable.lodenix.dev) responded to the following smoke checks.
+
+| Check | Result |
+|-------|--------|
+| Home page | Responded. |
+| Sign-in page | Responded. |
+| Public metadata | Responded. |
+| Officer sign-in | Completed. |
+| Officer dashboard | Loaded after sign-in. |
+
+This check covers the named live paths only. It does not replace the full manual test set, load measurement, backup restore rehearsal or stakeholder acceptance. Email delivery remains in outbox mode because no email service key is set. No live message was sent.
+
+# 7. Outstanding release checks
+
+Production role walkthroughs, live mail to the controlled demo inbox, manual timing at both reminder offsets, backup restore and faculty-scale latency benchmarks are **Not run**. Confirm the agreed normal load and maximum dataset before judging the SRS response-time targets. Repeat the remaining checks after the required settings and operational arrangements are configured, and before faculty adoption.

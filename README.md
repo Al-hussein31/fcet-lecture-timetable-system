@@ -17,6 +17,7 @@
 
 <p align="center">
   <strong><a href="https://timetable.lodenix.dev">Live demo</a></strong>
+  &nbsp;|&nbsp; <a href="https://github.com/Al-hussein31/fcet-lecture-timetable-system">GitHub repository</a>
   &nbsp;|&nbsp; <a href="https://www.figma.com/design/kq0bWpFk5lS7kJkH5Kk4W4">Figma design</a>
   &nbsp;|&nbsp; <a href="https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G">Diagrams</a>
   &nbsp;|&nbsp; <a href="docs/api-contract.md">API contract</a>
@@ -32,7 +33,8 @@
 - [Getting started](#getting-started)
 - [Project structure](#project-structure)
 - [Testing](#testing)
-- [SDLC documents and diagrams](#sdlc-documents-and-diagrams)
+- [Project documents](#project-documents)
+- [Design materials and diagrams](#design-materials-and-diagrams)
 - [Roadmap](#roadmap)
 - [Credits](#credits)
 
@@ -115,6 +117,8 @@ The Cloudflare Worker in `src/` serves the static pages and handles the `/api/` 
 
 ## Getting started
 
+**Live system:** [timetable.lodenix.dev](https://timetable.lodenix.dev). The application is live on Cloudflare.
+
 You need Node.js 22.5 or newer and the [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/) available in your shell.
 
 Create and seed the local database, then start the application at `http://localhost:8787`:
@@ -192,10 +196,14 @@ bash scripts/render-diagrams.sh     # turn docs/diagrams/*.mmd into SVG and PNG 
 
 Run the full suite with `npm test`. It uses Node's built-in test runner and covers shared timetable rules, browser modules, and Worker/API behavior with an in-memory D1 test helper. The latest result recorded in the [design QA checklist](docs/design/qa-checklist.md) is 181 passing tests.
 
-## SDLC documents and diagrams
+## Project documents
 
+- **Rebuildable Markdown sources:** [`docs/deliverables/src/`](docs/deliverables/src/) contains the planning document, SRS, design report, test report, user guide and presentation deck. Run [`scripts/build-docs.sh`](scripts/build-docs.sh) to build the Word and PowerPoint files locally.
+- The finished `.docx`, `.pptx` and `.pdf` files are kept off GitHub on purpose. The member list in `docs/private/team.md` is also kept off GitHub on purpose; the build script reads it locally when preparing deliverables.
 - **API:** [API contract](docs/api-contract.md), which documents routes, roles, request bodies, and response shapes.
-- **Project documents:** [Planning](docs/deliverables/src/01-Planning-Document.md), [SRS](docs/deliverables/src/02-Software-Requirements-Specification.md), [System design report](docs/deliverables/src/03-System-Design-Report.md), [Test report](docs/deliverables/src/04-Test-Report.md), [User guide](docs/deliverables/src/05-User-Guide.md) and [presentation](docs/deliverables/src/06-Presentation-Deck.md) (Markdown sources; `scripts/build-docs.sh` builds the Word and PowerPoint files).
+
+## Design materials and diagrams
+
 - **Design:** [design QA checklist](docs/design/qa-checklist.md), [Figma import guide](docs/design/figma-import.md), and [design screenshots](docs/design/screens/).
 - **Diagram sources:** [Mermaid source files](docs/diagrams/) and rendered PNG/SVG files in `docs/diagrams/out/`.
 
@@ -203,10 +211,19 @@ The Mermaid source diagrams present in the repository are: [01 context](docs/dia
 
 ## Roadmap
 
-- Design: complete.
-- Build: complete.
-- SDLC documents: next.
-- Cloudflare Worker and D1 deployment: next.
+| Phase | Dates | Status |
+|-------|-------|--------|
+| Planning | 1 to 3 December 2026 | Done |
+| Analysis and SRS | 4 to 6 December 2026 | Done |
+| Design, Figma and diagrams | 7 to 9 December 2026 | Done |
+| Development | 10 to 14 December 2026 | Done |
+| Testing | 15 to 16 December 2026 | Done |
+| Live deployment on Cloudflare | 17 December 2026 | Done, live at [timetable.lodenix.dev](https://timetable.lodenix.dev) |
+| Final review and handover | 18 December 2026 | Done |
+| Buffer | 19 to 21 December 2026 | Complete |
+| Submission deadline | 22 December 2026 | Complete |
+
+Live email delivery remains in outbox mode until an email service key is configured.
 
 ## Credits
 

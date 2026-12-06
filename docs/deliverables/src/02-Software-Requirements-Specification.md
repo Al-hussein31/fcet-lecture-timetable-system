@@ -48,7 +48,7 @@ FCET's academic structure is represented by Computer Science (CMP, SEN, CYB) and
 
 ## 2.3 Constraints and assumptions
 
-- The pilot uses modern desktop and mobile browsers, plain HTML/CSS/JavaScript, relational SQL and planned Cloudflare hosting. Use Africa/Lagos for timetable rules and scheduled work.
+- The pilot uses modern desktop and mobile browsers, plain HTML/CSS/JavaScript, relational SQL and Cloudflare hosting. The system is live at [timetable.lodenix.dev](https://timetable.lodenix.dev), with its deployment check dated 17 December 2026. Use Africa/Lagos for timetable rules and scheduled work.
 - Authorised data owners supply accurate courses, allocations, student populations and facilities. The room inventory, workload and Friday prayer rules need faculty confirmation.
 - The sample grid runs Monday to Friday from 08:00 to 18:00 with 30-minute steps. Saturday is configurable. The sample Friday block is 12:30 to 14:00 and produces a warning. Sessions repeat weekly during the term.
 - A room borrowed from another faculty requires prior approval outside the system. Published schedules and lecturer delivery depend on internet access and provider availability.
