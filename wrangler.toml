@@ -3,8 +3,8 @@
 #   npm run db:reset   create the local database and load the sample data
 #   npm start          run everything locally at http://localhost:8787
 #
-# Deploying (Plan 4, needs Hussein's OK) also needs: a real D1 database id below, and the
-# secrets RESEND_API_KEY and DEMO_INBOX set with "wrangler secret put" (never in this file).
+# Deployed with "wrangler deploy". Email also needs the
+# secrets RESEND_API_KEY and DEMO_INBOX, set with "wrangler secret put" (never in this file).
 
 name = "fcet-timetable"
 main = "src/index.js"
@@ -19,7 +19,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "lts"
-database_id = "local-only-set-in-plan-4"
+database_id = "4f3e9a57-96fc-4e29-8378-77038e4a4ccb"
 
 # The reminder job (src/cron.js) runs every minute.
 [triggers]

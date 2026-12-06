@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <strong>Live demo:</strong> coming soon
+  <strong><a href="https://fcet-timetable.husseinyahaya640.workers.dev">Live demo</a></strong>
   &nbsp;|&nbsp; <a href="https://www.figma.com/design/kq0bWpFk5lS7kJkH5Kk4W4">Figma design</a>
   &nbsp;|&nbsp; <a href="https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G">Diagrams</a>
   &nbsp;|&nbsp; <a href="docs/api-contract.md">API contract</a>
