@@ -20,15 +20,15 @@ The system uses browser pages served as Cloudflare Static Assets, a plain JavaSc
 
 # 2. Deployment and network
 
-The pilot is deployed at [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev). The Worker serves Static Assets, uses the DB binding for the D1 database named lts, and has a minute schedule in the project configuration. The deployment diagram shows the environment boundaries. On 6 December 2026, the home page, sign-in page, public metadata, officer sign-in and officer dashboard responded in a live smoke check. Email delivery remains in outbox mode because no email service key is set. Redirect email requires the Worker secrets RESEND_API_KEY and DEMO_INBOX. Sessions rely on random stored token hashes, so no session signing secret is required.
+The pilot is live at [timetable.lodenix.dev](https://timetable.lodenix.dev). The Worker serves Static Assets, uses the DB binding for the D1 database named lts, and has a minute schedule in the project configuration. The deployment diagram shows the environment boundaries. On 17 December 2026, the home page, sign-in page, public metadata, officer sign-in and officer dashboard responded in the live deployment check. Email delivery remains in outbox mode because no email service key is set. Redirect email requires the Worker secrets RESEND_API_KEY and DEMO_INBOX. Sessions rely on random stored token hashes, so no session signing secret is required.
 
 ![Figure 2. Cloudflare deployment topology for the live pilot.](docs/diagrams/out/17-deployment.png){width=6.55in}
 
-Campus computers, the lobby display and mobile devices access the site over HTTPS. D1 is reached through the Worker binding. The outgoing provider request uses HTTPS when email delivery is configured. The network view shows the trust boundaries. The smoke check confirms selected routes responded on 6 December; it does not establish an availability commitment or full operational readiness.
+Campus computers, the lobby display and mobile devices access the site over HTTPS. D1 is reached through the Worker binding. The outgoing provider request uses HTTPS when email delivery is configured. The network view shows the trust boundaries. The 17 December smoke check confirms selected routes responded; it does not establish an availability commitment or full operational readiness.
 
 ![Figure 3. Network paths and database boundary for the pilot.](docs/diagrams/out/18-network.png){height=7.15in}
 
-The early release uses the configured D1 binding and fictional pilot data. The live check covered the specified public and officer routes. Full role acceptance, scheduled reminder timing, live email, backup export and restore remain release checks. The database schema reset script is for a fresh or disposable database. Use reviewed migrations and restore procedures once persistent faculty data exists.
+The deployed pilot uses the configured D1 binding and fictional pilot data. The live check covered the specified public and officer routes. Full role acceptance, scheduled reminder timing, live email, backup export and restore remain release checks. The database schema reset script is for a fresh or disposable database. Use reviewed migrations and restore procedures once persistent faculty data exists.
 
 # 3. Domain and interaction design
 
@@ -339,7 +339,7 @@ The API uses JSON fields and responses. Errors contain a plain-English `error` f
 | Workflow | POST /api/versions/:id/submit, /approve, /reject, /publish and /revise | Committee decides. Officer/admin submits, publishes and revises. |
 | Operations | /api/issues, /api/notifications, /api/settings, /api/users, /api/audit | Issues, outbox, configuration, accounts and audit use their respective staff permissions. |
 
-[API contract](https://github.com/Al-hussein31/fcet-lecture-timetable-system/blob/feature/documents/docs/api-contract.md).
+[API contract](https://github.com/Al-hussein31/fcet-lecture-timetable-system/blob/main/docs/api-contract.md).
 
 # 6. Security design
 

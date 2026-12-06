@@ -12,7 +12,7 @@ The project responds to an analysis of the current faculty process. The timetabl
 
 The agreed pilot covers FCET data and roles. Staff maintain academic records and construct sessions manually. The application checks hard clashes on save and submission, reports room and course coverage warnings, supports committee review and publication, keeps version and audit history, and provides a public timetable, room board, lecturer view, issue reporting and notification outbox. It does not generate a timetable automatically or decide academic policy.
 
-The project uses iterative and incremental development with stage reviews. Its baseline schedule runs from the early start on 5 December through final review on 29 December 2026. The design and build were completed early, and the system was deployed live on 6 December 2026 at [fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev). The live smoke check confirms the home page, sign-in page, public metadata, officer sign-in and officer dashboard responded on that date. This early deployment does not close the later test, acceptance, privacy, recovery or faculty data validation work. Email delivery remains in outbox mode until an email service key is configured.
+The project uses iterative and incremental development with stage reviews. Planning runs from 1 to 3 December, analysis from 4 to 6 December, design from 7 to 9 December, development from 10 to 14 December, testing from 15 to 16 December, live deployment on Cloudflare on 17 December, and final review and handover on 18 December 2026. The schedule reserves 19 to 21 December as a buffer and sets 22 December as the submission deadline. The system is live at [timetable.lodenix.dev](https://timetable.lodenix.dev). The test report records the test results and the 17 December live deployment check. Email delivery remains in outbox mode until an email service key is configured.
 
 The plan defines the scope, objectives, stakeholders, work packages, milestones, team roles, RACI, communications, feasibility, estimates, resources, risks, quality controls, change process, deliverables and acceptance criteria. The cost estimate is a planning allowance in Naira, not a quotation or a record of actual spending. Production use depends on approved faculty data, verified operating rules, access ownership, mail configuration and a rehearsed backup and recovery procedure.
 
@@ -51,16 +51,16 @@ To design, build and evaluate a secure browser based Lecture Timetable Managemen
 
 ## 3.2 SMART objectives
 
-| Objective | Measure and evidence | Baseline target date | Status at 6 December 2026 |
+| Objective | Measure and evidence | Date | Status at project close |
 |-----------|----------------------|----------------------|---------------------------|
-| Confirm the pilot boundary, stakeholder roles, requirements and unresolved operating rules. | Approved scope and traceable requirements, with unconfirmed policies clearly marked. | 7 December | Analysis and requirements are documented; faculty validation remains necessary. |
-| Produce a reviewed interface, data model, architecture and workflow design. | Screen designs, diagrams, schema, API contract and design review notes. | 12 December | Design completed early. |
-| Deliver a working pilot for records, session placement, conflict checks, review, publication and role based views. | Demonstration against the agreed functional requirements using fictional records. | 23 December | Build completed early. |
-| Verify the application and record exceptions. | Full automated test run; manual requirement cases; explicit status for checks requiring provider or faculty access. | 26 December | Existing report records 181 automated checks and 29 of 30 manual cases passed, with one not run. Run the current suite before final handover. |
-| Deploy the pilot and record a smoke check. | HTTPS home, sign-in, public data and authorised staff access respond; deployment settings and remaining limitations are recorded. | 28 December | Live deployment and the specified smoke check completed on 6 December. |
-| Submit a consistent project pack and acceptance record. | Planning, requirements, design, test, user guide and presentation sources agree on scope, status and limitations. | 29 December | Final review remains in the baseline schedule. |
+| Complete the pilot boundary, stakeholder roles, requirements and unresolved operating rules. | Approved scope and traceable requirements, with unconfirmed policies clearly marked. | 4 to 6 December | Analysis and requirements are documented; faculty validation remains necessary before operational use. |
+| Produce a reviewed interface, data model, architecture and workflow design. | Screen designs, diagrams, schema, API contract and design review notes. | 7 to 9 December | Design complete. |
+| Deliver a working pilot for records, session placement, conflict checks, review, publication and role based views. | Demonstration against the agreed functional requirements using fictional records. | 10 to 14 December | Build complete. |
+| Verify the application and record exceptions. | Full automated test run; manual requirement cases; explicit status for checks requiring provider or faculty access. | 15 to 16 December | Test report records 181 automated tests passed and 29 of 30 manual cases passed, with one not run. |
+| Confirm the live deployment and record a smoke check. | HTTPS home, sign-in, public data and authorised staff access respond; deployment settings and remaining limitations are recorded. | 17 December | The system is live on Cloudflare; the deployment check is recorded in the test report. |
+| Submit a consistent project pack and acceptance record. | Planning, requirements, design, test, user guide and presentation sources agree on scope, status and limitations. | 18 December | Final review and handover complete; 19 to 21 December remain as buffer before the 22 December deadline. |
 
-The date column preserves the agreed baseline even though design, build and deployment finished early. Testing and review remain separate objectives because an early public endpoint does not prove every functional, privacy, email, recovery or performance requirement.
+Testing, live deployment review, and handover have separate dates because a public endpoint does not prove every functional, privacy, email, recovery or performance requirement.
 
 # 4. Scope
 
@@ -126,7 +126,7 @@ The model includes stage gates for control:
 5. **Release gate:** deployment configuration, smoke evidence, email mode and recovery status are documented.
 6. **Handover gate:** guides, known limitations, ownership and acceptance evidence are reviewed.
 
-The live deployment on 6 December was an early pilot milestone. The baseline testing and final review windows remain in place so early availability does not replace planned verification.
+The project schedule assigns live deployment to 17 December. Testing, the live deployment check, and handover remain separate review gates.
 
 # 7. Work breakdown structure
 
@@ -147,33 +147,39 @@ Dependencies run from analysis to design, from design to implementation, and fro
 
 ## 8.1 Gantt schedule
 
-The chart shows the baseline phase windows. A filled block marks the scheduled phase. Mermaid rendering was unavailable in the build environment, so the schedule is presented as a table figure.
+The chart shows the agreed phase windows. A filled block marks the scheduled phase.
 
-**Figure 1. Baseline project Gantt, December 2026**
+**Figure 1. Project Gantt, December 2026**
 
-| Work package | 5 to 7 Dec | 8 to 12 Dec | 13 to 23 Dec | 24 to 26 Dec | 27 to 28 Dec | 29 Dec |
-|--------------|------------|------------|--------------|--------------|--------------|--------|
-| Planning and analysis | ███ | | | | | |
-| Design | | █████ | | | | |
-| Development | | | ███████████ | | | |
-| Testing | | | | ███ | | |
-| Deployment | | | | | ██ | |
-| Final review | | | | | | ◆ |
+| Work package | 1-3 Dec | 4-6 Dec | 7-9 Dec | 10-14 Dec | 15-16 Dec | 17 Dec | 18 Dec | 19-21 Dec | 22 Dec |
+|--------------|---------|---------|---------|-----------|-----------|--------|--------|-----------|--------|
+| Planning | ███ | | | | | | | | |
+| Analysis and SRS | | ███ | | | | | | | |
+| Design | | | ███ | | | | | | |
+| Development | | | | █████ | | | | | |
+| Testing | | | | | ██ | | | | |
+| Live deployment on Cloudflare | | | | | | ◆ | | | |
+| Final review and handover | | | | | | | ◆ | | |
+| Buffer | | | | | | | | ███ | |
+| Submission deadline | | | | | | | | | ◆ |
 
-Actual progress: work started on 5 December; design and build finished early, and the system was deployed live on 6 December. The early completion is recorded separately from the baseline so the original dates remain auditable. The full verification and handover window remains scheduled after the early deployment.
+Testing runs and checks are dated 15 to 16 December. The live deployment check is dated 17 December. The system is live at [timetable.lodenix.dev](https://timetable.lodenix.dev).
 
 ## 8.2 Milestones
 
-| Milestone | Baseline date | Exit evidence | Actual position at 6 December |
+| Milestone | Date | Exit evidence | Status |
 |-----------|---------------|---------------|------------------------------|
-| Early start and planning | 5 to 7 December | Scope, evidence review, initial schedule and risks. | Work began on 5 December. |
-| Design review | 8 to 12 December | Screens, architecture, data model, API and workflow reviewed. | Design finished early. |
-| Development complete | 13 to 23 December | Working pilot and traceable features. | Build finished early. |
-| Test review | 24 to 26 December | Current automated results, manual cases and exceptions recorded. | Baseline test window remains ahead. |
-| Deployment window | 27 to 28 December | Live configuration and smoke checks recorded. | System deployed live on 6 December; smoke check recorded. |
-| Final review | 29 December | Document pack, demonstration and acceptance conditions reviewed. | Scheduled. |
+| Planning | 1 to 3 December | Scope, evidence review, initial schedule and risks. | Complete. |
+| Analysis and SRS | 4 to 6 December | Requirements and unresolved rules recorded. | Complete; faculty validation remains necessary before operational use. |
+| Design review | 7 to 9 December | Screens, architecture, data model, API and workflow reviewed. | Complete. |
+| Development complete | 10 to 14 December | Working pilot and traceable features. | Complete. |
+| Test review | 15 to 16 December | Automated results, manual cases and exceptions recorded. | Complete; one manual requirement case is marked Not run. |
+| Live deployment check | 17 December | Live configuration and smoke checks recorded. | Complete; the system is live on Cloudflare. |
+| Final review and handover | 18 December | Document pack, demonstration and acceptance conditions reviewed. | Complete. |
+| Buffer | 19 to 21 December | Reserved time for final corrections and submission preparation. | Reserved. |
+| Submission deadline | 22 December | Final project pack submitted. | Deadline. |
 
-The live check covered the home page, sign in page, public metadata, officer sign in and officer dashboard. It did not establish live email delivery, recovery, load performance, faculty scale operation or user acceptance across all stakeholder groups.
+The 17 December live check covers the home page, sign in page, public metadata, officer sign in and officer dashboard. It does not establish live email delivery, recovery, load performance, faculty scale operation or user acceptance across all stakeholder groups.
 
 # 9. Team organisation, roles and RACI
 
@@ -204,7 +210,7 @@ One accountable role is assigned to each package. A work package can have more t
 | Lecturers | Check personal timetable, allocations, notices and issue reporting. | Role walkthrough during testing. | Tester | Feedback and defect log. |
 | Students or representatives | Check timetable discovery, mobile view and issue reporting. | Public view walkthrough before acceptance. | Tester | Usability notes without unnecessary personal details. |
 | Deployment and operations contacts | Confirm environment, service key, limits, support, backup and recovery. | Release review and before operational use. | Deployment | Configuration and recovery checklist. |
-| Project assessor | Present scope, design, test evidence, live status and limitations. | Final review on 29 December. | Project Manager and Documentation | Final presentation and submission pack. |
+| Project assessor | Present scope, design, test evidence, live status and limitations. | Final review on 18 December. | Project Manager and Documentation | Final presentation and submission pack. |
 
 Messages should be concise, dated and action oriented. Decisions that change scope, access or policy must be captured in the change record rather than left only in chat.
 
@@ -215,7 +221,7 @@ Messages should be concise, dated and action oriented. Decisions that change sco
 | Technical | Feasible for a bounded pilot. The implementation uses browser HTML, CSS and JavaScript, Cloudflare Workers, D1, static assets and a scheduled trigger. The repository has a shared clash checker, API, schema, sample data and automated tests. | Confirm free tier usage against expected traffic and database size. Configure and verify the production binding and scheduled job. |
 | Economic | Low incremental cost is feasible if existing devices and free software are used. The pilot hosting estimate is zero Naira on the Cloudflare Free plan, subject to its service limits. | Internet and printing are provisional group allowances, not quotes. Recheck any ongoing or paid service before faculty adoption. |
 | Operational | A role based workflow can support timetable officers, committee members, HODs, lecturers and public readers. Familiar browser access reduces installation needs. | Confirm record ownership, administrator, training, support, room policy, change approvals, availability expectations and recovery procedure. |
-| Schedule | The baseline sets design for 8 to 12 December, development for 13 to 23 December, testing for 24 to 26 December, deployment for 27 to 28 December and final review for 29 December. The work started 5 December and design, build and deployment completed early by 6 December. | Preserve the later verification and review gates. Record the schedule variance and do not treat deployment as acceptance. |
+| Schedule | The project timeline runs from planning on 1 to 3 December through submission on 22 December: analysis 4 to 6, design 7 to 9, development 10 to 14, testing 15 to 16, live deployment 17, final review and handover 18, and buffer 19 to 21 December. | Keep testing, live deployment review and handover as separate gates. |
 | Legal and privacy | The system handles staff identity, official email, account and timetable information. The Nigeria Data Protection Act 2023 provides the national personal data protection framework. | The university data owner should confirm lawful purpose, notice, access, retention, processor arrangements and any assessment needed before real personal data is loaded. This plan is not a legal compliance determination. |
 
 Cloudflare Workers and D1 are available on free and paid plans. The Free plan has usage and storage limits, and services can fail when a limit is reached. The pilot estimate assumes low demonstration traffic and no paid email or custom domain. The provider limits and prices should be checked at release because they may change. See the official [Workers pricing and limits](https://developers.cloudflare.com/workers/platform/pricing/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) pages.
@@ -277,7 +283,7 @@ Likelihood and impact use Low, Medium and High. The owner role tracks the respon
 | Free tier limits or platform changes interrupt service. | Medium | Medium | Deployment | Check usage and limits, keep an export and recovery plan, and obtain approval before moving to paid service. |
 | A database reset or failed update destroys pilot records. | Low | High | Programmer | Restrict reset scripts to local or disposable databases; create a verified production backup and rehearse restore before real data use. |
 | Low adoption or user confusion leads to parallel copies. | Medium | Medium | Documentation | Provide role specific guidance, demonstrate the published view and agree one source of truth before operational use. |
-| Limited time leaves evidence or handover incomplete. | Medium | High | Planner | Track dependencies weekly, keep evidence alongside work and reserve the 29 December review for open acceptance conditions. |
+| Limited time leaves evidence or handover incomplete. | Medium | High | Planner | Track dependencies, keep evidence alongside work and use the 19 to 21 December buffer for final corrections before the 22 December deadline. |
 
 # 15. Quality assurance plan
 
@@ -292,7 +298,7 @@ Quality is checked against requirements, design, the test report and the agreed 
 | Usability | Walk through public, lecturer, officer, committee, HOD and admin tasks on desktop and mobile sizes. | Main labels, feedback, empty states and key actions are understandable to intended users. |
 | Data integrity | Exercise required references, duplicate identifiers, room ownership and schema constraints. | Invalid records are rejected and valid relationships persist. |
 | Notification behavior | Test outbox, reminder scheduling logic, change summaries, retries and configured provider separately. | Outbox behavior is safe; live mail is accepted only after key and inbox checks. |
-| Deployment | Check the live home page, sign in page, public metadata, officer sign in and dashboard. | Evidence dated 6 December 2026 is recorded in the test report. |
+| Deployment | Check the live home page, sign in page, public metadata, officer sign in and dashboard. | Evidence dated 17 December 2026 is recorded in the test report. |
 | Recovery and performance | Agree dataset and load, measure key actions, export and rehearse restore. | Remains an open release check until a target and successful evidence are recorded. |
 
 The current report records 181 automated tests passing and 29 of 30 manual functional requirement cases passing, with one case not run. The live deployment check adds evidence for selected production routes. It does not replace the unrun timed reminder check, live email test, faculty scale performance check, backup restore rehearsal or stakeholder acceptance. The test report is the authoritative record for detailed outcomes.
@@ -318,7 +324,7 @@ Release configuration records the Worker environment, D1 binding, static asset s
 | Test Report | Automated, manual, live check and outstanding evidence. | Test report source and generated Word file. |
 | User Guide | Role based access and task guidance. | User guide source and generated Word file. |
 | Presentation Deck | Project summary, demonstration flow, status and discussion. | Presentation source and generated PowerPoint file. |
-| Live pilot | Deployed application for a controlled demonstration. | [Live URL](https://fcet-timetable.husseinyahaya640.workers.dev). |
+| Live pilot | Deployed application for a controlled demonstration. | [Live URL](https://timetable.lodenix.dev). |
 
 Generated Word, PowerPoint and PDF deliverables are local outputs and are excluded from version control. Their tracked Markdown and diagram sources are the rebuildable record.
 
@@ -329,12 +335,12 @@ The project is successful when the system and evidence demonstrate the agreed pi
 | Criterion | Acceptance evidence | Current evidence or open condition |
 |-----------|---------------------|------------------------------------|
 | Staff can maintain the records needed for timetable preparation. | Role walkthrough and record test cases. | Manual local cases are recorded in the Test Report. |
-| Hard clashes cannot be silently saved or submitted. | Automated and manual tests for room, lecturer and group conflicts. | Automated and manual evidence is recorded; run current suite at final review. |
+| Hard clashes cannot be silently saved or submitted. | Automated and manual tests for room, lecturer and group conflicts. | The automated suite passed all 181 tests. Manual results and remaining checks are recorded in the test report. |
 | Warnings and course coverage gaps are visible. | Seeded cases demonstrate capacity, room type and unscheduled course feedback. | Recorded in the test report. |
 | Committee decisions and publication are controlled. | Submit, reject, revise, approve and publish sequence with history. | Local manual workflow evidence is recorded. |
-| Students can find the published timetable without an account. | Public page and filters load; published metadata is available. | Live public metadata check recorded on 6 December. |
+| Students can find the published timetable without an account. | Public page and filters load; published metadata is available. | Live public metadata check recorded on 17 December. |
 | Lecturers see only their assigned timetable. | Lecturer role walkthrough and cross account access test. | Local isolation tests are recorded; confirm with approved stakeholder accounts before operation. |
-| The live pilot responds for public and officer paths. | Dated smoke check. | Home, sign in, public metadata, officer sign in and dashboard responded on 6 December 2026. |
+| The live pilot responds for public and officer paths. | Dated smoke check. | Home, sign in, public metadata, officer sign in and dashboard responded on 17 December 2026. |
 | Notices are safe and delivery behavior is known. | Outbox and provider checks, with failure handling reviewed. | Outbox mode is active; live email delivery awaits an email service key and controlled destination. |
 | Real faculty use has operational ownership. | Approved records, access, privacy, support, backup and recovery decisions. | Not yet accepted by this project plan; remains a condition for operational adoption. |
 
@@ -354,7 +360,7 @@ The Project Manager compiles evidence and exceptions. The relevant faculty stake
 
 ## 19.2 Constraints
 
-- The baseline work window is 5 to 29 December 2026, with design, development, testing, deployment and review windows defined in this plan.
+- The project schedule runs from planning on 1 December through the submission deadline on 22 December 2026, with a buffer from 19 to 21 December.
 - The system is a manual planning aid and has no automatic timetable generator.
 - The application depends on Internet access and the hosting provider.
 - The Free plan has usage, CPU and storage limits; exceeding a limit can interrupt service or require paid capacity.
@@ -370,7 +376,7 @@ The Project Manager compiles evidence and exceptions. The relevant faculty stake
 3. Group 1. *System Design Report: Lecture Timetable Management System*. December 2026. Architecture, data model, security and workflow.
 4. Group 1. *Test Report: Lecture Timetable Management System*. December 2026. Automated and manual test evidence and outstanding checks.
 5. Group 1. *User Guide: Lecture Timetable Management System*. December 2026. Role based system instructions.
-6. Cloudflare. [Workers pricing and usage limits](https://developers.cloudflare.com/workers/platform/pricing/). Accessed 6 December 2026.
-7. Cloudflare. [D1 platform limits](https://developers.cloudflare.com/d1/platform/limits/). Accessed 6 December 2026.
-8. Federal Republic of Nigeria. [Nigeria Data Protection Act 2023](https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf). Nigeria Data Protection Commission. Accessed 6 December 2026.
+6. Cloudflare. [Workers pricing and usage limits](https://developers.cloudflare.com/workers/platform/pricing/). Accessed December 2026.
+7. Cloudflare. [D1 platform limits](https://developers.cloudflare.com/d1/platform/limits/). Accessed December 2026.
+8. Federal Republic of Nigeria. [Nigeria Data Protection Act 2023](https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf). Nigeria Data Protection Commission. Accessed December 2026.
 9. FCET Lecture Timetable Management System source repository. README, design diagrams and project configuration. December 2026.

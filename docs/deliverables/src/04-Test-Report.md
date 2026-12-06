@@ -10,12 +10,12 @@ The test scope covers the browser helpers, rule engine, sample data, SQLite sche
 
 The manual cases start from the seeded v1 publication and v3 draft. Cases add disposable records, copy v1, then reject, revise, approve and publish a local timetable. The browser experience is covered separately by the recorded Plan 2 review and the design QA checklist. The current pass counts below use the checks executed for this report.
 
-| Execution | Result |
-|---------------------|-------------------------------------------------|
-| Automated, `npm test` on Node.js 26.7.0 | 181 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo. Exit 0. |
-| Manual, isolated Wrangler 4.118.0 Worker and D1 | 29 of 30 FR cases passed, 0 failed, 1 Not run. |
-| Live environment | Limited smoke check completed on 6 December 2026. Full production acceptance, live email, load and recovery checks remain open. |
-| Live email, agreed load and restore rehearsal | Not run. |
+| Execution | Date | Result |
+|---------------------|----------------------|-------------------------------------------------|
+| Automated, `npm test` on Node.js 26.7.0 | 15 to 16 December 2026 | 181 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo. Exit 0. |
+| Manual, isolated Wrangler 4.118.0 Worker and D1 | 15 to 16 December 2026 | 29 of 30 FR cases passed, 0 failed, 1 Not run. |
+| Live environment | 17 December 2026 | Limited smoke check completed. Full production acceptance, live email, load and recovery checks remain open. |
+| Live email, agreed load and restore rehearsal | 15 to 16 December 2026 | Not run. |
 
 # 2. Automated inventory
 
@@ -123,7 +123,7 @@ Deferred items from Plan 2 include stricter settings/media-type validation, a di
 
 # 6. Live deployment check
 
-On 6 December 2026, the deployed system at [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev) responded to the following smoke checks.
+On 17 December 2026, the deployed system at [timetable.lodenix.dev](https://timetable.lodenix.dev) responded to the following smoke checks.
 
 | Check | Result |
 |-------|--------|

@@ -5,8 +5,8 @@ Two Figma files hold the design phase. Both are private drafts in Hussein's Figm
 
 | File | Link | What it holds |
 |---|---|---|
-| Design file | https://www.figma.com/design/kq0bWpFk5lS7kJkH5Kk4W4 | Cover and guide, design system, all key screens, clickable prototype |
-| FigJam board | https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G | The 18 analysis and design diagrams |
+| Design file | [Figma design](https://www.figma.com/design/kq0bWpFk5lS7kJkH5Kk4W4) | Cover and guide, design system, all key screens, clickable prototype |
+| FigJam board | [FigJam diagrams](https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G) | The 18 analysis and design diagrams |
 
 The Starter plan allows 3 pages per design file, so the design file uses exactly three.
 

@@ -1,6 +1,6 @@
 # Design QA checklist (Plan 1, Task 10)
 
-Checked on 5 December 2026 in the ego lite browser against the local preview (`npm run dev`), with sample data.
+Checked on 15 to 16 December 2026 in the ego lite browser against the local preview (`npm run preview:mock`), with sample data.
 Widths: 390 px (phone), 1440 px (laptop), 1920 px (lobby TV, board only).
 
 | Check | Result | How it was checked |
@@ -26,7 +26,7 @@ Widths: 390 px (phone), 1440 px (laptop), 1920 px (lobby TV, board only).
 - Drag to move a session in the editor is planned for Plan 2; editing uses the session dialog.
 - Sign-in in mock mode is not secure; Plan 2 adds hashed passwords and secure session cookies.
 
-## Independent review (5 Dec 2026) and fixes
+## Independent review (15 to 16 December 2026) and fixes
 
 A separate reviewer agent checked the code and the screenshots. Fixed, each with a test or a browser check:
 

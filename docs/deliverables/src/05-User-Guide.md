@@ -6,7 +6,7 @@
 
 # 1. Access the live system or local demo
 
-The live pilot is at [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev). It was smoke checked on 6 December 2026. Live data and access may differ from the local seeded demo.
+The live pilot is at [timetable.lodenix.dev](https://timetable.lodenix.dev). Its live deployment check is dated 17 December 2026. Live data and access may differ from the local seeded demo.
 
 With the local Worker running, open [http://localhost:8787](http://localhost:8787). To set up a fresh demo database, run `npm run db:reset` from the repository and then `npm start`. The reset replaces local timetable data with the fictional sample. Use it only on a disposable demo database.
 

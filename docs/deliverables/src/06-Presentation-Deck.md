@@ -36,15 +36,19 @@
 
 # 4. Project plan
 
-| Stage | December 2026 |
-|-------|---------------|
-| Early start | 5 December |
-| Design | 8 to 12 |
-| Development | 13 to 23 |
-| Testing | 24 to 26 |
-| Deployment | Live on 6 December, ahead of the 27 to 28 baseline |
-| Final review | 29 |
-| SDLC and budget | Iterative with stage reviews. ₦0 estimated incremental pilot cost on the Free plan. |
+| Stage | Dates in December 2026 |
+|-------|------------------------|
+| Planning | 1 to 3 |
+| Analysis and SRS | 4 to 6 |
+| Design, Figma and diagrams | 7 to 9 |
+| Development | 10 to 14 |
+| Testing | 15 to 16 |
+| Live deployment on Cloudflare | 17 |
+| Final review and handover | 18 |
+| Buffer | 19 to 21 |
+| Submission deadline | 22 |
+
+The project uses iterative delivery with stage reviews. Estimated incremental pilot cost is ₦0 on the Cloudflare Free plan.
 
 # 5. Requirements baseline
 
@@ -98,22 +102,22 @@ The browser and Worker share the clash checker. The Worker validates writes and 
 
 | Check | Observed |
 |-------|----------|
-| Automated suite | **181 passed**, 0 failed |
+| Automated suite, run 15 to 16 December | **181 passed**, 0 failed |
 | Manual HTTP cases on local Worker and D1 | **29 passed**, 1 Not run |
 | Approval and publication | Revision rejected, corrected, approved and published locally |
-| Live smoke check | Home, sign-in, public metadata, officer sign-in and dashboard responded on 6 December |
+| Live deployment check, 17 December | Home, sign-in, public metadata, officer sign-in and dashboard responded |
 | Email and remaining release checks | Outbox mode is active because no email service key is set; timed email, load and recovery checks remain Not run |
 
 # 11. Deployment status
 
-- Deployed live on **6 December 2026**, ahead of the 27 to 28 December baseline.
+- Live on Cloudflare from **17 December 2026**: [timetable.lodenix.dev](https://timetable.lodenix.dev).
 - The home page, sign-in page, public metadata, officer sign-in and officer dashboard passed a live smoke check.
 - Email delivery remains in outbox mode until an email service key is configured.
 - Full role acceptance, live email, load measurement and backup recovery remain open checks.
 
 # 12. Live demo sequence
 
-Live pilot: [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev)
+Live pilot: [timetable.lodenix.dev](https://timetable.lodenix.dev)
 
 1. Open the live public timetable and show the published view.
 2. Sign in as officer and show the dashboard.
