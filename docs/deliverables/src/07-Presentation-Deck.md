@@ -39,7 +39,7 @@
 | Stage | Dates in December 2026 |
 |-------|------------------------|
 | Planning | 1 to 3 |
-| Analysis and SRS | 4 to 6 |
+| Analysis and SRS, 02 System Analysis Report and 03 SRS | 4 to 6 |
 | Design, Figma and diagrams | 7 to 9 |
 | Development | 10 to 14 |
 | Testing | 15 to 16 |

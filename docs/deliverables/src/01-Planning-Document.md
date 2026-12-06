@@ -20,7 +20,7 @@ The plan defines the scope, objectives, stakeholders, work packages, milestones,
 
 ## 2.1 Background
 
-The System Analysis Document describes FCET timetable preparation as a manual process led by the Sub-Dean or Faculty Timetable Officer. The timetable is prepared twice in an academic session. The officer gathers department and programme information, courses and lecturer allocations, student populations, room and laboratory details, credit units, practical requirements, student levels and general courses whose times are fixed by other faculties. The officer manually assigns days, times and venues, checks coverage and clashes, compiles a PDF and distributes it through the faculty platform. The timetable committee, chaired by the Director of Academic Planning, approves the prepared timetable.
+The System Analysis Report describes FCET timetable preparation as a manual process led by the Sub-Dean or Faculty Timetable Officer. The timetable is prepared twice in an academic session. The officer gathers department and programme information, courses and lecturer allocations, student populations, room and laboratory details, credit units, practical requirements, student levels and general courses whose times are fixed by other faculties. The officer manually assigns days, times and venues, checks coverage and clashes, compiles a PDF and distributes it through the faculty platform. The timetable committee, chaired by the Director of Academic Planning, approves the prepared timetable.
 
 A timetable must satisfy several constraints at once. The same lecturer, room or student group cannot have overlapping sessions. Room capacity and facilities must suit the expected class and session type. Some general courses have externally fixed times. A lecturer can teach across departments, and room allocation involves both departmental ownership and individual course placement. Correcting one session may affect other sessions and the copies already circulated.
 
@@ -138,7 +138,7 @@ The project schedule assigns live deployment to 17 December. Testing, the live d
 | 4.0 | Application build: implement records, timetable editing, checks, version workflow, role access and user views. | Working browser application, Worker routes, database schema and sample data. | Programmer |
 | 5.0 | Verification: run automated tests, manual requirement cases, role walkthroughs and issue retests. | Test report, test logs, defects and known limitations. | Tester |
 | 6.0 | Deployment: configure the Worker, static assets, D1 binding and scheduled job; deploy and check public and staff paths. | Live pilot, configuration record and smoke evidence. | Deployment with Programmer |
-| 7.0 | Documentation and handover: produce planning, requirements, design, test, user and presentation documents. | Consistent source documents and final review pack. | Documentation |
+| 7.0 | Documentation and handover: produce planning, analysis, requirements, design, test, user and presentation documents. | Consistent source documents and final review pack. | Documentation |
 | 8.0 | Acceptance and closeout: review success criteria, unresolved risks, privacy, recovery and ownership. | Acceptance decision or explicit conditions for follow up. | Project Manager with stakeholders |
 
 Dependencies run from analysis to design, from design to implementation, and from implementation to verification. Deployment can begin with a pilot build, but acceptance depends on the test, access, data and recovery evidence. Documentation is maintained throughout and reconciled at final review.
@@ -315,15 +315,15 @@ Release configuration records the Worker environment, D1 binding, static asset s
 
 | Deliverable | Purpose | Location or evidence |
 |-------------|---------|----------------------|
-| Planning Document | Scope, schedule, organization, budget, resources, risks and acceptance. | This source and generated Word file. |
-| System Analysis Document | Current process, findings, requirements sources and open validation questions. | Project analysis source supplied for the project. |
-| Software Requirements Specification | Functional and non functional requirements and traceability. | SRS source and generated Word file. |
-| System Design Report | Architecture, data, workflow, security and interface design. | Design report source and generated Word file. |
+| Planning Document (01) | Scope, schedule, organization, budget, resources, risks and acceptance. | Planning source and generated Word file. |
+| System Analysis Report (02) | Current process, findings, requirements sources and open validation questions. | [02 analysis source](02-System-Analysis-Report.md) and generated Word file. |
+| Software Requirements Specification (03) | Functional and non functional requirements and traceability. | SRS source and generated Word file. |
+| System Design Report (04) | Architecture, data, workflow, security and interface design. | Design report source and generated Word file. |
 | Application source and database schema | Working pilot and reproducible structure. | Repository source, public files, Worker routes and SQL. |
 | Diagram and design sources | System, data, sequence, network and schedule views. | Mermaid sources, rendered figures and Figma references. |
-| Test Report | Automated, manual, live check and outstanding evidence. | Test report source and generated Word file. |
-| User Guide | Role based access and task guidance. | User guide source and generated Word file. |
-| Presentation Deck | Project summary, demonstration flow, status and discussion. | Presentation source and generated PowerPoint file. |
+| Test Report (05) | Automated, manual, live check and outstanding evidence. | Test report source and generated Word file. |
+| User Guide (06) | Role based access and task guidance. | User guide source and generated Word file. |
+| Presentation Deck (07) | Project summary, demonstration flow, status and discussion. | Presentation source and generated PowerPoint file. |
 | Live pilot | Deployed application for a controlled demonstration. | [Live URL](https://timetable.lodenix.dev). |
 
 Generated Word, PowerPoint and PDF deliverables are local outputs and are excluded from version control. Their tracked Markdown and diagram sources are the rebuildable record.
@@ -371,12 +371,13 @@ The Project Manager compiles evidence and exceptions. The relevant faculty stake
 
 # 20. References
 
-1. Group 1. *FCET Lecture Timetable System Analysis Report*. Project analysis document, December 2026. Read only source reviewed for the background, current process, stakeholders, problems and evidence limitations.
-2. Group 1. *Software Requirements Specification: Lecture Timetable Management System*. December 2026. Requirements, priorities, business rules and acceptance criteria.
-3. Group 1. *System Design Report: Lecture Timetable Management System*. December 2026. Architecture, data model, security and workflow.
-4. Group 1. *Test Report: Lecture Timetable Management System*. December 2026. Automated and manual test evidence and outstanding checks.
-5. Group 1. *User Guide: Lecture Timetable Management System*. December 2026. Role based system instructions.
-6. Cloudflare. [Workers pricing and usage limits](https://developers.cloudflare.com/workers/platform/pricing/). Accessed December 2026.
-7. Cloudflare. [D1 platform limits](https://developers.cloudflare.com/d1/platform/limits/). Accessed December 2026.
-8. Federal Republic of Nigeria. [Nigeria Data Protection Act 2023](https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf). Nigeria Data Protection Commission. Accessed December 2026.
-9. FCET Lecture Timetable Management System source repository. README, design diagrams and project configuration. December 2026.
+1. Group 1. *[System Analysis Report: Lecture Timetable Management System](02-System-Analysis-Report.md)* (document 02). December 2026. Analysis baseline for the current process, stakeholders, problems, requirements and evidence limits.
+2. Group 1. *FCET Lecture Timetable System Analysis Report*. Project analysis document, December 2026. Read only source reviewed for the background, current process, stakeholders, problems and evidence limitations.
+3. Group 1. *Software Requirements Specification: Lecture Timetable Management System* (document 03). December 2026. Requirements, priorities, business rules and acceptance criteria.
+4. Group 1. *System Design Report: Lecture Timetable Management System* (document 04). December 2026. Architecture, data model, security and workflow.
+5. Group 1. *Test Report: Lecture Timetable Management System* (document 05). December 2026. Automated and manual test evidence and outstanding checks.
+6. Group 1. *User Guide: Lecture Timetable Management System* (document 06). December 2026. Role based system instructions.
+7. Cloudflare. [Workers pricing and usage limits](https://developers.cloudflare.com/workers/platform/pricing/). Accessed December 2026.
+8. Cloudflare. [D1 platform limits](https://developers.cloudflare.com/d1/platform/limits/). Accessed December 2026.
+9. Federal Republic of Nigeria. [Nigeria Data Protection Act 2023](https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf). Nigeria Data Protection Commission. Accessed December 2026.
+10. FCET Lecture Timetable Management System source repository. README, design diagrams and project configuration. December 2026.
