@@ -1,7 +1,7 @@
 # Design QA checklist (Plan 1, Task 10)
 
 Checked on 5 December 2026 in the ego lite browser against the local preview (`npm run dev`), with sample data.
-Widths: 390 px (phone, through `public/dev/frame.html`), 1440 px (laptop), 1920 px (lobby TV, board only).
+Widths: 390 px (phone), 1440 px (laptop), 1920 px (lobby TV, board only).
 
 | Check | Result | How it was checked |
 |---|---|---|

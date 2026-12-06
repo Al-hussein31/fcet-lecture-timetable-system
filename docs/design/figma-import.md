@@ -56,7 +56,7 @@ The Mermaid sources stay the source of truth in `docs/diagrams/*.mmd`.
 ## Adding or refreshing a screen
 
 Screens were captured with Figma's `generate_figma_design` tool through the Figma MCP
-connector: each page is loaded in an exact-width frame (`public/dev/frame.html?w=1440&src=...`)
+connector: each page was loaded in an exact-width frame (a small helper page, since removed)
 and Figma's capture script is injected from the browser (the HTML files are not changed).
 
 Not captured yet (can be added the same way, or with the capture toolbar Figma shows in the

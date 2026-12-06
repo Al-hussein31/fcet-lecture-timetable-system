@@ -5,7 +5,7 @@
  * sample sessions without a server (the styleguide, the dev grid) call toSession(entry, id)
  * without lookups, so this wrapper fills in the sample data.
  *
- * Used by: public/js/pages/styleguide.js, public/dev/grid.html, tests/expand.test.js
+ * Used by: public/js/pages/styleguide.js, tests/expand.test.js
  * Implements: FR-12 (display form of a timetable entry), design phase only.
  */
 import * as sample from './sample-data.js';
