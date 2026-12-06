@@ -42,7 +42,7 @@
 | Design | 8 to 12 |
 | Development | 13 to 23 |
 | Testing | 24 to 26 |
-| Deployment, planned | 27 to 28 |
+| Deployment | Live on 6 December, ahead of the 27 to 28 baseline |
 | Final review | 29 |
 | SDLC and budget | Iterative with stage reviews. ₦0 estimated incremental pilot cost on the Free plan. |
 
@@ -101,24 +101,24 @@ The browser and Worker share the clash checker. The Worker validates writes and 
 | Automated suite | **181 passed**, 0 failed |
 | Manual HTTP cases on local Worker and D1 | **29 passed**, 1 Not run |
 | Approval and publication | Revision rejected, corrected, approved and published locally |
-| Timed email and release checks | Manual timing, live email and production checks Not run |
+| Live smoke check | Home, sign-in, public metadata, officer sign-in and dashboard responded on 6 December |
+| Email and remaining release checks | Outbox mode is active because no email service key is set; timed email, load and recovery checks remain Not run |
 
-# 11. Planned deployment
+# 11. Deployment status
 
-- **27 to 28 December**, subject to release approval.
-- Set the production D1 binding and verify the seeded pilot environment.
-- Confirm safe email mode, scheduled trigger and the controlled demo inbox.
-- Smoke-test role access, public publication and backup recovery.
+- Deployed live on **6 December 2026**, ahead of the 27 to 28 December baseline.
+- The home page, sign-in page, public metadata, officer sign-in and officer dashboard passed a live smoke check.
+- Email delivery remains in outbox mode until an email service key is configured.
+- Full role acceptance, live email, load measurement and backup recovery remain open checks.
 
 # 12. Live demo sequence
 
-1. Sign in as officer. Open the seeded draft and show a refused clash.
-2. Create a revision of the published timetable for a clean walkthrough. Save a free session and submit.
-3. Switch to the committee account and approve.
-4. Switch back to the officer to publish. Check the anonymous timetable.
-5. Sign in as lecturer and show the personal week. Use staff Outbox to show queued or recorded notices.
+Live pilot: [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev)
 
-Rehearse on an isolated local copy at `http://localhost:8787`.
+1. Open the live public timetable and show the published view.
+2. Sign in as officer and show the dashboard.
+3. Use an isolated local copy at `http://localhost:8787` for the full seeded workflow: refused clash, revision, committee approval and publication.
+4. Show the lecturer view and staff Outbox on the local demo. Live email remains disabled until a provider key is configured.
 
 # 13. Local demo accounts
 

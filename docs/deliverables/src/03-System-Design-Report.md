@@ -20,15 +20,15 @@ The system uses browser pages served as Cloudflare Static Assets, a plain JavaSc
 
 # 2. Deployment and network
 
-The current implementation runs locally with Wrangler and seeded D1. The planned environment uses one Worker and URL, Static Assets, the `DB` binding and the minute schedule in `wrangler.toml`. The deployment diagram is conceptual. The configured database name is `lts`. Its production binding ID is still a placeholder. Redirect email uses the Worker secrets `RESEND_API_KEY` and `DEMO_INBOX`. Sessions rely on random stored token hashes, so no session signing secret is required.
+The pilot is deployed at [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev). The Worker serves Static Assets, uses the DB binding for the D1 database named lts, and has a minute schedule in the project configuration. The deployment diagram shows the environment boundaries. On 6 December 2026, the home page, sign-in page, public metadata, officer sign-in and officer dashboard responded in a live smoke check. Email delivery remains in outbox mode because no email service key is set. Redirect email requires the Worker secrets RESEND_API_KEY and DEMO_INBOX. Sessions rely on random stored token hashes, so no session signing secret is required.
 
-![Figure 2. Planned Cloudflare deployment topology.](docs/diagrams/out/17-deployment.png){width=6.55in}
+![Figure 2. Cloudflare deployment topology for the live pilot.](docs/diagrams/out/17-deployment.png){width=6.55in}
 
-Campus computers, the lobby display and mobile devices access the site over HTTPS. D1 is reached through the Worker binding. The outgoing provider request uses HTTPS. The network view shows planned trust boundaries. TLS configuration, reachability and availability remain deployment checks.
+Campus computers, the lobby display and mobile devices access the site over HTTPS. D1 is reached through the Worker binding. The outgoing provider request uses HTTPS when email delivery is configured. The network view shows the trust boundaries. The smoke check confirms selected routes responded on 6 December; it does not establish an availability commitment or full operational readiness.
 
-![Figure 3. Planned network paths and database boundary.](docs/diagrams/out/18-network.png){height=7.15in}
+![Figure 3. Network paths and database boundary for the pilot.](docs/diagrams/out/18-network.png){height=7.15in}
 
-The release procedure calls for approval, a production D1 binding, seeded fictional data for the pilot, a safe email mode, scheduled-trigger checks, role-based smoke checks and a recovery export. `db/schema.sql` is a reset script for a fresh or disposable database. Use reviewed migrations and restore procedures once persistent faculty data exists.
+The early release uses the configured D1 binding and fictional pilot data. The live check covered the specified public and officer routes. Full role acceptance, scheduled reminder timing, live email, backup export and restore remain release checks. The database schema reset script is for a fresh or disposable database. Use reviewed migrations and restore procedures once persistent faculty data exists.
 
 # 3. Domain and interaction design
 

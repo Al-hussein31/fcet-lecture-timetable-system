@@ -205,8 +205,9 @@ The Mermaid source diagrams present in the repository are: [01 context](docs/dia
 
 - Design: complete.
 - Build: complete.
-- SDLC documents: next.
-- Cloudflare Worker and D1 deployment: next.
+- SDLC documents: in final review.
+- Cloudflare Worker and D1 deployment: done on 6 December 2026. The live link is in the header.
+- Live email delivery: pending an email service key; messages remain in outbox mode.
 
 ## Credits
 

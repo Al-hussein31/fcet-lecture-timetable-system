@@ -239,14 +239,66 @@ for source in sources:
         body = body.replace("{{TEAM_TABLE}}", word_cover(title_line[2:], team_table))
         body = word_contents(body)
         extension = "docx"
-    if "{{TEAM_ROLES}}" in body:
+    if "{{TEAM_ROLES}}" in body or "{{RACI_MATRIX}}" in body:
         members = {}
         for name, matric, role in team:
             members.setdefault(role, []).append(f"{name} ({matric})")
-        body = body.replace("{{TEAM_ROLES}}", table(
-            ("Project role", "Members (name and matric no.)", "Responsibility"),
-            [(role, " / ".join(people), duties[role]) for role, people in members.items()],
-        ))
+        if "{{TEAM_ROLES}}" in body:
+            body = body.replace("{{TEAM_ROLES}}", table(
+                ("Project role", "Members (name and matric no.)", "Responsibility"),
+                [(role, " / ".join(people), duties[role]) for role, people in members.items()],
+            ))
+        if "{{RACI_MATRIX}}" in body:
+            assignments = [
+                ("Project coordination",
+                 ("Planner",), ("Project Manager",),
+                 ("System Analyst", "Documentation"),
+                 ("Designer", "Programmer", "Tester", "Deployment")),
+                ("Requirements and operating rules",
+                 ("System Analyst",), ("Project Manager",),
+                 ("Planner", "Designer", "Programmer", "Tester", "Deployment"),
+                 ("Documentation",)),
+                ("Interface and system design",
+                 ("Designer",), ("Project Manager",),
+                 ("System Analyst", "Planner", "Programmer"),
+                 ("Tester", "Deployment", "Documentation")),
+                ("Application and data build",
+                 ("Programmer",), ("Project Manager",),
+                 ("Designer", "System Analyst", "Tester", "Deployment"),
+                 ("Planner", "Documentation")),
+                ("Quality verification",
+                 ("Tester",), ("Project Manager",),
+                 ("Programmer", "System Analyst", "Designer", "Deployment"),
+                 ("Planner", "Documentation")),
+                ("Pilot deployment",
+                 ("Deployment",), ("Project Manager",),
+                 ("Programmer", "Tester", "System Analyst"),
+                 ("Planner", "Designer", "Documentation")),
+                ("Documents and handover",
+                 ("Documentation",), ("Project Manager",),
+                 ("Planner", "System Analyst", "Designer", "Programmer",
+                  "Tester", "Deployment"),
+                 ()),
+            ]
+            used_roles = {role for row in assignments for group in row[1:] for role in group}
+            missing_roles = used_roles - members.keys()
+            if missing_roles:
+                sys.exit("The private roster is missing RACI roles: " +
+                         ", ".join(sorted(missing_roles)))
+
+            def assigned_roles(roles):
+                return " / ".join(
+                    f"{role} ({len(members[role])} rostered)"
+                    for role in roles
+                )
+
+            body = body.replace("{{RACI_MATRIX}}", table(
+                ("Work package", "Responsible (R)", "Accountable (A)",
+                 "Consulted (C)", "Informed (I)"),
+                [(work, assigned_roles(responsible), assigned_roles(accountable),
+                  assigned_roles(consulted), assigned_roles(informed))
+                 for work, responsible, accountable, consulted, informed in assignments],
+            ))
     output = output_dir / f"{source.stem}.{extension}"
     with TemporaryDirectory(dir=output_dir, prefix=".build-") as scratch:
         scratch_file = Path(scratch) / output.name

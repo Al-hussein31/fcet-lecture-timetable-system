@@ -14,7 +14,7 @@ The manual cases start from the seeded v1 publication and v3 draft. Cases add di
 |---------------------|-------------------------------------------------|
 | Automated, `npm test` on Node.js 26.7.0 | 181 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo. Exit 0. |
 | Manual, isolated Wrangler 4.118.0 Worker and D1 | 29 of 30 FR cases passed, 0 failed, 1 Not run. |
-| Production environment | Not run. Deployment is planned. |
+| Live environment | Limited smoke check completed on 6 December 2026. Full production acceptance, live email, load and recovery checks remain open. |
 | Live email, agreed load and restore rehearsal | Not run. |
 
 # 2. Automated inventory
@@ -121,6 +121,20 @@ Deferred items from Plan 2 include stricter settings/media-type validation, a di
 | Alerts are generated at the agreed timing and channel. | FR-27 passed for local change notices. Automated email/cron tests passed. Manual timed delivery and provider inbox verification are Not run. |
 | Staff can revise and republish while retaining history. | FR-20, FR-22, FR-27 and FR-28 passed locally. |
 
-# 6. Outstanding release checks
+# 6. Live deployment check
 
-Production role walkthroughs, live mail to the controlled demo inbox, manual timing at both reminder offsets, backup restore and faculty-scale latency benchmarks are **Not run**. Confirm the agreed normal load and maximum dataset before judging the SRS response-time targets. Repeat production checks after release approval and configuration.
+On 6 December 2026, the deployed system at [https://fcet-timetable.husseinyahaya640.workers.dev](https://fcet-timetable.husseinyahaya640.workers.dev) responded to the following smoke checks.
+
+| Check | Result |
+|-------|--------|
+| Home page | Responded. |
+| Sign-in page | Responded. |
+| Public metadata | Responded. |
+| Officer sign-in | Completed. |
+| Officer dashboard | Loaded after sign-in. |
+
+This check covers the named live paths only. It does not replace the full manual test set, load measurement, backup restore rehearsal or stakeholder acceptance. Email delivery remains in outbox mode because no email service key is set. No live message was sent.
+
+# 7. Outstanding release checks
+
+Production role walkthroughs, live mail to the controlled demo inbox, manual timing at both reminder offsets, backup restore and faculty-scale latency benchmarks are **Not run**. Confirm the agreed normal load and maximum dataset before judging the SRS response-time targets. Repeat the remaining checks after the required settings and operational arrangements are configured, and before faculty adoption.
