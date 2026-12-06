@@ -60,7 +60,8 @@ const gridHost = h('div');
 
 setContent(main, 
   pageHeader(`${greeting}, ${lecturer.name}`, {
-    sub: `${lecturer.department}. ${sessions.length} teaching sessions a week in the published timetable (version ${meta.version.no}).`,
+    sub: meta.version ? `${lecturer.department}. ${sessions.length} teaching sessions a week in the published timetable (version ${meta.version.no}).`
+      : `${lecturer.department}. No timetable has been published yet.`,
     actions: [h('button', { type: 'button', class: 'btn btn-secondary no-print', onclick: () => window.print() }, icon('print'), 'Print my week')],
   }),
   h('div', { class: 'lec-top' },

@@ -22,6 +22,17 @@ export const DAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fri
 export const DAY_SHORT = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /**
+ * Days used by the timetable, including Saturday when it is enabled separately.
+ * @param {{teachingDays:number[], saturdayEnabled?:boolean}} settings
+ * @returns {number[]} days in week order
+ */
+export function teachingDaysOf({ teachingDays, saturdayEnabled }) {
+  const days = new Set(teachingDays);
+  if (saturdayEnabled) days.add(6);
+  return [...days].sort((a, b) => a - b);
+}
+
+/**
  * Convert "HH:MM" into minutes from midnight.
  * @param {string} hhmm for example "08:30"
  * @returns {number} for example 510
@@ -98,4 +109,14 @@ export function parseLagosTime(text) {
   if (!text || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return null;
   const date = new Date(`${text}:00+01:00`);              // +01:00 is Lagos time
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * A Lagos date and time stamp, "YYYY-MM-DDTHH:MM", the format every record in the system uses
+ * (createdAt, publishedAt, ...). Readable in the database and sorts correctly as text.
+ * @param {Date} [date] defaults to now
+ * @returns {string}
+ */
+export function lagosStamp(date = new Date()) {
+  return new Date(date.getTime() + 60 * 60 * 1000).toISOString().slice(0, 16);
 }

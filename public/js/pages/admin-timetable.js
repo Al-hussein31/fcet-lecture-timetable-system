@@ -26,6 +26,8 @@ import { renderLayout, pageHeader } from '../layout.js';
 import { h, icon, icons, badge, modal, toast, confirmBox, plural, statusLabel, setContent } from '../ui.js';
 import { renderWeekGrid } from '../week-grid.js';
 import { rankRooms } from '../shared/rooms.js';
+import { checkSessions } from '../shared/clash.js';
+import { moveSession } from '../shared/move.js';
 import { DAY_NAMES, DAY_SHORT, toHHMM, formatRange } from '../shared/time.js';
 
 const user = await api.requireUser('officer', 'admin', 'hod');
@@ -45,12 +47,12 @@ const COURSES = byId(courses); const GROUPS = byId(groups); const ROOMS = byId(r
 
 const params = new URLSearchParams(location.search);
 // Open the version in the address if it exists, otherwise the current draft (or the newest version).
-const fallbackVersion = (versions.find((v) => v.status === 'draft') ?? versions[0]).id;
+const fallbackVersion = (versions.find((v) => v.status === 'draft') ?? versions[0])?.id;
 let versionId = versions.some((v) => v.id === params.get('version')) ? params.get('version') : fallbackVersion;
 let version; let sessions = []; let check = { hard: [], warnings: [], coverage: [] };
 
 /** What the grid shows: one group, one room or one lecturer. */
-let view = { by: 'group', id: groups[0].id };
+let view = { by: 'group', id: groups[0]?.id };
 let tab = ['clashes', 'warnings', 'unscheduled'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'clashes';
 
 /** Load the version, its sessions and its check result. */
@@ -130,12 +132,47 @@ function drawGrid(highlight = []) {
     label: view.by === 'room' ? (s) => s.groups.map((g) => g.label).join(', ') : undefined,
     onSessionClick: openSession,
     onSlotClick: isDraft() && canEdit ? (day, start) => openForm({ day, start }) : undefined,
+    onMove: isDraft() && canEdit ? moveByDrag : undefined,
     emptyMessage: 'Nothing scheduled here yet.',
   });
   for (const id of highlight) {
     const card = gridHost.querySelector(`[data-id="${id}"]`);
     if (card) { card.classList.add('is-highlight'); card.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   }
+}
+
+/**
+ * A card was dragged to a new day or time. The browser checks for clashes first with the same
+ * clash.js the server uses, so a clashing drop snaps back at once with the reason. Otherwise
+ * the move is saved, and the server checks it again: it always has the final say.
+ * @param {object} s the Session that was dragged
+ * @param {number} day the day column it was dropped on
+ * @param {number} minutes where its top edge was dropped
+ */
+async function moveByDrag(s, day, minutes) {
+  const to = moveSession(s, day, minutes, S);
+  if (!to) {
+    if (day !== s.day || Math.abs(minutes - s.start) >= S.step / 2) toast('A session must stay within the teaching day, on a teaching day.', 'error');
+    return drawGrid();
+  }
+  const moved = { ...s, ...to };
+  // Only the hard rules matter here (room, lecturer, group), so no course list is needed.
+  const hard = checkSessions(sessions.map((x) => (x.id === s.id ? moved : x)), { courses: [], allocations: [], settings: S, semester: 0 })
+    .hard.filter((c) => c.entryIds.includes(s.id));
+  if (hard.length) {
+    toast(`Not moved. ${hard[0].message}`, 'error');
+    return drawGrid([s.id]);
+  }
+  try {
+    await api.put(`/api/versions/${versionId}/entries/${s.id}`, {
+      courseId: s.course.id, lecturerId: s.lecturer.id, roomId: s.room.id, groupIds: s.groups.map((g) => g.id), kind: s.kind, ...to,
+    });
+  } catch (err) {
+    toast(`Not moved. ${err.message}`, 'error');
+    return drawGrid([s.id]);
+  }
+  toast(`${s.course.code} moved to ${DAY_SHORT[to.day]} ${formatRange(to.start, to.end)}`);
+  await refresh();
 }
 
 /* ------------------------------------------------------------ problems panel */
@@ -360,8 +397,12 @@ async function refresh() {
   drawHead(); drawViewBar(); drawGrid(); drawPanel();
 }
 
-// Start on the group with the first clash, so the problems are visible straight away.
-await load();
-const firstClash = check.hard[0] && sessions.find((s) => s.id === check.hard[0].entryIds[0]);
-if (firstClash) view = { by: 'group', id: firstClash.groups[0].id };
-drawHead(); drawViewBar(); drawGrid(); drawPanel();
+if (versionId) {
+  // Start on the group with the first clash, so the problems are visible straight away.
+  await load();
+  const firstClash = check.hard[0] && sessions.find((s) => s.id === check.hard[0].entryIds[0]);
+  if (firstClash?.groups.length) view = { by: 'group', id: firstClash.groups[0].id };
+  drawHead(); drawViewBar(); drawGrid(); drawPanel();
+} else {
+  setContent(main, pageHeader('Timetable editor', { sub: 'No timetable versions yet.' }));
+}

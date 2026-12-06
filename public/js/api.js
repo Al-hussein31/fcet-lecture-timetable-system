@@ -4,19 +4,40 @@
  * What it does: the ONE door through which every page talks to the server.
  * Pages never call fetch() directly; they call api.get('/api/...'), api.post(...), and so on.
  *
- * Why: during the design phase there is no server yet, so MODE is 'mock' and requests are
- * answered by js/mock/mock-server.js from sample data. In Plan 2 we change MODE to 'server'
- * and the same calls go to the real Cloudflare Worker. No page needs to change.
+ * Two modes:
+ *   'server' (normal): requests go to the Cloudflare Worker (src/index.js) as JSON, and the
+ *            signed-in person is known from a secure HttpOnly cookie the page cannot read.
+ *   'mock'   (design reviews, Figma captures, the static preview): requests are answered in the
+ *            browser by js/mock/mock-server.js from the sample data. Turned on for the tab by
+ *            adding ?mock (or the review helpers ?as=, ?scenario=, ?reset) to any address;
+ *            ?server turns it off again. No page needs to know which mode is in use.
  *
- * It also remembers who is signed in (in sessionStorage for the mock; the real server uses a
- * secure cookie) and lets a reviewer switch role with "?as=officer" on any page in mock mode.
+ * In mock mode a reviewer can switch role with "?as=officer". That only changes the pretend
+ * data in this browser tab; the real server always checks the cookie and the role itself.
  *
  * Used by: every page script in js/pages/.
  * Implements: FR-24, FR-30 (sign in and roles, client side), NFR-05.
  */
 
-/** 'mock' during the design phase; Plan 2 changes this to 'server'. */
-const MODE = 'mock';
+/** Where the chosen mode is remembered for this browser tab. */
+const MODE_KEY = 'lts.mode';
+
+/**
+ * Decide the mode once per page load, from the address or what this tab chose before.
+ * @returns {'mock'|'server'}
+ */
+function pickMode() {
+  if (typeof location === 'undefined') return 'server';
+  const q = new URLSearchParams(location.search);
+  try {
+    if (q.has('server')) sessionStorage.removeItem(MODE_KEY);
+    else if (['mock', 'as', 'scenario', 'reset'].some((k) => q.has(k))) sessionStorage.setItem(MODE_KEY, 'mock');
+    return sessionStorage.getItem(MODE_KEY) === 'mock' ? 'mock' : 'server';
+  } catch {
+    return q.has('mock') ? 'mock' : 'server';   // storage blocked: only this page is in mock mode
+  }
+}
+const MODE = pickMode();
 
 /** Where the signed-in user is remembered in mock mode. */
 const USER_KEY = 'lts.user';
@@ -86,6 +107,18 @@ async function applyRoleSwitch() {
 }
 const ready = applyRoleSwitch();
 
+/** Server mode: the answer to "who is signed in", asked once per page. */
+let currentUser = null;
+let goingToLogin = false;
+
+/** Return to this page after sign-in. Concurrent API responses share one navigation. */
+function goToLogin(user) {
+  if (goingToLogin || typeof location === 'undefined' || /^\/login(?:\.html)?\/?$/.test(location.pathname)) return;
+  goingToLogin = true;
+  const denied = user ? `&denied=${encodeURIComponent(user.role)}` : '';
+  location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}${denied}`;
+}
+
 /** A short pause in mock mode so loading states can be seen and designed. */
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -111,17 +144,28 @@ async function request(method, path, body) {
     }
   }
 
-  // Real server (Plan 2): JSON over HTTPS with the session cookie.
-  const res = await fetch(path, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-    credentials: 'same-origin',
-  });
+  // Real server: JSON over HTTPS with the session cookie. Every write is sent as JSON, which the
+  // server insists on (a form on another website cannot do that, so forged requests fail).
+  let res;
+  try {
+    res = await fetch(path, {
+      method,
+      headers: method === 'GET' ? {} : { 'Content-Type': 'application/json' },
+      body: body && method !== 'GET' ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin',
+    });
+  } catch {
+    throw { status: 0, message: 'Could not reach the server. Check your internet connection and try again.' };
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw { status: res.status, message: data.error || 'Something went wrong.' };
-  if (path === '/api/auth/login') writeUser(data.user);
-  if (path === '/api/auth/logout') writeUser(null);
+  if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/api/auth/')) {
+      currentUser = null;
+      goToLogin();
+    }
+    throw { status: res.status, message: data.error || 'Something went wrong.' };
+  }
+  if (path === '/api/auth/login' || path === '/api/auth/logout') currentUser = null;   // ask again next time
   return data;
 }
 
@@ -131,8 +175,19 @@ export const api = {
   put: (path, body = {}) => request('PUT', path, body),
   del: (path) => request('DELETE', path),
 
-  /** The signed-in user right now, or null. */
-  async user() { await ready; return readUser(); },
+  /** 'server' or 'mock' (pages use it only to word design-preview hints). */
+  mode: MODE,
+
+  /**
+   * The signed-in user right now, or null. In server mode the server is asked once per page
+   * (the cookie is HttpOnly, so the page cannot read it itself).
+   */
+  async user() {
+    await ready;
+    if (MODE === 'mock') return readUser();
+    currentUser ||= request('GET', '/api/auth/me').then((r) => r.user).catch(() => null);
+    return currentUser;
+  },
 
   /** Sign out and go to the login page. */
   async logout() { await request('POST', '/api/auth/logout'); location.href = '/login.html'; },
@@ -147,8 +202,7 @@ export const api = {
     const u = await this.user();
     if (!u || (roles.length && !roles.includes(u.role))) {
       // Signed in with the wrong role: say so on the login page instead of looping back to it.
-      const denied = u ? `&denied=${encodeURIComponent(u.role)}` : '';
-      location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}${denied}`;
+      goToLogin(u);
       return new Promise(() => {}); // stop the page script while the browser navigates away
     }
     return u;

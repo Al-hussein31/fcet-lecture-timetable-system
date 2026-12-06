@@ -10,16 +10,18 @@
  * saves the state in sessionStorage after every change (exportState / importState), so moving
  * between pages keeps them. "?reset" on any page starts again from the sample data.
  *
- * The simple clash checker in this file (checkVersion) is temporary: Plan 2 replaces it with
- * public/js/shared/clash.js, which the server will also use.
+ * The clash checks and version comparison come from public/js/shared/, the same files the
+ * real Worker runs, so the mock and the server always agree.
  *
  * Used by: public/js/api.js (mock mode) and tests/mock-server.test.js.
  * Implements (mock form): FR-01 to FR-30 as listed per route below.
  */
 import * as D from './sample-data.js';
 import { versions as SAMPLE_VERSIONS, entriesByVersion as SAMPLE_ENTRIES } from './sample-timetable.js';
-import { toSession, makeLookup } from './expand.js';
-import { overlaps, DAY_SHORT, formatRange } from '../shared/time.js';
+import { toSession, makeLookup } from '../shared/expand.js';
+import { checkSessions } from '../shared/clash.js';
+import { compareSessions, affectedLecturers } from '../shared/diff.js';
+import { DAY_SHORT, formatRange, teachingDaysOf } from '../shared/time.js';
 
 /* ------------------------------------------------------------------ state */
 
@@ -112,6 +114,12 @@ function requireRole(ctx, ...roles) {
 
 const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
 const published = () => db.versions.find((v) => v.status === 'published');
+
+/** Publication summary used by public metadata and the staff dashboard. */
+function publishedSummary() {
+  const v = published();
+  return v ? { id: v.id, no: v.no, publishedAt: v.publishedAt } : null;
+}
 /** Expand a version's entries using the LIVE records, so new courses and rooms show up at once. */
 const sessionsOf = (versionId) => {
   const look = makeLookup(db);
@@ -125,97 +133,16 @@ const when = (s) => `${DAY_SHORT[s.day]} ${formatRange(s.start, s.end)}`;
 const publicUser = (u) => ({ id: u.id, name: u.displayName, role: u.role, lecturerId: u.lecturerId, departmentId: u.departmentId });
 
 /**
- * The simple design-phase checker. Returns the CheckResult shape described in the plan.
- * Hard clashes: room, lecturer, student group. Warnings: capacity, room type, blocked time
- * (Friday prayer, Saturday), allocation, duration. Coverage: courses not fully scheduled.
+ * Check one version with the shared checker (public/js/shared/clash.js).
  * @param {string} versionId
  * @returns {{hard:object[], warnings:object[], coverage:object[]}}
  */
 export function checkVersion(versionId) {
-  const list = sessionsOf(versionId);
-  const rooms = byId(db.rooms);
-  const hard = [];
-  const warnings = [];
-
-  for (let i = 0; i < list.length; i++) {
-    for (let j = i + 1; j < list.length; j++) {
-      const a = list[i]; const b = list[j];
-      if (!overlaps(a, b)) continue;
-      const pair = [a.id, b.id];
-      const names = `${a.course.code} and ${b.course.code}`;
-      // Every room counts, borrowed rooms included. Only general courses from other faculties,
-      // which share the University Main Auditorium at times those faculties fixed, are exempt.
-      if (a.room.id === b.room.id && !(a.isFixed && b.isFixed)) {
-        hard.push({ type: 'room', entryIds: pair, message: `Room clash: ${a.room.name} has ${names} at the same time (${when(a)}).` });
-      }
-      if (a.lecturer.id && a.lecturer.id === b.lecturer.id) {
-        hard.push({ type: 'lecturer', entryIds: pair, message: `Lecturer clash: ${a.lecturer.name} is booked for ${names} at the same time (${when(a)}).` });
-      }
-      const shared = a.groups.filter((g) => b.groups.some((h) => h.id === g.id));
-      if (shared.length) {
-        hard.push({ type: 'group', entryIds: pair, message: `Student group clash: ${shared.map((g) => g.label).join(', ')} would attend ${names} at the same time (${when(a)}).` });
-      }
-    }
-  }
-
-  const blocked = db.settings.blocked;
-  for (const s of list) {
-    const expected = s.groups.reduce((n, g) => n + g.population, 0);
-    if (s.room.capacity < expected) {
-      warnings.push({ type: 'capacity', entryIds: [s.id], message: `Room too small: ${s.course.code} expects ${expected} students but ${s.room.name} seats ${s.room.capacity}.` });
-    }
-    if (s.kind === 'practical' && rooms[s.room.id].type !== 'lab') {
-      warnings.push({ type: 'roomType', entryIds: [s.id], message: `Practical in a lecture hall: ${s.course.code} practical is in ${s.room.name}, which is not a lab.` });
-    }
-    const b = blocked.find((x) => overlaps(s, x));
-    if (b) warnings.push({ type: 'blocked', entryIds: [s.id], message: `${s.course.code} overlaps ${b.label} (${when(b)}).` });
-    if (s.day === 6 && !db.settings.saturdayEnabled) {
-      warnings.push({ type: 'blocked', entryIds: [s.id], message: `${s.course.code} is on Saturday, which is not a teaching day.` });
-    }
-    if (s.lecturer.id && !db.allocations.some((a) => a.courseId === s.course.id && a.lecturerId === s.lecturer.id)) {
-      warnings.push({ type: 'allocation', entryIds: [s.id], message: `${s.lecturer.name} is not allocated to ${s.course.code} this term.` });
-    }
-  }
-
-  const minutes = {};
-  for (const s of list) minutes[s.course.id] = (minutes[s.course.id] || 0) + (s.end - s.start);
-  const coverage = [];
-  for (const c of db.courses.filter((x) => x.semester === D.term.semester && x.active !== false)) {
-    const required = (c.theoryHours + c.practicalHours) * 60;
-    const scheduled = minutes[c.id] || 0;
-    if (scheduled < required) coverage.push({ course: { id: c.id, code: c.code, title: c.title }, requiredMinutes: required, scheduledMinutes: scheduled });
-    else if (scheduled > required) {
-      const ids = list.filter((s) => s.course.id === c.id).map((s) => s.id);
-      warnings.push({ type: 'duration', entryIds: ids, message: `${c.code} has ${scheduled / 60} hours scheduled but needs ${required / 60}.` });
-    }
-  }
-  return { hard, warnings, coverage };
+  return checkSessions(sessionsOf(versionId), { courses: db.courses, allocations: db.allocations, settings: db.settings, semester: D.term.semester });
 }
 
-/**
- * Compare two versions. Entries are matched by course, kind and their order within that
- * course, because a revision copies entries under new ids.
- */
-function compareVersions(aId, bId) {
-  const keyed = (vid) => {
-    const seen = {};
-    return sessionsOf(vid).map((s) => {
-      const k = `${s.course.id}|${s.kind}`;
-      seen[k] = (seen[k] || 0) + 1;
-      return [`${k}|${seen[k]}`, s];
-    });
-  };
-  const a = new Map(keyed(aId));
-  const b = new Map(keyed(bId));
-  const added = []; const removed = []; const moved = [];
-  for (const [k, s] of b) if (!a.has(k)) added.push(s);
-  for (const [k, s] of a) {
-    if (!b.has(k)) { removed.push(s); continue; }
-    const t = b.get(k);
-    if (s.day !== t.day || s.start !== t.start || s.end !== t.end || s.room.id !== t.room.id) moved.push({ from: s, to: t });
-  }
-  return { added, removed, moved };
-}
+/** Compare two versions with the shared diff (public/js/shared/diff.js). */
+const compareVersions = (aId, bId) => compareSessions(sessionsOf(aId), sessionsOf(bId));
 
 /** Versions with readable names for people, newest first. */
 function versionList() {
@@ -243,35 +170,34 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
 
   /* Public pages, no login (FR-23, FR-29 for students) */
   if (method === 'GET' && p === '/api/public/meta') {
-    const v = published();
     return {
       term: { id: D.term.id, name: D.term.name },
-      version: { id: v.id, no: v.no, publishedAt: v.publishedAt },
+      version: publishedSummary(),
       programmes: db.programmes.map((x) => ({ id: x.id, code: x.code, name: x.name, department: db.departments.find((d) => d.id === x.departmentId).name })),
       levels: [100, 200, 300, 400],
       rooms: db.rooms.map((r) => ({ id: r.id, name: r.name })),
       lecturers: db.lecturers.map((l) => ({ id: l.id, name: l.name })),
-      settings: { teachingDays: db.settings.teachingDays, dayStart: db.settings.dayStart, dayEnd: db.settings.dayEnd, step: db.settings.step, blocked: db.settings.blocked, emailDomain: db.settings.emailDomain },
+      settings: { teachingDays: teachingDaysOf(db.settings), dayStart: db.settings.dayStart, dayEnd: db.settings.dayEnd, step: db.settings.step, blocked: db.settings.blocked, emailDomain: db.settings.emailDomain },
     };
   }
   if (method === 'GET' && p === '/api/public/timetable') {
-    let list = sessionsOf(published().id);
+    let list = sessionsOf(published()?.id);
     if (q.programme && q.level) list = list.filter((s) => s.groups.some((g) => g.programme === q.programme && g.level === Number(q.level)));
     else if (q.room) list = list.filter((s) => s.room.id === q.room);
     else if (q.lecturer) list = list.filter((s) => s.lecturer.id === q.lecturer);
     return { sessions: list };
   }
   if (method === 'GET' && p === '/api/public/board') {
-    return { rooms: db.rooms.filter((r) => !r.isExternal), sessions: sessionsOf(published().id) };
+    return { rooms: db.rooms.filter((r) => !r.isExternal), sessions: sessionsOf(published()?.id) };
   }
   if (method === 'POST' && p === '/api/public/issues') {
     const message = (body?.message || '').trim();
     if (!message) throw fail(400, 'Please describe the problem.');
     if (!body.programmeId || !body.level) throw fail(400, 'Please choose your programme and level.');
     const prog = db.programmes.find((x) => x.id === body.programmeId);
-    const entry = body.entryId ? Object.values(db.entries).flat().find((e) => e.id === body.entryId) : null;
+    const entry = (db.entries[published()?.id] ?? []).find((e) => e.id === body.entryId);
     const issue = { id: newId('i'), source: 'student', userId: null, reporterName: (body.name || '').trim(),
-      programme: prog?.code, level: Number(body.level), courseCode: entry ? courseCode(entry.courseId) : null, entryId: body.entryId || null,
+      programme: prog?.code, level: Number(body.level), courseCode: entry ? courseCode(entry.courseId) : null, entryId: entry?.id ?? null,
       message, status: 'open', response: null, createdAt: nowStamp() };
     db.issues.unshift(issue);
     return { ok: true, id: issue.id };
@@ -317,7 +243,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     requireRole(ctx, 'lecturer');
     const lecturer = find(db.lecturers, ctx.user.lecturerId, 'Lecturer');
     if (method === 'GET' && seg[1] === 'timetable') {
-      const sessions = sessionsOf(published().id).filter((s) => s.lecturer.id === lecturer.id);
+      const sessions = sessionsOf(published()?.id).filter((s) => s.lecturer.id === lecturer.id);
       const courses = db.allocations.filter((a) => a.lecturerId === lecturer.id).map((a) => db.courses.find((c) => c.id === a.courseId));
       return {
         lecturer: { staffId: lecturer.staffId, name: lecturer.name, email: lecturer.email, department: db.departments.find((d) => d.id === lecturer.departmentId).name, specialisation: lecturer.specialisation },
@@ -330,8 +256,8 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
     if (method === 'POST' && seg[1] === 'issues') {
       const message = (body?.message || '').trim();
       if (!message) throw fail(400, 'Please describe the problem.');
-      const entry = body.entryId ? Object.values(db.entries).flat().find((e) => e.id === body.entryId) : null;
-      const issue = { id: newId('i'), source: 'lecturer', userId: ctx.user.id, reporterName: lecturer.name, courseCode: entry ? courseCode(entry.courseId) : null, entryId: body.entryId || null, message, status: 'open', response: null, createdAt: nowStamp() };
+      const entry = (db.entries[published()?.id] ?? []).find((e) => e.id === body.entryId && e.lecturerId === lecturer.id);
+      const issue = { id: newId('i'), source: 'lecturer', userId: ctx.user.id, reporterName: lecturer.name, courseCode: entry ? courseCode(entry.courseId) : null, entryId: entry?.id ?? null, message, status: 'open', response: null, createdAt: nowStamp() };
       db.issues.unshift(issue);
       return { ok: true, id: issue.id };
     }
@@ -339,17 +265,17 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
 
   /* Staff dashboard (FR-11, FR-18) */
   if (method === 'GET' && p === '/api/dashboard') {
-    const current = versionList()[0];
-    const check = checkVersion(current.id);
+    const current = versionList()[0] ?? null;
+    const check = checkVersion(current?.id);
     const required = db.courses.reduce((n, c) => n + (c.theoryHours + c.practicalHours) * 60, 0);
     const missing = check.coverage.reduce((n, c) => n + (c.requiredMinutes - c.scheduledMinutes), 0);
-    const teachingMinutes = db.settings.teachingDays.length * (db.settings.dayEnd - db.settings.dayStart);
+    const teachingMinutes = teachingDaysOf(db.settings).length * (db.settings.dayEnd - db.settings.dayStart);
     const used = {};
-    for (const s of sessionsOf(current.id)) used[s.room.id] = (used[s.room.id] || 0) + (s.end - s.start);
+    for (const s of sessionsOf(current?.id)) used[s.room.id] = (used[s.room.id] || 0) + (s.end - s.start);
     return {
       term: { id: D.term.id, name: D.term.name },
       current,
-      published: { id: published().id, no: published().no, publishedAt: published().publishedAt },
+      published: publishedSummary(),
       counts: { hard: check.hard.length, warnings: check.warnings.length, unscheduled: check.coverage.length },
       coveragePercent: Math.round(((required - missing) / required) * 100),
       roomUsage: db.rooms.filter((r) => !r.isExternal).map((r) => ({ room: { id: r.id, name: r.name, type: r.type }, percent: Math.round(((used[r.id] || 0) / teachingMinutes) * 100) })),
@@ -371,8 +297,10 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       requireRole(ctx, 'officer', 'admin');
       if (v.status !== 'draft') throw fail(409, `Version ${v.no} is ${v.status}. Only drafts can be edited. Create a revision to make changes.`);
       const list = db.entries[v.id];
+      const existing = seg[3] ? find(list, seg[3], 'Session') : null;
+      if (existing?.isFixed) throw fail(409, 'This session is fixed by another faculty.');
       if (method === 'DELETE') {
-        const e = find(list, seg[3], 'Session');
+        const e = existing;
         db.entries[v.id] = list.filter((x) => x !== e);
         log(ctx.user, 'entry.delete', `Version ${v.no}`, `Removed ${courseCode(e.courseId)}`);
         return { ok: true };
@@ -390,7 +318,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       let entry;
       try {
         if (method === 'POST') { entry = { id: newId('e'), ...data }; list.push(entry); }
-        else if (method === 'PUT') { entry = find(list, seg[3], 'Session'); Object.assign(entry, data); }
+        else if (method === 'PUT') { entry = existing; Object.assign(entry, data); }
         // Hard clashes block saving (spec decision 1): undo and explain.
         const hard = checkVersion(v.id).hard.filter((h) => h.entryIds.includes(entry.id));
         if (hard.length) throw fail(409, hard.map((h) => h.message).join(' '));
@@ -430,8 +358,7 @@ export async function mockHandle(method, path, body = null, ctx = {}) {
       if (old) old.status = 'superseded';
       Object.assign(v, { status: 'published', publishedAt: nowStamp() });
       // One email per affected lecturer (FR-27, FR-28).
-      const affected = new Set();
-      if (diff) for (const s of [...diff.added, ...diff.removed, ...diff.moved.map((m) => m.to)]) if (s.lecturer.id) affected.add(s.lecturer.id);
+      const affected = new Set(diff ? affectedLecturers(diff) : []);
       for (const lid of affected) {
         const l = db.lecturers.find((x) => x.id === lid);
         db.notifications.unshift({ id: newId('n'), lecturerId: lid, kind: 'changed', recipient: l.email, subject: `Timetable updated: version ${v.no}`, body: 'Your teaching timetable has changed. Open My timetable to see the new days, times and venues.', scheduledFor: nowStamp(), sentAt: nowStamp(), status: 'sent' });

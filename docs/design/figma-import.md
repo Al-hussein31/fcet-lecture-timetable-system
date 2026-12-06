@@ -63,5 +63,5 @@ Not captured yet (can be added the same way, or with the capture toolbar Figma s
 browser after a capture): lecturer profile, departments and programmes, lecturers, student
 groups, outbox, users, audit log, and phone sizes of the staff pages.
 
-Start the preview with `npm run dev` and use `?reset` on a page to start from the sample data.
+Start the design preview with `npm run preview:mock` and add `?mock` (or `?reset` to start from the sample data) to a page address.
 `?as=officer` (or committee, hod, lecturer, admin) opens a page as that demo role.

@@ -27,6 +27,9 @@ renderLayout({ area: 'public', active: 'timetable', user: await api.user() });
 const main = document.getElementById('main');
 const meta = await api.get('/api/public/meta');
 const now = lagosNow();
+const publication = meta.version
+  ? `Published version ${meta.version.no}, ${formatDateTime(meta.version.publishedAt).split(',')[0]}.`
+  : 'No timetable has been published yet.';
 
 /* ------------------------------------------------------------ the viewer's choice */
 
@@ -47,7 +50,7 @@ function validView(v) {
   const ok = (v.by === 'programme' && meta.programmes.some((p) => p.code === v.programme) && meta.levels.includes(Number(v.level)))
     || (v.by === 'room' && meta.rooms.some((r) => r.id === v.room))
     || (v.by === 'lecturer' && meta.lecturers.some((l) => l.id === v.lecturer));
-  return ok ? { ...v, level: Number(v.level) || v.level } : { by: 'programme', programme: meta.programmes[0].code, level: 100 };
+  return ok ? { ...v, level: Number(v.level) || v.level } : { by: 'programme', programme: meta.programmes[0]?.code ?? '', level: 100 };
 }
 let view = validView(initialView());
 // On phones, start on today (or Monday at the weekend).
@@ -72,19 +75,19 @@ function viewTitle() {
   if (view.by === 'room') return meta.rooms.find((r) => r.id === view.room)?.name ?? 'Room';
   if (view.by === 'lecturer') return meta.lecturers.find((l) => l.id === view.lecturer)?.name ?? 'Lecturer';
   const p = meta.programmes.find((x) => x.code === view.programme);
-  return `${p.name}, ${view.level} level`;
+  return p ? `${p.name}, ${view.level} level` : 'Programme timetable';
 }
 
 /* ------------------------------------------------------------ page structure */
 
 const subtitle = h('p', { class: 'page-sub' },
-  `${meta.term.name}. Published version ${meta.version.no}, ${formatDateTime(meta.version.publishedAt).split(',')[0]}.`);
+  [meta.term?.name, publication].filter(Boolean).join(' '));
 
 const head = h('div', { class: 'page-head pt-head' },
   h('div', { class: 'page-head-text' }, h('h1', {}, 'Faculty timetable'), subtitle),
   h('div', { class: 'page-actions no-print' },
     h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => window.print() }, icon('print'), 'Print or save as PDF'),
-    h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => openReportForm() }, icon('flag'), 'Report a problem')));
+    meta.programmes.length ? h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => openReportForm() }, icon('flag'), 'Report a problem') : null));
 
 const viewSwitch = h('div', { class: 'segmented', role: 'group', 'aria-label': 'View timetable by' });
 const filters = h('div', { class: 'pt-filters filters' });
@@ -101,13 +104,15 @@ setContent(main, head,
 
 /** The three "view by" buttons. */
 function drawViewSwitch() {
-  const options = [['programme', 'Programme'], ['room', 'Room'], ['lecturer', 'Lecturer']];
+  const options = [['programme', 'Programme']];
+  if (meta.rooms.length) options.push(['room', 'Room']);
+  if (meta.lecturers.length) options.push(['lecturer', 'Lecturer']);
   setContent(viewSwitch, ...options.map(([key, label]) =>
     h('button', { type: 'button', 'aria-pressed': String(view.by === key), onclick: () => {
       if (view.by === key) return;
       view = key === 'room' ? { by: 'room', room: meta.rooms[0].id }
         : key === 'lecturer' ? { by: 'lecturer', lecturer: meta.lecturers[0].id }
-          : { by: 'programme', programme: 'CMP', level: 100 };
+          : validView({ by: 'programme', programme: 'CMP', level: 100 });
       refresh();
     } }, label)));
 }
@@ -150,7 +155,8 @@ let sessions = [];
 
 /** Draw the grid (wide screens) or the day list (phones). */
 function drawResults() {
-  const empty = view.by === 'lecturer' ? 'This lecturer has no lectures in the published timetable.' : 'No lectures scheduled for this selection.';
+  const empty = !meta.version ? publication : view.by === 'lecturer'
+    ? 'This lecturer has no lectures in the published timetable.' : 'No lectures scheduled for this selection.';
   dayPicker.hidden = !PHONE.matches;
   if (PHONE.matches) {
     renderDayList(results, sessions, { day: phoneDay, onSessionClick: showDetails, emptyMessage: sessions.length ? `No lectures on ${DAY_NAMES[phoneDay]}.` : empty });
@@ -170,7 +176,7 @@ async function refresh() {
   drawViewSwitch();
   drawFilters();
   heading.textContent = viewTitle();
-  printTitle.textContent = `FCET lecture timetable: ${viewTitle()}. ${meta.term.name}, version ${meta.version.no}.`;
+  printTitle.textContent = `FCET lecture timetable: ${viewTitle()}. ${subtitle.textContent}`;
   results.setAttribute('aria-busy', 'true');
   ({ sessions } = await api.get(viewPath()));
   results.removeAttribute('aria-busy');
@@ -213,7 +219,7 @@ function showDetails(s) {
  * @param {object} [s] the lecture the report is about, if any
  */
 function openReportForm(s) {
-  const prog = meta.programmes.find((p) => p.code === (view.by === 'programme' ? view.programme : 'CMP'));
+  const prog = meta.programmes.find((p) => p.code === (view.by === 'programme' ? view.programme : 'CMP')) ?? meta.programmes[0];
   const error = h('p', { class: 'field-error', hidden: true });
   const form = h('form', { class: 'report-form', novalidate: true },
     s ? h('div', { class: 'note note-crest' }, icon('info'), h('p', {}, `About ${s.course.code}, ${DAY_NAMES[s.day]} ${formatRange(s.start, s.end)}, ${s.room.name}.`)) : null,

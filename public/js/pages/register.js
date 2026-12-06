@@ -86,5 +86,7 @@ function showSuccess(address) {
       h('span', { class: 'auth-done-icon', html: '<svg viewBox="0 0 16 16" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M1.5 3h13a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5Zm.9 1.5L8 8.6l5.6-4.1H2.4Zm11.1 1.3L8 10.4 2.5 5.8v5.7h11V5.8Z"/></svg>' }),
       h('h1', {}, 'Check your university email'),
       h('p', {}, 'We sent an activation link to ', h('strong', {}, address), '. Click it to activate your account. The link expires in 24 hours.'),
-      h('p', { class: 'muted text-sm' }, 'Design preview: the activation email appears in the staff Outbox. ', h('a', { href: `/verify.html?token=demo-${encodeURIComponent(staffId.input.value.trim().toUpperCase())}` }, 'Open the activation link')))));
+      api.mode === 'mock'
+        ? h('p', { class: 'muted text-sm' }, 'Design preview: the activation email appears in the staff Outbox. ', h('a', { href: `/verify.html?token=demo-${encodeURIComponent(staffId.input.value.trim().toUpperCase())}` }, 'Open the activation link'))
+        : h('p', { class: 'muted text-sm' }, 'No email after a few minutes? Check your spam folder, or ask the timetable officer: every email the system sends is also recorded in the staff Outbox.'))));
 }

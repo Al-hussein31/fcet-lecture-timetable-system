@@ -5,8 +5,11 @@
   "description": "Lecture Timetable Management System for FCET, Al-Hikmah University, Ilorin (Group 1 SDLC project)",
   "type": "module",
   "scripts": {
+    "start": "wrangler dev",
+    "db:reset": "wrangler d1 execute lts --local --file db/schema.sql -y && wrangler d1 execute lts --local --file db/seed.sql -y",
+    "seed": "node scripts/make-seed.js",
     "test": "node --test \"tests/**/*.test.js\"",
-    "dev": "python3 -m http.server 8080 -d public",
-    "sample": "node scripts/make-sample-timetable.js"
+    "sample": "node scripts/make-sample-timetable.js",
+    "preview:mock": "python3 -m http.server 8080 -d public"
   }
 }
