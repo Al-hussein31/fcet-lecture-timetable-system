@@ -14,3 +14,11 @@ node_modules/
 
 # Local agent working notes and logs
 .superpowers/
+
+# Personal details and finished documents stay on this computer (decided by Hussein, 5 Dec 2026)
+docs/private/
+docs/deliverables/*.docx
+docs/deliverables/*.pptx
+docs/deliverables/*.pdf
+docs/deliverables/.build-*/
+!docs/deliverables/src/reference.docx
