@@ -1,0 +1,26 @@
+%% Level 1 DFD for process 1.0 Manage academic information.
+flowchart LR
+  officer["Timetable Officer"]
+  hod["Dean / HODs"]
+  p11(["1.1 Maintain departments and programmes"])
+  p12(["1.2 Maintain courses"])
+  p13(["1.3 Maintain lecturers and allocations"])
+  p14(["1.4 Maintain student groups"])
+  p15(["1.5 Maintain rooms and facilities"])
+  d1[("D1 Academic data")]
+  d3[("D3 User data")]
+
+  officer -- "department, programme" --> p11
+  officer -- "code, title, units, type, hours" --> p12
+  officer -- "staff ID, name, email, course allocation" --> p13
+  officer -- "programme, level, population" --> p14
+  officer -- "name, capacity, type, facilities" --> p15
+  hod -- "room to department" --> p15
+  p11 & p12 & p14 & p15 --> d1
+  p13 --> d1
+  p13 -- "approved staff ID list" --> d3
+
+  classDef ext fill:#FFFFFF,stroke:#182847,color:#182847
+  classDef store fill:#E7F4FA,stroke:#1E5A7A,color:#182847
+  class officer,hod ext
+  class d1,d3 store

@@ -1,0 +1,166 @@
+/*
+ * grid.css
+ *
+ * What it does: the look of the week grid and the phone day list (drawn by js/week-grid.js).
+ * The grid is styled like a ruled timetable sheet: strong lines on the hour, faint lines on the
+ * half hour, and each lecture as a card with its programme's colour on the left edge.
+ *
+ * Used by: every page that shows a timetable.
+ * Implements: FR-23 (viewing), FR-15 to FR-17 (clashes visible), NFR-01, NFR-10.
+ */
+
+.wg-scroll {
+  /* On narrow screens the grid scrolls inside this box; the page itself never scrolls sideways.
+     position: relative keeps any absolutely positioned child clipped inside this box too. */
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-2);
+  background: var(--c-surface);
+}
+
+.wg {
+  --row-h: 28px;                                      /* one 30-minute row; week-grid.js positions cards in multiples of this */
+  display: grid;
+  grid-template-columns: 60px repeat(var(--days), minmax(136px, 1fr));
+  grid-template-rows: auto calc(var(--rows) * var(--row-h));
+  min-width: calc(60px + var(--days) * 136px);
+}
+
+/* Header row */
+.wg-corner, .wg-dayhead {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line-strong);
+}
+.wg-dayhead {
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  font-weight: 650; font-size: var(--t-sm); color: var(--c-navy);
+  border-left: 1px solid var(--c-line);
+}
+.wg-dayhead-short { display: none; }
+
+/* Time labels sit on the hour lines */
+.wg-times { position: relative; }
+.wg-time {
+  height: var(--row-h);
+  font-family: var(--font-mono); font-size: 11px; color: var(--c-text-muted);
+  text-align: right; padding-right: var(--s-2);
+  transform: translateY(-0.6em);
+}
+/* The first label (08:00) would slide under the header, so it sits just below the line instead. */
+.wg-time:first-child { transform: translateY(2px); }
+
+/* Day column with ruled lines: hour lines every 2 rows, half-hour lines in between */
+.wg-col {
+  position: relative;
+  border-left: 1px solid var(--c-line);
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--row-h) * 2 - 1px), var(--c-line) calc(var(--row-h) * 2 - 1px) calc(var(--row-h) * 2)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--row-h) - 1px), rgba(24, 40, 71, 0.05) calc(var(--row-h) - 1px) var(--row-h));
+}
+.wg-col.is-editable { cursor: copy; }
+.wg-col.is-editable:hover { background-color: rgba(31, 107, 58, 0.025); }
+
+/* Today: a faint crest-blue column and a green "now" line (red is kept for clashes) */
+.wg-dayhead.is-today { color: var(--c-brand); box-shadow: inset 0 -3px 0 var(--c-crest-green); }
+.wg-col.is-today { background-color: color-mix(in srgb, var(--c-crest-blue) 18%, transparent); }
+/* z-index 0: the line runs BEHIND the cards, so it never looks like a card has been struck through */
+.wg-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--c-crest-green); z-index: 0; pointer-events: none; }
+.wg-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-crest-green); }
+.wg-now-label { position: absolute; left: 6px; top: -18px; z-index: 3; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--c-brand); background: var(--c-surface); padding: 0 4px; border-radius: 4px; }
+
+/* Blocked time, for example the Friday prayer block: hatched so it reads as "not available" */
+.wg-blocked {
+  position: absolute; left: 0; right: 0; z-index: 0;
+  background: repeating-linear-gradient(135deg, rgba(24, 40, 71, 0.06) 0 6px, transparent 6px 12px);
+  border-top: 1px dashed var(--c-line-strong); border-bottom: 1px dashed var(--c-line-strong);
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.wg-blocked-label { font-size: var(--t-xs); color: var(--c-text-muted); background: var(--c-surface); padding: 0 var(--s-2); border-radius: var(--r-1); }
+
+/* Session card */
+.wg-card {
+  position: absolute; z-index: 1;
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 5px 8px 5px 10px;
+  text-align: left; font: inherit; color: var(--c-text);
+  background: var(--prog-tint);
+  border: 1px solid color-mix(in srgb, var(--prog) 22%, transparent);
+  border-left: 4px solid var(--prog);
+  border-radius: var(--r-1);
+  overflow: hidden;
+  cursor: default;
+}
+button.wg-card { cursor: pointer; }
+button.wg-card:hover { box-shadow: var(--shadow-1); border-color: color-mix(in srgb, var(--prog) 45%, transparent); }
+
+/* Programme colours: each card picks up its programme's colour pair */
+.prog-cmp { --prog: var(--c-prog-cmp); --prog-tint: var(--c-prog-cmp-tint); }
+.prog-sen { --prog: var(--c-prog-sen); --prog-tint: var(--c-prog-sen-tint); }
+.prog-cyb { --prog: var(--c-prog-cyb); --prog-tint: var(--c-prog-cyb-tint); }
+.prog-ins { --prog: var(--c-prog-ins); --prog-tint: var(--c-prog-ins-tint); }
+.prog-gen { --prog: var(--c-prog-gen); --prog-tint: var(--c-prog-gen-tint); }
+
+/* Practicals get a fine diagonal texture so "lab session" reads at a glance */
+.wg-card.is-practical {
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--prog) 7%, transparent) 0 2px, transparent 2px 8px);
+}
+
+.wg-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-1); }
+.wg-code { font-family: var(--font-mono); font-weight: 600; font-size: 12.5px; color: var(--prog); letter-spacing: -0.01em; white-space: nowrap; }
+.wg-kind { font-size: 10.5px; font-weight: 600; color: var(--prog); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+.wg-title, .wg-meta {
+  /* Long names never break the layout: one line, ellipsis, full text in the tooltip */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.wg-title { font-size: 12.5px; font-weight: 600; line-height: 1.25; color: var(--c-navy); }
+.wg-meta { font-size: 11.5px; color: var(--c-text-muted); line-height: 1.3; }
+
+/* Short sessions (one hour or less) only show code, title and room, packed a little tighter */
+.wg-card.is-short { padding-top: 3px; padding-bottom: 3px; gap: 0; }
+.wg-card.is-short .wg-title, .wg-card.is-short .wg-meta { line-height: 1.2; }
+.wg-card.is-short .wg-meta-2 { display: none; }
+
+/* Clash (hard problem): red, warning icon and the word "Clash" */
+.wg-card.is-clash {
+  --prog: var(--c-danger); --prog-tint: var(--c-danger-tint);
+  border: 1.5px solid var(--c-danger); border-left-width: 4px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-danger) 14%, transparent);
+  z-index: 2;
+}
+/* Warning (needs checking): amber, icon and the word "Check" */
+.wg-card.is-warn { border: 1.5px dashed var(--c-warn); border-left: 4px solid var(--c-warn); }
+.wg-flag {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 700;
+  color: var(--c-surface); background: var(--c-danger);
+  padding: 1px 5px 1px 4px; border-radius: 4px;
+}
+.wg-card.is-warn .wg-flag { background: var(--c-warn); }
+
+/* A card flashed after "jump to" from the problems panel */
+.wg-card.is-highlight { animation: wg-pulse 1.2s var(--ease) 2; z-index: 4; }
+@keyframes wg-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-brand) 30%, transparent); } }
+
+.wg-empty {
+  margin: 0 0 var(--s-4); padding: var(--s-5);
+  text-align: center; color: var(--c-text-muted);
+  border: 1px dashed var(--c-line-strong); border-radius: var(--r-2);
+}
+
+/* Phone day list */
+.dl { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.dl-item { display: grid; grid-template-columns: 52px 1fr; gap: var(--s-3); align-items: stretch; }
+.dl-when { display: flex; flex-direction: column; justify-content: space-between; padding: var(--s-1) 0; font-family: var(--font-mono); font-size: var(--t-sm); }
+.dl-start { font-weight: 600; color: var(--c-navy); }
+.dl-end { color: var(--c-text-muted); font-size: var(--t-xs); }
+.wg-card.dl-card { position: relative; min-height: 76px; padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); }
+.wg-card.dl-card .wg-meta-2 { display: block; }
+
+@media (max-width: 720px) {
+  .wg-dayhead-long { display: none; }
+  .wg-dayhead-short { display: inline; }
+}

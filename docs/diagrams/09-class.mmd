@@ -1,0 +1,70 @@
+%% Class diagram: the main domain classes and the service modules that work on them.
+classDiagram
+  direction LR
+  class Course {
+    +id, code, title
+    +creditUnits, sessionType
+    +level, theoryHours, practicalHours
+    +isGeneral
+    +requiredMinutes() int
+  }
+  class Lecturer { +id, staffId, name, email, specialisation }
+  class Room { +id, name, capacity, type, facilities, isExternal }
+  class StudentGroup { +id, programme, level, population, label }
+  class TimetableVersion {
+    +id, no, status
+    +submit()
+    +approve(comments)
+    +reject(comments)
+    +publish()
+    +revise() TimetableVersion
+  }
+  class TimetableEntry {
+    +id, day, start, end, kind, isFixed
+    +overlaps(other) bool
+    +expectedStudents() int
+  }
+  class Approval { +decision, comments, decidedAt }
+  class Notification { +kind, recipient, scheduledFor, status, attempts }
+  class Issue { +source, message, status, response }
+  class User { +username, role, status, passwordHash }
+
+  class ClashChecker {
+    <<module shared/clash.js>>
+    +check(entries, rooms, settings) CheckResult
+  }
+  class RoomRanker {
+    <<module shared/rooms.js>>
+    +rankRooms(rooms, need, sessions) RankedRoom[]
+  }
+  class VersionWorkflow {
+    <<module routes/versions.js>>
+    +submit(id) +approve(id) +reject(id) +publish(id) +revise(id)
+  }
+  class Notifier {
+    <<module lib/email.js, cron.js>>
+    +queueChanges(oldVersion, newVersion)
+    +sendDueReminders(now)
+  }
+  class AuthService {
+    <<module lib/passwords.js, sessions.js>>
+    +register(staffId, email, password)
+    +login(username, password) Session
+    +verify(token)
+  }
+
+  TimetableVersion "1" *-- "many" TimetableEntry
+  TimetableVersion "1" o-- "many" Approval
+  TimetableEntry "many" --> "1" Course
+  TimetableEntry "many" --> "0..1" Lecturer
+  TimetableEntry "many" --> "1" Room
+  TimetableEntry "many" --> "1..*" StudentGroup
+  Lecturer "1" --> "many" Course : allocated
+  Lecturer "1" o-- "many" Notification
+  User "0..1" --> "0..1" Lecturer
+  ClashChecker ..> TimetableEntry : checks
+  RoomRanker ..> Room : ranks
+  VersionWorkflow ..> TimetableVersion : changes status
+  VersionWorkflow ..> ClashChecker : blocks submit on clashes
+  Notifier ..> Notification : creates and sends
+  AuthService ..> User : creates and signs in

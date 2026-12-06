@@ -1,0 +1,28 @@
+%% Level 1 DFD for process 2.0 Create and validate timetable.
+flowchart TB
+  officer["Timetable Officer"]
+  d1[("D1 Academic data")]
+  d2[("D2 Timetable data")]
+  p21(["2.1 Select academic session and version"])
+  p22(["2.2 Select course and student groups"])
+  p23(["2.3 Assign lecturer"])
+  p24(["2.4 Select day and time"])
+  p25(["2.5 Select room (ranked list)"])
+  p26(["2.6 Check clashes and suitability"])
+  p27(["2.7 Check course coverage"])
+
+  officer --> p21 --> p22 --> p23 --> p24 --> p25 --> p26
+  d1 -- "courses, groups" --> p22
+  d1 -- "allocations" --> p23
+  d1 -- "rooms, capacities" --> p25
+  d2 -- "existing sessions" --> p26
+  p26 -- "no clash: save session" --> d2
+  p26 -- "clash: refused with reason" --> officer
+  d2 --> p27
+  d1 -- "required hours" --> p27
+  p27 -- "unscheduled courses" --> officer
+
+  classDef ext fill:#FFFFFF,stroke:#182847,color:#182847
+  classDef store fill:#E7F4FA,stroke:#1E5A7A,color:#182847
+  class officer ext
+  class d1,d2 store

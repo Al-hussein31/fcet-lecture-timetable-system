@@ -1,0 +1,76 @@
+/*
+ * board.css
+ *
+ * What it does: the look of the "Now and next" lobby board. Dark background, amber split-flap
+ * course codes in a monospace face, big clock, readable from across a corridor on a TV.
+ * Amber on near-black is over 7:1 contrast (checked in tests/tokens.test.js).
+ *
+ * Used by: board.html
+ * Implements: FR-23, NFR-10.
+ */
+.board-body { background: var(--c-board-bg); color: #EDE7DA; min-height: 100vh; }
+.board { max-width: 1800px; margin: 0 auto; padding: clamp(16px, 3vw, 48px); }
+
+.bd-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-5); flex-wrap: wrap; padding-bottom: var(--s-5); border-bottom: 2px solid #2A2D35; }
+.bd-brand { display: flex; align-items: center; gap: var(--s-4); }
+.bd-brand img { width: 52px; height: auto; }
+.bd-title { margin: 0; color: #fff; font-size: clamp(28px, 3.2vw, 52px); letter-spacing: -0.02em; }
+.bd-sub { margin: 0; color: var(--c-board-dim); font-size: clamp(13px, 1.1vw, 18px); }
+.bd-time { text-align: right; }
+.bd-clock { font-family: var(--font-mono); font-weight: 600; font-size: clamp(44px, 6vw, 104px); line-height: 1; color: var(--c-board-amber); font-variant-numeric: tabular-nums; }
+.bd-date { color: var(--c-board-dim); font-size: clamp(14px, 1.2vw, 20px); margin-top: var(--s-1); }
+
+.bd-colheads, .bd-row { display: grid; grid-template-columns: minmax(180px, 1.1fr) minmax(0, 3fr) 110px minmax(160px, 1fr); gap: var(--s-5); align-items: center; }
+.bd-colheads { padding: var(--s-4) var(--s-4) var(--s-2); color: var(--c-board-dim); font-size: clamp(12px, 0.95vw, 15px); font-weight: 600; }
+.bd-rows { display: grid; gap: 6px; }
+.bd-row { padding: var(--s-3) var(--s-4); background: var(--c-board-panel); border-radius: 8px; min-height: 68px; border-left: 4px solid transparent; }
+.bd-row.is-busy { border-left-color: var(--c-board-amber); }
+.bd-room { font-weight: 650; font-size: clamp(15px, 1.25vw, 21px); color: #fff; display: flex; gap: var(--s-2); align-items: center; }
+.bd-tag { font-size: 11px; font-weight: 700; color: var(--c-board-dim); border: 1px solid #3A3E48; padding: 1px 6px; border-radius: 4px; }
+.bd-now { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+.bd-course { display: flex; flex-direction: column; min-width: 0; }
+.bd-course-title { font-size: clamp(14px, 1.15vw, 19px); color: #EDE7DA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-groups { font-size: clamp(12px, 0.95vw, 15px); color: var(--c-board-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-until { font-family: var(--font-mono); font-size: clamp(18px, 1.6vw, 28px); color: var(--c-board-amber); font-variant-numeric: tabular-nums; }
+.bd-next { display: flex; gap: var(--s-3); align-items: baseline; font-family: var(--font-mono); color: #C9C2B4; font-size: clamp(14px, 1.1vw, 18px); }
+.bd-next-time { color: var(--c-board-amber); }
+/* Quiet but readable from a corridor: about 4.8:1 on the row background */
+.bd-free { font-family: var(--font-mono); color: var(--c-board-dim); font-size: clamp(15px, 1.2vw, 20px); }
+.bd-dim { color: var(--c-board-dim); font-size: clamp(13px, 1vw, 16px); }
+/* "Until" and "Next" labels only appear on phones, where the column headings are hidden */
+.bd-label { display: none; font-family: var(--font-ui); font-size: 12px; color: var(--c-board-dim); margin-right: 6px; }
+
+/* Split-flap tiles: one dark tile per character with a hairline across the middle */
+.flaps { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.flap {
+  position: relative; display: inline-grid; place-items: center;
+  width: clamp(20px, 1.7vw, 30px); height: clamp(30px, 2.5vw, 44px);
+  background: linear-gradient(#22252C 0 50%, #1B1D23 50% 100%);
+  border-radius: 4px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  font-family: var(--font-mono); font-weight: 600; font-size: clamp(16px, 1.45vw, 26px); color: var(--c-board-amber);
+}
+.flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.55); }
+.flap-gap { width: clamp(6px, 0.6vw, 10px); background: none; box-shadow: none; }
+.flap-gap::after { display: none; }
+.bd-row.is-changed .flap { animation: flip 520ms var(--ease) both; }
+.bd-row.is-changed .flap:nth-child(2) { animation-delay: 60ms; }
+.bd-row.is-changed .flap:nth-child(3) { animation-delay: 120ms; }
+.bd-row.is-changed .flap:nth-child(5) { animation-delay: 180ms; }
+.bd-row.is-changed .flap:nth-child(6) { animation-delay: 240ms; }
+.bd-row.is-changed .flap:nth-child(7) { animation-delay: 300ms; }
+@keyframes flip { 0% { transform: rotateX(90deg); opacity: 0.2; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: rotateX(0); } }
+
+.bd-foot { margin-top: var(--s-5); color: var(--c-board-dim); font-size: 14px; }
+.bd-message { font-size: clamp(18px, 1.6vw, 26px); color: var(--c-board-amber); text-align: center; padding: var(--s-6) 0; }
+
+/* Phones: stack each row */
+@media (max-width: 760px) {
+  .bd-colheads { display: none; }
+  .bd-row { grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-3); }
+  .bd-room { grid-column: 1 / -1; }
+  .bd-now { grid-column: 1; flex-wrap: wrap; gap: var(--s-2); }
+  .bd-until { grid-column: 2; grid-row: 2; }
+  .bd-next { grid-column: 1 / -1; }
+  .bd-time { text-align: left; }
+  .bd-label { display: inline; }
+}

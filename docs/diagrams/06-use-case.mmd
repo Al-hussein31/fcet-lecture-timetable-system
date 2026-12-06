@@ -1,0 +1,46 @@
+%% Use case diagram: who does what. Staff on the left, committee, lecturers and students on
+%% the right, use cases inside the system boundary. (Invisible links only arrange the columns.)
+flowchart LR
+  officer["Timetable Officer"]
+  admin["Administrator"]
+  hod["Dean / HOD"]
+  committee["Timetable Committee"]
+  lecturer["Lecturer"]
+  student["Student"]
+
+  subgraph sys["Lecture Timetable Management System"]
+    subgraph staffUC[" "]
+      direction TB
+      uc1(["UC-01 Maintain academic structure"])
+      uc2(["UC-02 Maintain lecturer records"])
+      uc3(["UC-03 Allocate courses to lecturers"])
+      uc4(["UC-04 Maintain rooms"])
+      uc5(["UC-05 Create timetable"])
+      uc6(["UC-06 Validate timetable"])
+      uc7(["UC-07 Submit for approval"])
+      uc9(["UC-09 Publish timetable"])
+      uc13(["UC-13 Revise timetable"])
+    end
+    subgraph otherUC[" "]
+      direction TB
+      uc8(["UC-08 Approve or reject"])
+      uc11(["UC-11 View personal timetable"])
+      uc12(["UC-12 Receive lecture alert"])
+      uc14(["UC-14 Report a problem"])
+      uc10(["UC-10 View published timetable"])
+    end
+  end
+
+  officer --- uc1 & uc3 & uc5 & uc7 & uc9 & uc13
+  admin --- uc1 & uc2 & uc4
+  hod --- uc4
+  uc5 -. "includes" .-> uc6
+  uc8 --- committee
+  uc11 & uc12 & uc14 --- lecturer
+  uc10 & uc14 --- student
+  staffUC ~~~ otherUC
+
+  classDef actor fill:#FFFFFF,stroke:#182847,color:#182847,stroke-width:2px
+  classDef box fill:#FBFAF6,stroke:#FBFAF6
+  class officer,admin,hod,committee,lecturer,student actor
+  class staffUC,otherUC box

@@ -1,0 +1,76 @@
+/*
+ * base.css
+ *
+ * What it does: the ground rules every page shares. Loads the two fonts from our own server
+ * (so the demo works even without internet to Google), resets browser defaults, sets the page
+ * background and text colour, defines the type scale, and gives every focusable element a
+ * clear green focus ring for keyboard users.
+ *
+ * Used by: every page (after tokens.css).
+ * Implements: NFR-01 (usability), NFR-10 (compatibility).
+ */
+
+/* Fonts: Instrument Sans for the interface, JetBrains Mono for times, codes and the board.
+   Both are open source (SIL Open Font Licence), downloaded from @fontsource 5.2.8, latin subset. */
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/instrument-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/instrument-sans-500.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/instrument-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/instrument-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/jetbrains-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/jetbrains-mono-600.woff2") format("woff2"); }
+
+/* Box sizing: width includes padding and border, which makes layout maths predictable. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--c-paper);
+  color: var(--c-text);
+  font-family: var(--font-ui);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* Stops any accidental wide element from making the whole page scroll sideways on phones. */
+  overflow-x: hidden;
+}
+
+/* Type scale: 12, 14, 16, 20, 24, 32, 44 px */
+h1, h2, h3, h4 { margin: 0 0 var(--s-3); line-height: 1.2; color: var(--c-navy); font-weight: 650; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-2xl); }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-lg); }
+h4 { font-size: var(--t-md); }
+.display { font-size: var(--t-3xl); line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+p { margin: 0 0 var(--s-3); }
+small, .text-sm { font-size: var(--t-sm); }
+.text-xs { font-size: var(--t-xs); }
+.muted { color: var(--c-text-muted); }
+.mono, code, kbd { font-family: var(--font-mono); font-size: 0.92em; }
+
+a { color: var(--c-brand); text-underline-offset: 3px; }
+a:hover { color: var(--c-brand-ink); }
+
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+hr { border: 0; border-top: 1px solid var(--c-line); margin: var(--s-5) 0; }
+
+/* Keyboard focus: always visible, never removed. Mouse clicks do not show it (focus-visible). */
+:focus-visible { outline: 3px solid var(--c-brand); outline-offset: 2px; border-radius: 4px; }
+
+/* The hidden attribute always wins, even over components that set their own display. */
+[hidden] { display: none !important; }
+
+/* Text only screen readers can hear, for example labels on icon-only buttons. */
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Respect people who asked their device for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

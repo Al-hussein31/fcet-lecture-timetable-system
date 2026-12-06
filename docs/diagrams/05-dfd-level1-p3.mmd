@@ -1,0 +1,32 @@
+%% Level 1 DFD for process 3.0 Review, approve and publish.
+flowchart TB
+  officer["Timetable Officer"]
+  committee["Timetable Committee"]
+  lecturers["Lecturers"]
+  students["Students"]
+  d2[("D2 Timetable data")]
+  d3[("D3 User and alert data")]
+  p31(["3.1 Submit draft"])
+  p32(["3.2 Committee review"])
+  p33(["3.3 Record approval or rejection"])
+  p34(["3.4 Publish approved version"])
+  p35(["3.5 Generate lecturer schedules and alerts"])
+  p36(["3.6 Publish revisions"])
+
+  officer -- "submit (no clashes)" --> p31 --> d2
+  d2 --> p32
+  committee -- "review" --> p32 --> p33
+  p33 -- "decision, comments" --> d2
+  p33 -- "rejected: comments" --> officer
+  officer -- "publish" --> p34
+  d2 -- "approved version" --> p34
+  p34 -- "published timetable" --> students
+  p34 --> p35
+  p35 -- "notifications" --> d3
+  p35 -- "personal timetable, emails" --> lecturers
+  officer -- "revision" --> p36 --> d2
+
+  classDef ext fill:#FFFFFF,stroke:#182847,color:#182847
+  classDef store fill:#E7F4FA,stroke:#1E5A7A,color:#182847
+  class officer,committee,lecturers,students ext
+  class d2,d3 store

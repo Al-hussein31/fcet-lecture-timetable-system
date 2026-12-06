@@ -1,0 +1,75 @@
+/*
+ * tokens.css
+ *
+ * What it is: the single source of truth for every colour, font, spacing step, corner radius
+ * and shadow in the system. Every other stylesheet uses these variables instead of raw values,
+ * so changing a colour here changes it everywhere. The Figma file uses the same names.
+ *
+ * Where the colours come from:
+ *   - Deep green and navy: the university website and crest (alhikmahuniversity.edu.ng).
+ *   - Crest green and crest blue: sampled from the official crest image.
+ *   - Programme colours: four calm hues so CMP, SEN, CYB and INS lectures can be told apart.
+ *   - Red is used only for clashes and errors, so it always means "something is wrong".
+ *
+ * Used by: every page (loaded first, before base.css).
+ * Implements: NFR-01 (usability), NFR-10 (compatibility). Contrast is checked by tests/tokens.test.js.
+ */
+:root {
+  /* Brand */
+  --c-brand: #1F6B3A;        /* deep university green: buttons, links, active nav. White text passes 4.5:1 */
+  --c-brand-ink: #154D29;    /* darker green for hover and pressed states */
+  --c-brand-tint: #E4F1E8;   /* very light green for selected rows and soft highlights */
+  --c-crest-green: #21A466;  /* bright green from the crest ribbon: accents only, never behind white text */
+  --c-crest-blue: #C0E4F3;   /* light blue from the crest ring: soft panels and info notes */
+  --c-navy: #182847;         /* university navy: headings, header bar, dark surfaces */
+
+  /* Neutrals */
+  --c-paper: #F7F4EC;        /* warm off-white page background, like a printed timetable */
+  --c-surface: #FFFFFF;      /* cards, tables, the grid */
+  --c-surface-2: #FBFAF6;    /* alternate rows and quiet panels */
+  --c-line: #E3DED1;         /* borders and grid lines */
+  --c-line-strong: #CFC8B6;  /* input borders */
+  --c-text: #182847;         /* body text is navy, softer than black but still very readable */
+  --c-text-muted: #56607A;   /* secondary text */
+
+  /* Status. Red means a clash or an error, nothing else */
+  --c-danger: #B42318;
+  --c-danger-tint: #FDECEA;
+  --c-warn: #8A5300;         /* dark amber so it is readable as text */
+  --c-warn-tint: #FFF4DB;
+  --c-ok: #17703F;
+  --c-ok-tint: #E4F4EA;
+  --c-info: #1E5A7A;
+  --c-info-tint: #E7F4FA;
+
+  /* Programme colours: the strong colour is used for text and the left bar of a session card,
+     the tint is the card background */
+  --c-prog-cmp: #1D4ED8;  --c-prog-cmp-tint: #E8EFFE;  /* Computer Science: blue */
+  --c-prog-sen: #6D28D9;  --c-prog-sen-tint: #F1EAFD;  /* Software Engineering: violet */
+  --c-prog-cyb: #A21CAF;  --c-prog-cyb-tint: #FAE8FF;  /* Cyber Security: magenta (not amber, which means "warning") */
+  --c-prog-ins: #0F766E;  --c-prog-ins-tint: #DEF4F1;  /* Information Systems: teal */
+  --c-prog-gen: #4B5563;  --c-prog-gen-tint: #EEF0F3;  /* General courses from other faculties: grey */
+
+  /* Departure board (board.html) */
+  --c-board-bg: #0E0F12;
+  --c-board-panel: #17191F;
+  --c-board-amber: #FFB020;
+  --c-board-dim: #8C8577;
+
+  /* Type */
+  --font-ui: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 24px; --t-2xl: 32px; --t-3xl: 44px;
+
+  /* Spacing: 4 px steps (s-1 = 4 px ... s-8 = 64 px) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  /* Corners and depth */
+  --r-1: 6px; --r-2: 10px; --r-3: 16px;
+  --shadow-1: 0 1px 2px rgba(24, 40, 71, 0.06), 0 1px 3px rgba(24, 40, 71, 0.08);
+  --shadow-2: 0 8px 24px rgba(24, 40, 71, 0.12), 0 2px 6px rgba(24, 40, 71, 0.08);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+}

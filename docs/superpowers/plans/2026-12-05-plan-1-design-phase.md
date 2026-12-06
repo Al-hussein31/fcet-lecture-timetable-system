@@ -19,7 +19,7 @@
 - Every file starts with a header comment: what it does, which pages use it, `Implements:` requirement IDs (for example `Implements: FR-23, NFR-10`). Every JS function has a JSDoc comment. Inline comments explain why.
 - Faculty name, exactly: "Faculty of Computing Engineering and Technology (FCET)". University: "Al-Hikmah University, Ilorin".
 - Live-site footer text, exactly: "FCET Group 1 student project".
-- Colours: brand green `#1F6B3A`, navy `#182847`, crest green `#21A466` and crest light blue `#C0E4F3` as accents, warm paper background, red only for clashes and errors, programme colours blue (CMP), violet (SEN), amber (CYB), teal (INS), board near-black with amber type.
+- Colours: brand green `#1F6B3A`, navy `#182847`, crest green `#21A466` and crest light blue `#C0E4F3` as accents, warm paper background, red only for clashes and errors, programme colours blue (CMP), violet (SEN), magenta (CYB), teal (INS), board near-black with amber type.
 - Clash and error states always show an icon and text as well as red.
 - Times are minutes from midnight (`600` = 10:00). Days are integers `1` (Monday) to `6` (Saturday). Time zone Africa/Lagos.
 - Every page works at 390 px wide with no horizontal page scroll (wide grids scroll inside their own box only), and at 1440 px.
@@ -61,6 +61,8 @@ CheckResult = {
 ```
 
 ## API contract (mock now, real server in Plan 2)
+
+> Superseded: the full, current contract is in `docs/api-contract.md` (written from the mock after the final review). Plan 2 builds against that file.
 
 `api.get` / `api.post` / `api.put` / `api.del` return Promises of the JSON below. Pages call only these paths.
 

@@ -1,0 +1,19 @@
+%% State diagram: the life of a timetable version.
+stateDiagram-v2
+  direction TB
+  [*] --> Draft : create, or create revision
+  Draft --> Draft : add, edit or delete sessions
+  Draft --> Submitted : submit [no hard clashes]
+  Submitted --> Approved : committee approves
+  Submitted --> Rejected : committee rejects [comments given]
+  Rejected --> [*]
+  Approved --> Published : officer publishes
+  Published --> Superseded : a newer version is published
+  Superseded --> [*]
+  note right of Draft
+    Only drafts can be edited (FR-21)
+  end note
+  note right of Rejected
+    Officer creates a revision:
+    a new Draft copy
+  end note
