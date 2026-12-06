@@ -16,7 +16,7 @@ The system supports academic records, manual schedule preparation, validation, a
 
 | Term | Meaning |
 |---|---|
-| FCET | Faculty of Computing Engineering and Technology |
+| FCET | Faculty of Computing Engineering and Technology (FCET) |
 | HOD | Head of Department |
 | Version | A named snapshot of a term timetable and its workflow state |
 | Hard clash | An overlapping room, lecturer or student group booking that blocks a write or submission |
@@ -25,7 +25,7 @@ The system supports academic records, manual schedule preparation, validation, a
 | DFD / ERD | Data flow diagram / entity relationship diagram |
 | Outbox / redirect | Local recording of email / delivery to a configured demo inbox |
 
-The requirements baseline comes from the December 2026 System Analysis Report, especially sections 7 to 11 and 17. The Lecture Timetable System Build Design and API Contract refine the baseline and describe the application interfaces. The Test Report records execution evidence.
+The [System Analysis Report (document 02)](02-System-Analysis-Report.md) is the requirements baseline, especially sections 7 to 11 and 17. The Lecture Timetable System Build Design and API Contract refine the baseline and describe the application interfaces. The Test Report records execution evidence.
 
 # 2. Overall description
 

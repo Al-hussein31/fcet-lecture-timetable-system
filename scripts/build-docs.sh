@@ -67,7 +67,7 @@ def word_contents(body):
     headings = list(re.finditer(r"^# (\d+)\. (.+)$", body, re.MULTILINE))
     if not headings:
         sys.exit("Each Word source needs numbered top-level headings.")
-    contents = "\n\n".join(f"[{m[1]}. {m[2]}](#section-{m[1]})" for m in headings)
+    contents = "  \n".join(f"[{m[1]}. {m[2]}](#section-{m[1]})" for m in headings)
     body = re.sub(r"^# (\d+)\. (.+)$", r"# \1. \2 {#section-\1}", body, flags=re.MULTILINE)
     return body.replace("{{CONTENTS}}", styled("Contents Title", "Contents") + "\n\n" +
                         styled("Contents Entry", contents))
@@ -224,7 +224,7 @@ duties = {
 }
 for source in sources:
     body = source.read_text(encoding="utf-8")
-    is_deck = source.name.startswith("06-")
+    is_deck = source.name.startswith("07-")
     if is_deck:
         if "{{TEAM_TABLE}}" not in body:
             sys.exit(f"Cover roster marker is missing in {source.name}.")

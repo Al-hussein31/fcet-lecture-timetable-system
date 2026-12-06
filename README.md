@@ -42,7 +42,7 @@
 
 Planning a faculty timetable means fitting courses, student groups, lecturers, rooms, and teaching hours together. Manual changes can create double bookings or leave required teaching unscheduled. This system gives staff one workflow to build a timetable, check clashes and course coverage, submit a version for committee review, and publish the approved timetable. Students can browse the published timetable without signing in, and lecturers receive timetable updates and lecture reminders by email.
 
-FCET means the Faculty of Computing Engineering and Technology at Al-Hikmah University, Ilorin. This is the Group 1 SDLC project for the faculty.
+The project is for the Faculty of Computing Engineering and Technology (FCET) at Al-Hikmah University, Ilorin. This is the Group 1 SDLC project for the faculty.
 
 **Project group:** Group 1, FCET.
 
@@ -198,7 +198,7 @@ Run the full suite with `npm test`. It uses Node's built-in test runner and cove
 
 ## Project documents
 
-- **Rebuildable Markdown sources:** [`docs/deliverables/src/`](docs/deliverables/src/) contains the planning document, SRS, design report, test report, user guide and presentation deck. Run [`scripts/build-docs.sh`](scripts/build-docs.sh) to build the Word and PowerPoint files locally.
+- **Rebuildable Markdown sources:** [01 Planning Document](docs/deliverables/src/01-Planning-Document.md), [02 System Analysis Report](docs/deliverables/src/02-System-Analysis-Report.md), [03 Software Requirements Specification](docs/deliverables/src/03-Software-Requirements-Specification.md), [04 System Design Report](docs/deliverables/src/04-System-Design-Report.md), [05 Test Report](docs/deliverables/src/05-Test-Report.md), [06 User Guide](docs/deliverables/src/06-User-Guide.md) and [07 Presentation Deck](docs/deliverables/src/07-Presentation-Deck.md). Run [`scripts/build-docs.sh`](scripts/build-docs.sh) to build the Word and PowerPoint files locally.
 - The finished `.docx`, `.pptx` and `.pdf` files are kept off GitHub on purpose. The member list in `docs/private/team.md` is also kept off GitHub on purpose; the build script reads it locally when preparing deliverables.
 - **API:** [API contract](docs/api-contract.md), which documents routes, roles, request bodies, and response shapes.
 
@@ -214,7 +214,7 @@ The Mermaid source diagrams present in the repository are: [01 context](docs/dia
 | Phase | Dates | Status |
 |-------|-------|--------|
 | Planning | 1 to 3 December 2026 | Done |
-| Analysis and SRS | 4 to 6 December 2026 | Done |
+| Analysis and SRS | 4 to 6 December 2026 | Done, [02 System Analysis Report](docs/deliverables/src/02-System-Analysis-Report.md) and [03 Software Requirements Specification](docs/deliverables/src/03-Software-Requirements-Specification.md) |
 | Design, Figma and diagrams | 7 to 9 December 2026 | Done |
 | Development | 10 to 14 December 2026 | Done |
 | Testing | 15 to 16 December 2026 | Done |
