@@ -10,6 +10,10 @@ name = "fcet-timetable"
 main = "src/index.js"
 compatibility_date = "2026-08-01"
 
+# Live address. The default *.workers.dev address is switched off so only this one is public.
+workers_dev = false
+routes = [{ pattern = "timetable.lodenix.dev", custom_domain = true }]
+
 # The static pages in public/ are served by Cloudflare. Only /api/... reaches the Worker code.
 [assets]
 directory = "./public"
