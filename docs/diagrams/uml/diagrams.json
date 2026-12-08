@@ -1,0 +1,74 @@
+[
+  {
+    "file": "01-class.xml",
+    "no": 1,
+    "title": "Class",
+    "category": "Structural",
+    "usedIn": "db/schema.sql; src/routes/entries.js and versions.js; public/js/shared/*.js; FR-11 to FR-22",
+    "purpose": "Models timetable records, association multiplicities and the main record used by each shared module. The class caption notes supporting dependencies."
+  },
+  {
+    "file": "02-object.xml",
+    "no": 2,
+    "title": "Object",
+    "category": "Structural",
+    "usedIn": "db/seed.sql, published version v1 and entry e1032 for CMP 307",
+    "purpose": "Shows a real seeded snapshot linking a published version, one CMP 307 lecture entry, its course, lecturer record, room, and student group."
+  },
+  {
+    "file": "03-component.xml",
+    "no": 3,
+    "title": "Component",
+    "category": "Structural",
+    "usedIn": "public/js/pages, public/js/api.js, public/js/shared, src/index.js, src/routes, src/lib, src/cron.js, db/schema.sql, public/",
+    "purpose": "Shows how browser, Worker, database and email components connect through HTTP, shared rules, request handlers and bindings."
+  },
+  {
+    "file": "04-deployment.xml",
+    "no": 4,
+    "title": "Deployment",
+    "category": "Structural",
+    "usedIn": "wrangler.toml, src/index.js, src/cron.js, public/, timetable.lodenix.dev",
+    "purpose": "Maps client devices and the Cloudflare deployment environment to the Worker bundle, public assets, D1, Cron Trigger, and Resend."
+  },
+  {
+    "file": "05-use-case.xml",
+    "no": 5,
+    "title": "Use case",
+    "category": "Behavioural",
+    "usedIn": "src/index.js route roles, public/js/pages/*, docs/deliverables/src/03-Software-Requirements-Specification.md, FR-01 to FR-30",
+    "purpose": "Maps the real public, lecturer, officer, committee, HOD, administrator, email, and clock actors to the system features and FR identifiers."
+  },
+  {
+    "file": "06-activity.xml",
+    "no": 6,
+    "title": "Activity",
+    "category": "Behavioural",
+    "usedIn": "public/js/pages/admin-timetable.js, src/routes/entries.js, src/routes/versions.js, src/cron.js, FR-11 to FR-22 and FR-26 to FR-28",
+    "purpose": "Traces a draft from record checks through entry validation, clash handling, committee review, publication, and parallel timetable notifications."
+  },
+  {
+    "file": "07-statechart.xml",
+    "no": 7,
+    "title": "Statechart",
+    "category": "Behavioural",
+    "usedIn": "src/routes/versions.js, db/schema.sql, FR-11 and FR-19 to FR-22",
+    "purpose": "Shows the six timetable version states and the guarded events that move a version from draft through review and publication."
+  },
+  {
+    "file": "08-sequence.xml",
+    "no": 8,
+    "title": "Sequence",
+    "category": "Interaction",
+    "usedIn": "admin/timetable.html, public/js/api.js, src/index.js, src/routes/entries.js, public/js/shared/clash.js, db/schema.sql, FR-11 to FR-17",
+    "purpose": "Shows the timed add-session request, including the worker role check, the hard clash response and the successful D1 batch."
+  },
+  {
+    "file": "09-collaboration.xml",
+    "no": 9,
+    "title": "Collaboration",
+    "category": "Interaction",
+    "usedIn": "admin/timetable.html, public/js/api.js, src/index.js, src/routes/entries.js, public/js/shared/clash.js, db/schema.sql, FR-11 to FR-17",
+    "purpose": "Shows the add-session exchanges as numbered messages on a single link for each pair of objects."
+  }
+]

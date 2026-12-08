@@ -19,7 +19,7 @@
   <strong><a href="https://timetable.lodenix.dev">Live demo</a></strong>
   &nbsp;|&nbsp; <a href="https://github.com/Al-hussein31/fcet-lecture-timetable-system">GitHub repository</a>
   &nbsp;|&nbsp; <a href="https://www.figma.com/design/kq0bWpFk5lS7kJkH5Kk4W4">Figma design</a>
-  &nbsp;|&nbsp; <a href="https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G">Diagrams</a>
+  &nbsp;|&nbsp; <a href="https://www.figma.com/board/zzLV7rpQFw7jciyKxHex2G">FigJam diagrams</a>
   &nbsp;|&nbsp; <a href="docs/api-contract.md">API contract</a>
 </p>
 
@@ -35,6 +35,7 @@
 - [Testing](#testing)
 - [Project documents](#project-documents)
 - [Design materials and diagrams](#design-materials-and-diagrams)
+- [UML diagrams](#uml-diagrams)
 - [Roadmap](#roadmap)
 - [Credits](#credits)
 
@@ -208,6 +209,24 @@ Run the full suite with `npm test`. It uses Node's built-in test runner and cove
 - **Diagram sources:** [Mermaid source files](docs/diagrams/) and rendered PNG/SVG files in `docs/diagrams/out/`.
 
 The Mermaid source diagrams present in the repository are: [01 context](docs/diagrams/01-context.mmd), [02 DFD level 0](docs/diagrams/02-dfd-level0.mmd), [03 DFD level 1 P1](docs/diagrams/03-dfd-level1-p1.mmd), [04 DFD level 1 P2](docs/diagrams/04-dfd-level1-p2.mmd), [05 DFD level 1 P3](docs/diagrams/05-dfd-level1-p3.mmd), [06 use case](docs/diagrams/06-use-case.mmd), [07 logical ERD](docs/diagrams/07-erd-logical.mmd), [08 database schema](docs/diagrams/08-db-schema.mmd), [09 class](docs/diagrams/09-class.mmd), [10 object](docs/diagrams/10-object.mmd), [11 add-session sequence](docs/diagrams/11-seq-add-session.mmd), [12 approval sequence](docs/diagrams/12-seq-approval.mmd), [13 reminder sequence](docs/diagrams/13-seq-reminder.mmd), [14 version state](docs/diagrams/14-state-version.mmd), [15 prepare activity](docs/diagrams/15-activity-prepare.mmd), [16 architecture](docs/diagrams/16-architecture.mmd), [17 deployment](docs/diagrams/17-deployment.mmd), and [18 network](docs/diagrams/18-network.mmd). Diagram rendering uses the checked-in [Mermaid config](docs/diagrams/mermaid-config.json) and [Puppeteer config](docs/diagrams/puppeteer-config.json). The crest cutout helper is [cutout-crest.py](docs/design/source/cutout-crest.py).
+
+## UML diagrams
+
+<img src="docs/diagrams/uml/png/00-all-diagrams.png" alt="Thumbnail of the nine UML diagrams on one draw.io canvas" width="640">
+
+- [View the whole canvas (no sign-in)](https://viewer.diagrams.net/?highlight=0000ff&nav=1&lightbox=1&title=FCET%20UML%20diagrams#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FAl-hussein31%2Ffcet-lecture-timetable-system%2Fmain%2Fdocs%2Fdiagrams%2Fuml%2Ffcet-uml.drawio)
+- [Open the canvas in the draw.io editor](https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FAl-hussein31%2Ffcet-lecture-timetable-system%2Fmain%2Fdocs%2Fdiagrams%2Fuml%2Ffcet-uml.drawio)
+- [View the source file on GitHub](https://github.com/Al-hussein31/fcet-lecture-timetable-system/blob/main/docs/diagrams/uml/fcet-uml.drawio)
+
+- [Class](docs/diagrams/uml/png/01-class.png)
+- [Object](docs/diagrams/uml/png/02-object.png)
+- [Component](docs/diagrams/uml/png/03-component.png)
+- [Deployment](docs/diagrams/uml/png/04-deployment.png)
+- [Use case](docs/diagrams/uml/png/05-use-case.png)
+- [Activity](docs/diagrams/uml/png/06-activity.png)
+- [Statechart](docs/diagrams/uml/png/07-statechart.png)
+- [Sequence](docs/diagrams/uml/png/08-sequence.png)
+- [Collaboration](docs/diagrams/uml/png/09-collaboration.png)
 
 ## Roadmap
 

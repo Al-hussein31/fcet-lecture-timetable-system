@@ -1,0 +1,107 @@
+<mxGraphModel dx="1070" dy="565" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1070" pageHeight="565" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="0" y="0" width="1070" height="565" as="geometry"/>
+    </mxCell>
+    <mxCell id="title" value="7. Statechart" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontStyle=1;fontSize=16;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="16" width="1022" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="caption" value="A draft can be submitted after hard clashes are cleared. Rejection requires comments; publishing a new version supersedes the previous published version." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;verticalAlign=middle;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="520" width="1022" height="33" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_start" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#182847;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="52" y="165" width="18" height="18" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_draft" value="&lt;b&gt;Draft&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF1FA;strokeColor=#526783;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="190" y="147" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_submitted" value="&lt;b&gt;Submitted&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF1FA;strokeColor=#526783;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="491" y="147" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_approved" value="&lt;b&gt;Approved&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF1FA;strokeColor=#526783;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="798" y="147" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_rejected" value="&lt;b&gt;Rejected&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFF3F0;strokeColor=#526783;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="491" y="287" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_published" value="&lt;b&gt;Published&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EAF7EE;strokeColor=#526783;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="798" y="287" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_superseded" value="&lt;b&gt;Superseded&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F2F5FA;strokeColor=#526783;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="798" y="414" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_final_rejected" value="" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;fillColor=#FFFFFF;strokeWidth=1.6;" vertex="1" parent="1" data-check-container="1">
+      <mxGeometry x="557" y="435" width="18" height="18" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_final_superseded" value="" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;fillColor=#FFFFFF;strokeWidth=1.6;" vertex="1" parent="1" data-check-container="1">
+      <mxGeometry x="864" y="491" width="18" height="18" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_final_rejected_core" value="" style="ellipse;fillColor=#182847;strokeColor=none;" vertex="1" parent="1">
+      <mxGeometry as="geometry" x="561" y="439" width="10" height="10"/>
+    </mxCell>
+    <mxCell id="state_final_superseded_core" value="" style="ellipse;fillColor=#182847;strokeColor=none;" vertex="1" parent="1">
+      <mxGeometry as="geometry" x="868" y="495" width="10" height="10"/>
+    </mxCell>
+    <mxCell id="state_create" edge="1" parent="1" source="state_start" target="state_draft" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_submit" edge="1" parent="1" source="state_draft" target="state_submitted" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_edit" edge="1" parent="1" source="state_draft" target="state_draft" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.266667;exitY=0;exitPerimeter=0;entryX=0.773333;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="230" y="103"/>
+          <mxPoint x="306" y="103"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="state_approve" edge="1" parent="1" source="state_submitted" target="state_approved" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_reject" edge="1" parent="1" source="state_submitted" target="state_rejected" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_publish" edge="1" parent="1" source="state_approved" target="state_published" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_supersede" edge="1" parent="1" source="state_published" target="state_superseded" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_reject_final" edge="1" parent="1" source="state_rejected" target="state_final_rejected" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="state_super_final" edge="1" parent="1" source="state_superseded" target="state_final_superseded" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lab_state_create" value="create() / revise()" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="72" y="149" width="116" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_submit" value="submit()&lt;br&gt;[hard.length = 0]" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="349" y="134" width="134" height="35"/>
+    </mxCell>
+    <mxCell id="lab_state_edit" value="add() / edit() / remove()" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="186" y="78" width="166" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_approve" value="approve()" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="672" y="151" width="93" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_reject" value="reject() [comments required]" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="581" y="233" width="176" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_publish" value="publish()" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="886" y="233" width="74" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_supersede" value="publish(next version)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="883" y="367" width="126" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_reject_final" value="terminal version" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="579" y="379" width="98" height="17"/>
+    </mxCell>
+    <mxCell id="lab_state_super_final" value="terminal version" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="886" y="475" width="98" height="17"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

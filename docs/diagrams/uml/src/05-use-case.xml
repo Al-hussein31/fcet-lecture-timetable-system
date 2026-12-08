@@ -1,0 +1,204 @@
+<mxGraphModel dx="1390" dy="930" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1390" pageHeight="930" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="0" y="0" width="1390" height="930" as="geometry"/>
+    </mxCell>
+    <mxCell id="title" value="5. Use case" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontStyle=1;fontSize=16;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="16" width="1342" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="caption" value="FR-01 to FR-30 cover record maintenance, timetable preparation and review, publication, reminders, lecturer accounts and issue reporting." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;verticalAlign=middle;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="885" width="1342" height="33" as="geometry"/>
+    </mxCell>
+    <mxCell id="system_boundary" value="FCET Lecture Timetable System" style="rounded=0;whiteSpace=wrap;html=1;spacing=8;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;fontFamily=Helvetica;fontColor=#182847;verticalAlign=top;align=center;spacingTop=10;fontSize=13;fontStyle=1;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="217" y="64" width="950" height="817" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_records" value="FR-01..10&lt;br&gt;Maintain records&lt;br&gt;and allocations" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="615" y="109" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_edit" value="FR-11..18&lt;br&gt;Edit timetable entries" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="283" y="281" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_validate" value="FR-14..18&lt;br&gt;Check clashes,&lt;br&gt;warnings and coverage" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="565" y="232" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_submit" value="FR-19&lt;br&gt;Submit a clash-free draft" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="412" y="374" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_review" value="FR-20&lt;br&gt;Approve or reject submission" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="283" y="556" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_publish" value="FR-21..22&lt;br&gt;Publish approved timetable" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="321" y="467" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_public" value="FR-23&lt;br&gt;View timetable&lt;br&gt;and lobby board" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="952" y="566" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_lecturer" value="FR-24..25&lt;br&gt;Register and view&lt;br&gt;personal timetable" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="953" y="631" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_reminder" value="FR-26&lt;br&gt;Generate lecture reminders" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="640" y="797" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_revise" value="FR-27..28&lt;br&gt;Revise and compare versions" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="226" y="155" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_notify" value="FR-27..28&lt;br&gt;Notify affected lecturers" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="640" y="680" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_issues" value="FR-29&lt;br&gt;Report and review issues" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="929" y="439" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="uc_roles" value="FR-30&lt;br&gt;Sign in and enforce&lt;br&gt;role permissions" style="ellipse;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=12;" vertex="1" parent="1">
+      <mxGeometry x="949" y="198" width="170" height="61" as="geometry"/>
+    </mxCell>
+    <mxCell id="public_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1265" y="490" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="public_actor_name" value="Student / Public" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="1222" y="547" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="lecturer_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1265" y="614" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="lecturer_actor_name" value="Lecturer" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="1222" y="671" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="officer_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="90" y="307" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="officer_actor_name" value="Timetable Officer" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="47" y="364" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="hod_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="90" y="107" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="hod_actor_name" value="Head of Department" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="47" y="164" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="committee_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="90" y="551" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="committee_actor_name" value="Timetable Committee" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="47" y="608" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="admin_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1265" y="151" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="admin_actor_name" value="System Administrator" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="1241" y="219" width="78" height="29" as="geometry"/>
+    </mxCell>
+    <mxCell id="email_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="90" y="712" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="email_actor_name" value="Email service" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="47" y="769" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="clock_actor" value="" style="shape=umlActor;html=1;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#182847;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="90" y="798" width="30" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="clock_actor_name" value="Clock / cron" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="47" y="855" width="116" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_hod_records" edge="1" parent="1" source="hod_actor" target="uc_records" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.000308;entryY=0.482446;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_officer_records" edge="1" parent="1" source="officer_actor" target="uc_records" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.128656;entryY=0.834819;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_officer_edit" edge="1" parent="1" source="officer_actor" target="uc_edit" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.011395;entryY=0.606139;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_officer_submit" edge="1" parent="1" source="officer_actor" target="uc_submit" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.055563;entryY=0.270923;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_officer_publish" edge="1" parent="1" source="officer_actor" target="uc_publish" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.22674;entryY=0.081277;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_officer_revise" edge="1" parent="1" source="officer_actor" target="uc_revise" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.274767;entryY=0.946397;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_committee_review" edge="1" parent="1" source="committee_actor" target="uc_review" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.003066;entryY=0.444709;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_clock_reminder" edge="1" parent="1" source="clock_actor" target="uc_reminder" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.000102;entryY=0.489888;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_admin_records" edge="1" parent="1" source="admin_actor" target="uc_records" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.033333;exitY=0.5625;exitPerimeter=0;entryX=0.991251;entryY=0.593125;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_admin_roles" edge="1" parent="1" source="admin_actor" target="uc_roles" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.033333;exitY=0.5625;exitPerimeter=0;entryX=0.927491;entryY=0.240672;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_admin_issues" edge="1" parent="1" source="admin_actor" target="uc_issues" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.033333;exitY=0.5625;exitPerimeter=0;entryX=0.648137;entryY=0.022448;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_public_public" edge="1" parent="1" source="public_actor" target="uc_public" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.865279;entryY=0.158575;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_public_issues" edge="1" parent="1" source="public_actor" target="uc_issues" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.95134;entryY=0.715156;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_lecturer_lecturer" edge="1" parent="1" source="lecturer_actor" target="uc_lecturer" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.984016;entryY=0.374586;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_lecturer_reminder" edge="1" parent="1" source="lecturer_actor" target="uc_reminder" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.863127;entryY=0.156287;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_lecturer_issues" edge="1" parent="1" source="lecturer_actor" target="uc_issues" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.745332;entryY=0.935674;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_email_notify" edge="1" parent="1" source="email_actor" target="uc_notify" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.00351;entryY=0.55914;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="role_email_reminder" edge="1" parent="1" source="email_actor" target="uc_reminder" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=0.520833;exitPerimeter=0;entryX=0.036855;entryY=0.311595;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="include_edit_validate" edge="1" parent="1" source="uc_edit" target="uc_validate" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="506" y="311.5"/>
+          <mxPoint x="506" y="262.5"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="include_submit_validate" edge="1" parent="1" source="uc_submit" target="uc_validate" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="711" y="404.5"/>
+          <mxPoint x="711" y="325"/>
+          <mxPoint x="650" y="325"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="include_publish_notify" edge="1" parent="1" source="uc_publish" target="uc_notify" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=7;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="590" y="497.5"/>
+          <mxPoint x="590" y="710.5"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="extend_issue_public" edge="1" parent="1" source="uc_issues" target="uc_public" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1014" y="532"/>
+          <mxPoint x="1037" y="532"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="lab_edit" value="«include»" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="441" y="251" width="62" height="16"/>
+    </mxCell>
+    <mxCell id="lab_submit" value="«include»" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="607" y="413" width="76" height="16"/>
+    </mxCell>
+    <mxCell id="lab_notify" value="«include»" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="597" y="546" width="64" height="16"/>
+    </mxCell>
+    <mxCell id="lab_issue" value="«extend»&lt;br&gt;[issue found]" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="932" y="522" width="76" height="31"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

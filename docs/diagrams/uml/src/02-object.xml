@@ -1,0 +1,81 @@
+<mxGraphModel dx="1120" dy="573" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="573" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="0" y="0" width="1120" height="573" as="geometry"/>
+    </mxCell>
+    <mxCell id="title" value="2. Object" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontStyle=1;fontSize=16;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="16" width="1072" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="caption" value="Seeded example from db/seed.sql: published version v1 contains CMP 307 entry e1032 for lecturer l07, Lecture Hall C and student group CMP 300L." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;verticalAlign=middle;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="528" width="1072" height="33" as="geometry"/>
+    </mxCell>
+    <mxCell id="v1_header" value="&lt;b&gt;v1 : TimetableVersion&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="407" y="67" width="306" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="v1_values" value="id = v1&lt;br&gt;versionNo = 1&lt;br&gt;status = published&lt;br&gt;term = 2026/2027 First Semester" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=5;" vertex="1" parent="1">
+      <mxGeometry x="407" y="94" width="306" height="79" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1032_header" value="&lt;b&gt;e1032 : TimetableEntry&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="407" y="218" width="306" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1032_values" value="id = e1032&lt;br&gt;day = 2 (Tuesday)&lt;br&gt;startMin = 780 (13:00)&lt;br&gt;endMin = 900 (15:00)&lt;br&gt;kind = theory" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=5;" vertex="1" parent="1">
+      <mxGeometry x="407" y="245" width="306" height="90" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_cmp307_header" value="&lt;b&gt;c-cmp307 : Course&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="28" y="414" width="258" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_cmp307_values" value="code = CMP 307&lt;br&gt;title = Database Management Systems&lt;br&gt;level = 300&lt;br&gt;sessionType = mixed" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=5;" vertex="1" parent="1">
+      <mxGeometry x="28" y="441" width="258" height="76" as="geometry"/>
+    </mxCell>
+    <mxCell id="l07_header" value="&lt;b&gt;l07 : Lecturer&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="304" y="414" width="240" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="l07_values" value="id = l07&lt;br&gt;specialisation = Databases&lt;br&gt;active = true" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=5;" vertex="1" parent="1">
+      <mxGeometry x="304" y="441" width="240" height="76" as="geometry"/>
+    </mxCell>
+    <mxCell id="r06_header" value="&lt;b&gt;r06 : Room&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="562" y="414" width="258" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="r06_values" value="name = Lecture Hall C&lt;br&gt;capacity = 100&lt;br&gt;roomType = hall" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=5;" vertex="1" parent="1">
+      <mxGeometry x="562" y="441" width="258" height="76" as="geometry"/>
+    </mxCell>
+    <mxCell id="cmp300_header" value="&lt;b&gt;cmp-300 : StudentGroup&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="838" y="414" width="254" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="cmp300_values" value="label = CMP 300L&lt;br&gt;level = 300&lt;br&gt;population = 100" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFD;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=5;" vertex="1" parent="1">
+      <mxGeometry x="838" y="441" width="254" height="76" as="geometry"/>
+    </mxCell>
+    <mxCell id="obj_version_entry" edge="1" parent="1" source="v1_values" target="e1032_header" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="obj_entry_course" edge="1" parent="1" source="e1032_values" target="c_cmp307_header" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.166667;exitY=1;exitPerimeter=0;entryX=0.503876;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="obj_entry_lecturer" edge="1" parent="1" source="e1032_values" target="l07_header" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.362745;exitY=1;exitPerimeter=0;entryX=0.495833;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="obj_entry_room" edge="1" parent="1" source="e1032_values" target="r06_header" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.640523;exitY=1;exitPerimeter=0;entryX=0.492248;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="obj_entry_group" edge="1" parent="1" source="e1032_values" target="cmp300_header" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=none;exitX=0.843137;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lab_obj_ve" value="1 contains 0..*" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="574" y="187" width="88" height="16"/>
+    </mxCell>
+    <mxCell id="lab_obj_course" value="course" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="257" y="358" width="49" height="16"/>
+    </mxCell>
+    <mxCell id="lab_obj_lecturer" value="lecturer" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="401" y="367" width="57" height="16"/>
+    </mxCell>
+    <mxCell id="lab_obj_room" value="room" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="648" y="355" width="46" height="16"/>
+    </mxCell>
+    <mxCell id="lab_obj_group" value="entry_groups" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry as="geometry" x="827" y="360" width="81" height="16"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -166,7 +166,9 @@ Record inputs are validated and stored before the officer can use them in a draf
 
 The use cases show the actions available to each actor. The logical ERD distinguishes the course, its term allocation and each scheduled entry. Programme-course and entry-group links support shared teaching.
 
-![Figure 6. Use case diagram.](docs/diagrams/out/06-use-case.png){width=6.45in}
+![Figure 6. Use case diagram.](docs/diagrams/uml/png/05-use-case.png){width=6.6in}
+
+The full UML set is in the System Design Report and on the [shared draw.io canvas](https://viewer.diagrams.net/?highlight=0000ff&nav=1&lightbox=1&title=FCET%20UML%20diagrams#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FAl-hussein31%2Ffcet-lecture-timetable-system%2Fmain%2Fdocs%2Fdiagrams%2Fuml%2Ffcet-uml.drawio).
 
 ![Figure 7. Logical entity relationship diagram.](docs/diagrams/out/07-erd-logical.png){width=6.65in}
 
