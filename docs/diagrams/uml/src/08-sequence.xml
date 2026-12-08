@@ -1,1 +1,314 @@
-<mxGraphModel dx="3800" dy="1170" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3800" pageHeight="1170" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="frame"><mxGeometry x="0" y="0" width="3800" height="1170" as="geometry"/></mxCell><mxCell id="title" value="8. Sequence" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182847;fontStyle=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="title"><mxGeometry x="28" y="12" width="3744" height="42" as="geometry"/></mxCell><mxCell id="caption" value="Used in: admin/timetable.html, public/js/api.js, src/index.js, src/routes/entries.js, public/js/shared/clash.js, db/schema.sql; FR-11 to FR-17" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontColor=#52627A;fontStyle=2;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="caption"><mxGeometry x="28" y="1136" width="3744" height="24" as="geometry"/></mxCell><mxCell id="participant_0" value="Timetable Officer" style="shape=umlActor;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1"><mxGeometry x="155" y="88" width="190" height="78" as="geometry"/></mxCell><mxCell id="life_0_top" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="250" y="166" width="1" height="1" as="geometry"/></mxCell><mxCell id="life_0_bottom" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="250" y="1100" width="1" height="1" as="geometry"/></mxCell><mxCell id="lifeline_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;dashed=1;strokeColor=#8796AB;strokeWidth=1;endArrow=none;startArrow=none;" edge="1" parent="1" source="life_0_top" target="life_0_bottom"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="participant_1" value=": Editor page" style="shape=umlLifeline;perimeter=lifelinePerimeter;startSize=42;whiteSpace=wrap;html=1;fillColor=#EAF0F8;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1" data-check-ignore="1" data-uml-lifeline="1"><mxGeometry x="655" y="88" width="190" height="1012" as="geometry"/></mxCell><mxCell id="participant_2" value=": api.js" style="shape=umlLifeline;perimeter=lifelinePerimeter;startSize=42;whiteSpace=wrap;html=1;fillColor=#EAF0F8;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1" data-check-ignore="1" data-uml-lifeline="1"><mxGeometry x="1155" y="88" width="190" height="1012" as="geometry"/></mxCell><mxCell id="participant_3" value=": Worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;startSize=42;whiteSpace=wrap;html=1;fillColor=#EAF0F8;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1" data-check-ignore="1" data-uml-lifeline="1"><mxGeometry x="1655" y="88" width="190" height="1012" as="geometry"/></mxCell><mxCell id="participant_4" value=": entries.add(ctx)" style="shape=umlLifeline;perimeter=lifelinePerimeter;startSize=42;whiteSpace=wrap;html=1;fillColor=#EAF0F8;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1" data-check-ignore="1" data-uml-lifeline="1"><mxGeometry x="2155" y="88" width="190" height="1012" as="geometry"/></mxCell><mxCell id="participant_5" value=": checkSessions()" style="shape=umlLifeline;perimeter=lifelinePerimeter;startSize=42;whiteSpace=wrap;html=1;fillColor=#EAF0F8;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1" data-check-ignore="1" data-uml-lifeline="1"><mxGeometry x="2655" y="88" width="190" height="1012" as="geometry"/></mxCell><mxCell id="participant_6" value=": D1 DB" style="shape=umlLifeline;perimeter=lifelinePerimeter;startSize=42;whiteSpace=wrap;html=1;fillColor=#EAF0F8;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=12;fontColor=#182847;" vertex="1" parent="1" data-check-ignore="1" data-uml-lifeline="1"><mxGeometry x="3155" y="88" width="190" height="1012" as="geometry"/></mxCell><mxCell id="activation_editor" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="743" y="250" width="14" height="800" as="geometry"/></mxCell><mxCell id="activation_api" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="1243" y="290" width="14" height="730" as="geometry"/></mxCell><mxCell id="activation_worker" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="1743" y="330" width="14" height="700" as="geometry"/></mxCell><mxCell id="activation_entries" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="2243" y="420" width="14" height="600" as="geometry"/></mxCell><mxCell id="activation_clash" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="2743" y="555" width="14" height="75" as="geometry"/></mxCell><mxCell id="activation_db_load" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="3243" y="465" width="14" height="66" as="geometry"/></mxCell><mxCell id="activation_db_save" value="" style="rounded=0;fillColor=#B8C7DC;strokeColor=#182847;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="activation"><mxGeometry x="3243" y="850" width="14" height="70" as="geometry"/></mxCell><mxCell id="seq_1_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="250" y="235" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="750" y="235" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1" value="1: Click Add session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_from" target="seq_1_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_1_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="750" y="285" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_1_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1250" y="285" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_1" value="1.1: api.post(...)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_1_from" target="seq_1_1_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_2_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1250" y="335" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_2_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="335" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_2" value="1.2: POST /api/versions/v3/entries" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_2_from" target="seq_1_2_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_2_1_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="375" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_2_1_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="399" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_2_1" value="1.2.1: match route, check officer role" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_2_1_from" target="seq_1_2_1_to"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1792" y="375"/><mxPoint x="1792" y="399"/></Array></mxGeometry></mxCell><mxCell id="seq_1_3_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="425" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_3_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="425" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_3" value="1.3: entries.add(ctx)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_3_from" target="seq_1_3_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_4_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="475" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_4_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="3250" y="475" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_4" value="1.4: loadState(), loadEntries(v3)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_4_from" target="seq_1_4_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_4_return_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="3250" y="515" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_4_return_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="515" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_4_return" value="1.4.1: entries and rule context" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_4_return_from" target="seq_1_4_return_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_5_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="565" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_5_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2750" y="565" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_5" value="1.5: checkSessions(candidate, ctx)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_5_from" target="seq_1_5_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_5_return_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2750" y="605" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_5_return_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="605" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_5_return" value="1.5.1: hard, warnings, coverage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_5_return_from" target="seq_1_5_return_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_alt_frame" value="alt [hard clash] / [no hard clash]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FBFAF6;opacity=35;strokeColor=#182847;strokeWidth=1.2;dashed=1;fontFamily=Helvetica;fontSize=12;fontColor=#182847;verticalAlign=top;align=left;spacingLeft=12;spacingTop=5;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="combined-fragment"><mxGeometry x="35" y="650" width="3730" height="390" as="geometry"/></mxCell><mxCell id="seq_alt_separator" value="" style="rounded=0;fillColor=#52627A;strokeColor=#52627A;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="divider"><mxGeometry x="35" y="835" width="3730" height="1" as="geometry"/></mxCell><mxCell id="seq_1_6a_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="700" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_6a_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="700" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_6a" value="1.6a: fail(409, clash message)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_6a_from" target="seq_1_6a_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_7a_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="745" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_7a_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1250" y="745" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_7a" value="1.7a: 409 JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_7a_from" target="seq_1_7a_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_8a_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1250" y="790" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_8a_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="750" y="790" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_8a" value="1.8a: show reason, do not save" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_8a_from" target="seq_1_8a_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_6b_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="875" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_6b_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="3250" y="875" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_6b" value="1.6b: batch INSERT entry, groups, audit_log" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_6b_from" target="seq_1_6b_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_7b_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="3250" y="915" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_7b_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="915" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_7b" value="1.7b: commit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_7b_from" target="seq_1_7b_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_8b_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="2250" y="955" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_8b_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="955" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_8b" value="1.8b: 201 Created" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_8b_from" target="seq_1_8b_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_9b_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1750" y="990" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_9b_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1250" y="990" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_9b" value="{ok, id}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_9b_from" target="seq_1_9b_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_10b_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="1250" y="1025" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_10b_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="750" y="1025" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_10b" value="resolve, update editor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=open;dashed=1;" edge="1" parent="1" source="seq_1_10b_from" target="seq_1_10b_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell><mxCell id="seq_1_11_from" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="750" y="1065" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_11_to" value="" style="ellipse;html=1;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1" data-uml-decoration="message-anchor"><mxGeometry x="250" y="1065" width="1" height="1" as="geometry"/></mxCell><mxCell id="seq_1_11" value="1.11: show saved session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#182847;strokeWidth=1.3;fontFamily=Helvetica;fontSize=10;fontColor=#182847;labelBackgroundColor=#FFFFFF;endArrow=block;" edge="1" parent="1" source="seq_1_11_from" target="seq_1_11_to"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell></root></mxGraphModel>
+<mxGraphModel dx="1130" dy="954" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1130" pageHeight="954" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1.5;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="0" y="0" width="1130" height="954" as="geometry"/>
+    </mxCell>
+    <mxCell id="title" value="8. Sequence" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontStyle=1;fontSize=16;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="16" width="1082" height="27" as="geometry"/>
+    </mxCell>
+    <mxCell id="caption" value="Add-session request. A hard clash returns 409 before any write. A clear result saves the entry, group links and audit log in one D1 batch." style="text;html=1;strokeColor=none;fillColor=none;align=left;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;verticalAlign=middle;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="24" y="909" width="1082" height="33" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_0" value="&lt;b&gt;Timetable Officer&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="41" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_0" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="104" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_1" value="&lt;b&gt;: Editor page&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="195" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_1" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="258" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_2" value="&lt;b&gt;: api.js&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="349" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_2" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_3" value="&lt;b&gt;: Worker&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="503" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_3" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_4" value="&lt;b&gt;: entries.add(ctx)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="657" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_4" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_5" value="&lt;b&gt;: checkSessions()&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="811" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_5" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="874" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="participant_6" value="&lt;b&gt;: D1 DB&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=6;fillColor=#EAF1FA;strokeColor=#526783;strokeWidth=1.2;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="965" y="72" width="128" height="44" as="geometry"/>
+    </mxCell>
+    <mxCell id="life_bottom_6" value="" style="shape=ellipse;fillColor=none;strokeColor=none;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="1028" y="897" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="alt_frame" value="" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#526783;strokeWidth=1;fillColor=none;dashed=0;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="34" y="502" width="1062" height="379" as="geometry"/>
+    </mxCell>
+    <mxCell id="alt_label" value="alt" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontStyle=1;fontSize=11;fillColor=#EAF1FA;strokeColor=#526783;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="35" y="503" width="40" height="20" as="geometry"/>
+    </mxCell>
+    <mxCell id="alt_guard_hard" value="[hard clash]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="116" y="525" width="110" height="18" as="geometry"/>
+    </mxCell>
+    <mxCell id="alt_guard_clear" value="[no hard clash]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="116" y="651" width="110" height="18" as="geometry"/>
+    </mxCell>
+    <mxCell id="alt_divider" value="" style="shape=line;strokeColor=#9AA9BC;dashed=1;strokeWidth=1;" vertex="1" parent="1" data-check-ignore="1" data-check-container="1">
+      <mxGeometry x="34" y="639" width="1062" height="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_0_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="104" y="153" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_0_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="258" y="153" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_0" value="1: Click Add session" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="114" y="134" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_1_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="258" y="193" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_1_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="193" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_1" value="1.1: api.post(...)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="268" y="174" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_2_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="233" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_2_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="233" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_2" value="1.2: POST&lt;br&gt;/api/versions/:id/entries" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="422" y="202" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_3_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="273" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_3_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="287" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_3" value="1.2.1: Match route,&lt;br&gt;check officer role" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="576" y="242" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_4_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="313" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_4_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="313" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_4" value="1.3: entries.add(ctx)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="576" y="294" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_5_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="353" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_5_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="1028" y="353" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_5" value="1.4: loadState(),&lt;br&gt;loadEntries(v3)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="730" y="322" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_6_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="1028" y="393" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_6_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="393" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_6" value="1.4.1: Entry rows&lt;br&gt;and rule context" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="730" y="362" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_7_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="433" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_7_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="874" y="433" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_7" value="1.5: checkSessions&lt;br&gt;(candidate, ctx)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="730" y="402" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_8_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="874" y="473" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_8_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="473" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_8" value="1.5.1: Hard, warnings,&lt;br&gt;coverage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="730" y="442" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_9_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="554" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_9_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="554" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_9" value="1.6a: fail(409,&lt;br&gt;clash message)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="576" y="523" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_10_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="592" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_10_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="592" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_10" value="1.7a: 409 JSON" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="422" y="573" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_11_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="630" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_11_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="258" y="630" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_11" value="1.8a: Show reason,&lt;br&gt;do not save" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="268" y="599" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_12_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="679" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_12_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="1028" y="679" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_12" value="1.6b: Batch INSERT&lt;br&gt;entry, groups, audit log" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="884" y="648" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_13_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="1028" y="711" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_13_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="711" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_13" value="1.7b: Commit" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="730" y="692" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_14_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="720" y="743" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_14_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="743" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_14" value="1.8b: 201 Created" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="576" y="724" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_15_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="566" y="775" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_15_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="775" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_15" value="1.9b: {ok, id}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="422" y="756" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_16_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="412" y="816" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_16_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="258" y="816" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_16" value="1.10b: Resolve and&lt;br&gt;update editor" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="268" y="785" width="136" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_17_from" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="258" y="856" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_17_to" value="" style="ellipse;fillColor=#FFFFFF;strokeColor=#182847;strokeWidth=1;opacity=0;" vertex="1" parent="1" data-check-ignore="1">
+      <mxGeometry x="104" y="856" width="2" height="2" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_label_17" value="1.11: Show saved session" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#182847;fontSize=11;spacing=0;" vertex="1" parent="1" data-check-label="1">
+      <mxGeometry x="114" y="837" width="136" height="16" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_0" edge="1" parent="1" source="participant_0" target="life_bottom_0" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_1" edge="1" parent="1" source="participant_1" target="life_bottom_1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_2" edge="1" parent="1" source="participant_2" target="life_bottom_2" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_3" edge="1" parent="1" source="participant_3" target="life_bottom_3" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_4" edge="1" parent="1" source="participant_4" target="life_bottom_4" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_5" edge="1" parent="1" source="participant_5" target="life_bottom_5" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="lifeline_6" edge="1" parent="1" source="participant_6" target="life_bottom_6" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;strokeColor=#9AA9BC;endArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_0" edge="1" parent="1" source="seq_msg_0_from" target="seq_msg_0_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_1" edge="1" parent="1" source="seq_msg_1_from" target="seq_msg_1_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_2" edge="1" parent="1" source="seq_msg_2_from" target="seq_msg_2_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_3" edge="1" parent="1" source="seq_msg_3_from" target="seq_msg_3_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="635" y="274"/>
+          <mxPoint x="635" y="288"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_msg_4" edge="1" parent="1" source="seq_msg_4_from" target="seq_msg_4_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_5" edge="1" parent="1" source="seq_msg_5_from" target="seq_msg_5_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_6" edge="1" parent="1" source="seq_msg_6_from" target="seq_msg_6_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_7" edge="1" parent="1" source="seq_msg_7_from" target="seq_msg_7_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_8" edge="1" parent="1" source="seq_msg_8_from" target="seq_msg_8_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_9" edge="1" parent="1" source="seq_msg_9_from" target="seq_msg_9_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_10" edge="1" parent="1" source="seq_msg_10_from" target="seq_msg_10_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_11" edge="1" parent="1" source="seq_msg_11_from" target="seq_msg_11_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_12" edge="1" parent="1" source="seq_msg_12_from" target="seq_msg_12_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_13" edge="1" parent="1" source="seq_msg_13_from" target="seq_msg_13_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_14" edge="1" parent="1" source="seq_msg_14_from" target="seq_msg_14_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_15" edge="1" parent="1" source="seq_msg_15_from" target="seq_msg_15_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_16" edge="1" parent="1" source="seq_msg_16_from" target="seq_msg_16_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="seq_msg_17" edge="1" parent="1" source="seq_msg_17_from" target="seq_msg_17_to" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#223650;strokeWidth=1.15;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=6;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

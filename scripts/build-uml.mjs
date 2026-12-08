@@ -7,17 +7,9 @@ const metadataPath = join(root, 'docs/diagrams/uml/diagrams.json');
 const outputPath = join(root, 'docs/diagrams/uml/fcet-uml.drawio');
 const metadata = JSON.parse(readFileSync(metadataPath, 'utf8'));
 
-const placements = {
-  1: { x: 50, y: 150 },
-  2: { x: 1720, y: 150 },
-  3: { x: 3070, y: 150 },
-  4: { x: 4890, y: 150 },
-  5: { x: 50, y: 1420 },
-  6: { x: 2880, y: 1420 },
-  7: { x: 4920, y: 1420 },
-  8: { x: 50, y: 3140 },
-  9: { x: 3880, y: 3140 },
-};
+const maxWidth = 1400;
+const maxHeight = 1000;
+const bands = ['Structural', 'Behavioural', 'Interaction'];
 
 function attributes(tag) {
   const result = {};
@@ -87,27 +79,175 @@ function overlaps(a, b) {
     && Number(a.y) + Number(a.height) > Number(b.y);
 }
 
-function checkOverlaps(records, name) {
-  const vertices = records.filter((cell) =>
-    cell.attrs.vertex === '1'
-    && cell.attrs.parent === '1'
-    && cell.attrs['data-check-ignore'] !== '1'
-  ).map((cell) => ({ id: cell.attrs.id, ...geometry(cell) }));
+function checkLayout(records, name, width, height) {
+  const problems = [];
+  const vertices = new Map();
+  const vertexRecords = records.filter(({ attrs }) => attrs.vertex === '1');
+  const byId = new Map(records.map((record) => [record.attrs.id, record]));
+  const edgePaths = new Map();
 
-  for (let i = 0; i < vertices.length; i += 1) {
-    const a = vertices[i];
-    if (![a.x, a.y, a.width, a.height].every((value) => Number.isFinite(Number(value)))) continue;
-    for (let j = i + 1; j < vertices.length; j += 1) {
-      const b = vertices[j];
-      if (![b.x, b.y, b.width, b.height].every((value) => Number.isFinite(Number(value)))) continue;
-      if (overlaps(a, b)) throw new Error(name + ': top-level vertices overlap: ' + a.id + ' and ' + b.id);
+  function vertexBox(record) {
+    const { id, parent } = record.attrs;
+    if (vertices.has(id)) return vertices.get(id);
+    const g = geometry(record);
+    const box = {
+      id, x: Number(g.x ?? 0), y: Number(g.y ?? 0),
+      width: Number(g.width), height: Number(g.height),
+    };
+    const parentRecord = byId.get(parent);
+    if (parentRecord?.attrs.vertex === '1') {
+      const parentBox = vertexBox(parentRecord);
+      box.x += parentBox.x;
+      box.y += parentBox.y;
+    }
+    if (![box.x, box.y, box.width, box.height].every(Number.isFinite)
+        || box.width <= 0 || box.height <= 0) {
+      throw new Error(name + ': invalid vertex geometry for ' + id);
+    }
+    vertices.set(id, box);
+    return box;
+  }
+
+  for (const record of vertexRecords) {
+    if (byId.get(record.attrs.parent)?.attrs.edge !== '1') vertexBox(record);
+  }
+  for (const { raw, attrs } of records.filter(({ attrs }) => attrs.edge === '1')) {
+    const { id, source, target } = attrs;
+    const style = Object.fromEntries((attrs.style ?? '').split(';').filter((s) => s.includes('='))
+      .map((s) => s.split('=')));
+    const endpoint = (vertex, side) => {
+      const box = vertices.get(vertex);
+      const x = Number(style[side + 'X']);
+      const y = Number(style[side + 'Y']);
+      if (!box || !(x >= 0 && x <= 1 && y >= 0 && y <= 1)
+          || style[side + 'Perimeter'] !== '0' || style.noEdgeStyle !== '1') {
+        throw new Error(name + ': ' + id + ' needs fixed endpoints and routing');
+      }
+      return { x: box.x + x * box.width, y: box.y + y * box.height };
+    };
+    const waypoints = raw.match(/<Array\s+as="points">([\s\S]*?)<\/Array>/)?.[1] ?? '';
+    const points = [...waypoints.matchAll(/<mxPoint\b[^>]*\/>/g)].map(([point]) => {
+      const { x, y } = attributes(point);
+      if (!Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) {
+        throw new Error(name + ': invalid waypoint on ' + id);
+      }
+      return { x: Number(x), y: Number(y) };
+    });
+    edgePaths.set(id, [endpoint(source, 'exit'), ...points, endpoint(target, 'entry')]);
+    if (attrs.value) throw new Error(name + ': give edge ' + id + ' a positioned label');
+  }
+
+  const labels = [];
+  const obstacles = [];
+  for (const record of vertexRecords) {
+    const { id, parent, style } = record.attrs;
+    if (record.attrs['data-check-container'] === '1' || /(?:^|;)opacity=0;/.test(style ?? '')) continue;
+    const path = edgePaths.get(parent);
+    const isLabel = path || record.attrs['data-check-label'] === '1';
+    const box = path ? edgeLabelBox(record, path) : vertices.get(id);
+    (isLabel ? labels : obstacles).push(box);
+  }
+
+  for (const box of [...vertices.values(), ...labels]) {
+    if (!withinPage(box, width, height)
+        || !withinPage({ x: box.x + box.width, y: box.y + box.height }, width, height)) {
+      problems.push(box.id + ' is outside the diagram frame');
     }
   }
+  for (const [id, path] of edgePaths) {
+    if (path.some((point) => !withinPage(point, width, height))) problems.push(id + ' goes outside the diagram frame');
+    const { source, target } = byId.get(id).attrs;
+    const ends = new Set([source, target]);
+    for (const end of [source, target]) {
+      for (let parent = byId.get(end)?.attrs.parent; parent; parent = byId.get(parent)?.attrs.parent) {
+        ends.add(parent);
+      }
+    }
+    for (const box of [...obstacles, ...labels]) {
+      if (!ends.has(box.id) && path.slice(1).some((point, index) => segmentCutsBox(path[index], point, box))) {
+        problems.push(id + ' crosses ' + box.id);
+      }
+    }
+  }
+
+  for (const [index, first] of obstacles.entries()) {
+    for (const second of obstacles.slice(index + 1)) {
+      if (byId.get(first.id).attrs.parent === '1' && byId.get(second.id).attrs.parent === '1'
+          && overlaps(first, second)) {
+        problems.push(first.id + ' overlaps ' + second.id);
+      }
+    }
+  }
+  for (const [index, label] of labels.entries()) {
+    for (const box of [...obstacles, ...labels.slice(index + 1)]) {
+      if (overlaps(label, box)) problems.push(label.id + ' overlaps ' + box.id);
+    }
+  }
+  return problems.map((problem) => name + ': ' + problem);
+}
+
+function withinPage({ x, y }, width, height) {
+  return x >= 0 && x <= width && y >= 0 && y <= height;
+}
+
+// draw.io measures relative edge label x along the full path from -1 to 1.
+function edgeLabelBox(record, path) {
+  const g = geometry(record);
+  const offset = attributes(record.raw.match(/<mxPoint\b[^>]*\bas="offset"[^>]*\/>/)?.[0] ?? '');
+  const length = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+  const segments = path.slice(1).map((end, i) => ({ start: path[i], end, length: length(path[i], end) }))
+    .filter((segment) => segment.length > 0);
+  const total = segments.reduce((sum, segment) => sum + segment.length, 0);
+  const relative = Number(g.x ?? 0);
+  const width = Number(g.width);
+  const height = Number(g.height);
+  if (g.relative !== '1' || !(relative >= -1 && relative <= 1) || !total
+      || !(width > 0 && height > 0)) {
+    throw new Error('Invalid edge label geometry for ' + record.attrs.id);
+  }
+  let distance = (relative + 1) * total / 2;
+  for (const segment of segments) {
+    if (distance > segment.length && segment !== segments.at(-1)) {
+      distance -= segment.length;
+      continue;
+    }
+    const { start, end } = segment;
+    const normal = Number(g.y ?? 0) / segment.length;
+    const ratio = distance / segment.length;
+    const x = start.x + (end.x - start.x) * ratio + (end.y - start.y) * normal;
+    const y = start.y + (end.y - start.y) * ratio - (end.x - start.x) * normal;
+    return {
+      id: record.attrs.id, width, height,
+      x: x + Number(offset.x ?? 0) - width / 2,
+      y: y + Number(offset.y ?? 0) - height / 2,
+    };
+  }
+}
+
+// Clip the segment's parameter interval against both axes of the open rectangle.
+function segmentCutsBox(start, end, box) {
+  let enter = 0;
+  let leave = 1;
+  for (const [axis, extent] of [['x', 'width'], ['y', 'height']]) {
+    const low = box[axis] + 0.001;
+    const high = box[axis] + box[extent] - 0.001;
+    const delta = end[axis] - start[axis];
+    if (Math.abs(delta) < 0.000001) {
+      if (start[axis] <= low || start[axis] >= high) return false;
+    } else {
+      const near = (low - start[axis]) / delta;
+      const far = (high - start[axis]) / delta;
+      enter = Math.max(enter, Math.min(near, far));
+      leave = Math.min(leave, Math.max(near, far));
+      if (enter >= leave) return false;
+    }
+  }
+  return true;
 }
 
 function replaceAttribute(cell, name, value) {
   const escaped = String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  return cell.replace(new RegExp('(\\s' + name + '=")[^"]*(")'), '$1' + escaped + '$2');
+  return cell.replace(new RegExp('(\\s' + name + '=")[^"]*(")'), (_, before, after) => before + escaped + after);
 }
 
 function shiftGeometryAttribute(cell, attribute, amount) {
@@ -124,7 +264,7 @@ function shiftGeometryAttribute(cell, attribute, amount) {
 }
 
 function shiftEdgePoints(cell, dx, dy) {
-  const arrayStart = cell.indexOf('<Array as="points">');
+  const arrayStart = cell.search(/<Array\s+as="points">/);
   if (arrayStart < 0) return cell;
   const arrayEnd = cell.indexOf('</Array>', arrayStart);
   if (arrayEnd < 0) return cell;
@@ -173,59 +313,78 @@ function canvasLabel(id, label, x, y, width, height, size, bold = false) {
   return canvasCell(id, label, style, x, y, width, height);
 }
 
-function buildCanvas() {
-  const outputCells = [];
-  outputCells.push(canvasLabel('canvas_title', 'FCET Lecture Timetable Management System: UML diagrams', 50, 22, 6600, 62, 26, true));
-  outputCells.push(canvasLabel('band_structural', 'Structural', 50, 104, 6600, 34, 19, true));
-  outputCells.push(canvasLabel('band_behavioural', 'Behavioural', 50, 1374, 6600, 34, 19, true));
-  outputCells.push(canvasLabel('band_interaction', 'Interaction', 50, 3094, 6600, 34, 19, true));
-
-  for (const diagram of metadata) {
-    const file = join(diagramDir, diagram.file);
-    const xml = readFileSync(file, 'utf8');
-    parseXml(xml, diagram.file);
-    const records = collectRecords(xml, diagram.file);
-    checkOverlaps(records, diagram.file);
-    const model = xml.match(/^<mxGraphModel\b([^>]*)>/)?.[0];
-    if (!model) throw new Error(diagram.file + ': mxGraphModel header was not found');
-    const modelAttrs = attributes(model);
-    const width = Number(modelAttrs.pageWidth);
-    const height = Number(modelAttrs.pageHeight);
-    if (!width || !height) throw new Error(diagram.file + ': pageWidth and pageHeight are required');
-    const place = placements[diagram.no];
-    if (!place) throw new Error('No canvas placement for diagram ' + diagram.no);
-    const prefix = 'd' + String(diagram.no).padStart(2, '0') + '_';
-    for (const record of records) {
-      if (record.attrs.id === '0' || record.attrs.id === '1') continue;
-      outputCells.push(prefixedCell(record.raw, prefix, place.x, place.y));
-    }
+function readDiagram(diagram) {
+  const xml = readFileSync(join(diagramDir, diagram.file), 'utf8');
+  parseXml(xml, diagram.file);
+  const records = collectRecords(xml, diagram.file);
+  const model = attributes(xml.trimStart().match(/^<mxGraphModel\b[^>]*>/)?.[0] ?? '');
+  const width = Number(model.pageWidth);
+  const height = Number(model.pageHeight);
+  if (!(width > 0 && width <= maxWidth && height > 0 && height <= maxHeight)
+      || Number(model.pageScale) !== 1) {
+    throw new Error(diagram.file + ': expected scale 1 and a frame within ' + maxWidth + ' × ' + maxHeight);
   }
+  const frame = records.find(({ attrs }) => attrs.id === 'frame');
+  if (!frame || Number(geometry(frame).width) !== width || Number(geometry(frame).height) !== height) {
+    throw new Error(diagram.file + ': frame must match the page dimensions');
+  }
+  return { ...diagram, records, width, height };
+}
 
-  const combined = '<mxGraphModel dx="6700" dy="4350" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="6700" pageHeight="4350" math="0" shadow="0">'
-    + '<root><mxCell id="0"/><mxCell id="1" parent="0"/>'
-    + outputCells.join('')
-    + '</root></mxGraphModel>';
+function buildCanvas(diagrams) {
+  const margin = 50;
+  const diagramGap = 68;
+  const bandGap = 68;
+  const bandWidth = (category) => {
+    const row = diagrams.filter((diagram) => diagram.category === category);
+    return row.reduce((sum, diagram) => sum + diagram.width, 0) + diagramGap * (row.length - 1);
+  };
+  const width = 2 * margin + Math.max(...bands.map(bandWidth));
+  const outputCells = [
+    canvasLabel('canvas_title', 'FCET Lecture Timetable Management System: UML diagrams', margin, 24, width - 2 * margin, 46, 26, true),
+  ];
+  let y = 99;
+  for (const category of bands) {
+    const row = diagrams.filter((diagram) => diagram.category === category);
+    outputCells.push(canvasLabel('band_' + category.toLowerCase(), category, margin, y, width - 2 * margin, 32, 20, true));
+    y += 48;
+    let x = margin;
+    for (const diagram of row) {
+      const prefix = 'd' + String(diagram.no).padStart(2, '0') + '_';
+      for (const { raw, attrs } of diagram.records) {
+        if (attrs.id !== '0' && attrs.id !== '1') outputCells.push(prefixedCell(raw, prefix, x, y));
+      }
+      x += diagram.width + diagramGap;
+    }
+    y += Math.max(...row.map((diagram) => diagram.height)) + bandGap;
+  }
+  const height = y - bandGap + margin;
+  const model = '<mxGraphModel dx="' + width + '" dy="' + height + '" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="' + width + '" pageHeight="' + height + '" math="0" shadow="0">';
+  const combined = model + '\n<root>\n<mxCell id="0"/>\n<mxCell id="1" parent="0"/>\n'
+    + outputCells.join('\n') + '\n</root>\n</mxGraphModel>';
   parseXml(combined, 'combined canvas');
-  const combinedRecords = collectRecords(combined, 'combined canvas');
-  checkOverlaps(combinedRecords, 'combined canvas');
+  collectRecords(combined, 'combined canvas');
   return combined;
 }
 
-const sourceFiles = metadata.map((diagram) => diagram.file);
-if (metadata.length !== 9) throw new Error('Expected exactly 9 UML diagrams');
-for (const diagram of metadata) {
-  const file = join(diagramDir, diagram.file);
-  const xml = readFileSync(file, 'utf8');
-  parseXml(xml, diagram.file);
-  const records = collectRecords(xml, diagram.file);
-  checkOverlaps(records, diagram.file);
+if (metadata.length !== 9 || new Set(metadata.map(({ no }) => no)).size !== 9
+    || metadata.some(({ category }) => !bands.includes(category))) {
+  throw new Error('Expected 9 distinct UML diagrams in the Structural, Behavioural and Interaction bands');
 }
-const result = buildCanvas();
-
-if (process.argv.includes('--check')) {
-  console.log('Checked ' + sourceFiles.length + ' UML XML files, unique IDs, edge endpoints, and top-level vertex overlap.');
+const diagrams = metadata.map(readDiagram);
+const problems = diagrams.flatMap(({ records, file, width, height }) => checkLayout(records, file, width, height));
+const checking = process.argv.includes('--check');
+if (checking && problems.length) {
+  console.error(problems.join('\n'));
+  process.exitCode = 1;
 } else {
-  writeFileSync(outputPath, '<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="app.diagrams.net" modified="' + new Date().toISOString() + '" agent="Codex" version="24.7.17" type="device"><diagram id="fcet-uml" name="FCET UML diagrams">'
-    + result + '</diagram></mxfile>\n');
-  console.log('Wrote ' + outputPath);
+  const output = '<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="app.diagrams.net" version="24.7.17" type="device"><diagram id="fcet-uml" name="FCET UML diagrams">\n'
+    + buildCanvas(diagrams) + '\n</diagram></mxfile>\n';
+  if (checking) {
+    if (readFileSync(outputPath, 'utf8') !== output) throw new Error('Combined canvas is stale. Run npm run uml.');
+    console.log('Checked all 9 UML diagrams for size, vertex overlaps, edge paths and label overlaps, and verified the combined canvas.');
+  } else {
+    writeFileSync(outputPath, output);
+    console.log('Wrote ' + outputPath);
+  }
 }

@@ -5,7 +5,7 @@
     "title": "Class",
     "category": "Structural",
     "usedIn": "db/schema.sql; src/routes/entries.js and versions.js; public/js/shared/*.js; FR-11 to FR-22",
-    "purpose": "Models the timetable records, their relationships, and the shared modules that validate, expand, move, compare, store, and email timetable data."
+    "purpose": "Models timetable records, association multiplicities and the main record used by each shared module. The class caption notes supporting dependencies."
   },
   {
     "file": "02-object.xml",
@@ -21,7 +21,7 @@
     "title": "Component",
     "category": "Structural",
     "usedIn": "public/js/pages, public/js/api.js, public/js/shared, src/index.js, src/routes, src/lib, src/cron.js, db/schema.sql, public/",
-    "purpose": "Shows the browser, shared rules, Worker routing, server modules, database, email provider, and static asset components with interface dependencies."
+    "purpose": "Shows how browser, Worker, database and email components connect through HTTP, shared rules, request handlers and bindings."
   },
   {
     "file": "04-deployment.xml",
@@ -53,7 +53,7 @@
     "title": "Statechart",
     "category": "Behavioural",
     "usedIn": "src/routes/versions.js, db/schema.sql, FR-11 and FR-19 to FR-22",
-    "purpose": "Shows the exact draft, submitted, approved, rejected, published, and superseded states with the guarded route events."
+    "purpose": "Shows the six timetable version states and the guarded events that move a version from draft through review and publication."
   },
   {
     "file": "08-sequence.xml",
@@ -61,7 +61,7 @@
     "title": "Sequence",
     "category": "Interaction",
     "usedIn": "admin/timetable.html, public/js/api.js, src/index.js, src/routes/entries.js, public/js/shared/clash.js, db/schema.sql, FR-11 to FR-17",
-    "purpose": "Shows the timed request and response flow when the officer adds a session, including the 409 clash path and the successful D1 write path."
+    "purpose": "Shows the timed add-session request, including the worker role check, the hard clash response and the successful D1 batch."
   },
   {
     "file": "09-collaboration.xml",
@@ -69,6 +69,6 @@
     "title": "Collaboration",
     "category": "Interaction",
     "usedIn": "admin/timetable.html, public/js/api.js, src/index.js, src/routes/entries.js, public/js/shared/clash.js, db/schema.sql, FR-11 to FR-17",
-    "purpose": "Shows the same add-session scenario as a communication diagram, with linked objects and numbered messages for both clash and save outcomes."
+    "purpose": "Shows the add-session exchanges as numbered messages on a single link for each pair of objects."
   }
 ]
