@@ -171,11 +171,34 @@ def slide_table(frame, cover):
                               val="FFFFFF" if i == 0 else "182847")
                 ET.SubElement(run, a("latin"), typeface="Calibri")
 
+def uml_columns(tree):
+    # Pandoc uses the reference deck's equal-width placeholders for both columns.
+    picture = tree.find(p("pic"))
+    if picture is None:
+        return
+    description = picture.find("./p:nvPicPr/p:cNvPr", namespaces).get("descr", "")
+    if not description.startswith("docs/diagrams/uml/png/"):
+        return
+    transform = picture.find("./p:spPr/a:xfrm", namespaces)
+    extent = transform.find(a("ext"))
+    ratio = int(extent.get("cx")) / int(extent.get("cy"))
+    width = min(5.4, 3.7 * ratio)
+    height = width / ratio
+    position(transform, 0.5 + (5.4 - width) / 2, 1.19 + (3.7 - height) / 2, width, height)
+    copy = tree.find("./p:sp/p:nvSpPr/p:nvPr/p:ph[@idx='2']/../../..", namespaces)
+    transform = ET.SubElement(copy.find(p("spPr")), a("xfrm"))
+    ET.SubElement(transform, a("off"))
+    ET.SubElement(transform, a("ext"))
+    position(transform, 6.12, 1.19, 3.38, 3.7)
+    for run in copy.findall(".//a:rPr", namespaces):
+        run.set("sz", "1750")
+
 def format_slide(data, number, total):
     root = ET.fromstring(data)
     tree = root.find(".//p:spTree", namespaces)
     for frame in tree.findall(p("graphicFrame")):
         slide_table(frame, cover=number == 1)
+    uml_columns(tree)
     if number == 1:
         original_title = tree.find(p("sp"))
         title = "".join(t.text or "" for t in original_title.iter(a("t")))
