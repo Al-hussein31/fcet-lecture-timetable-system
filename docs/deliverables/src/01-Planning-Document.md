@@ -258,13 +258,14 @@ The roster assigns two members to each of the eight project roles. Role assignme
 | Browser and mobile viewport | Role walkthroughs, responsive layout and public access checks. | Use fictional data for screenshots and testing. |
 | Cloudflare Worker, Static Assets and D1 | Host the pilot application and timetable database. | Monitor plan limits; restrict account access; document binding and restore settings. |
 | Git and GitHub | Source history, branch reviews and issue tracking. | Use named work branches, review changes and protect credentials. |
-| Mermaid and Pandoc | Render diagrams and build Word and PowerPoint source deliverables. | Keep diagram and Markdown sources with the project; generated final files remain ignored. |
+| draw.io (diagrams.net) | Draw the nine UML diagrams on one canvas. | Keep the canvas source and PNG exports with the project. |
+| Mermaid and Pandoc | Render the analysis and physical database diagrams and build Word and PowerPoint deliverables. | Keep diagram and Markdown sources with the project. Generated final files remain ignored. |
 | Figma | Screen prototypes and design review. | Link the reviewed artifacts from the project documents. |
 | Email service integration | Optional notification delivery. | Keep outbox mode until an authorised provider key and destination are configured and tested. |
 
 ## 13.3 Tools and technologies
 
-The application uses plain HTML, CSS and JavaScript in the browser, Cloudflare Workers for the application API, Cloudflare D1 with SQLite semantics for data, and a Cron Trigger for scheduled reminders. Shared browser and server rules reduce divergence in clash checks. Node's built in test runner runs the project suite. Wrangler supports local development and deployment. Git tracks sources; GitHub hosts the repository and review workflow. Mermaid stores diagram sources, Pandoc builds the document sources, and reference templates control the generated Word and PowerPoint styles.
+The application uses plain HTML, CSS and JavaScript in the browser, Cloudflare Workers for the application API, Cloudflare D1 with SQLite semantics for data, and a Cron Trigger for scheduled reminders. Shared browser and server rules reduce divergence in clash checks. Node's built in test runner runs the project suite. Wrangler supports local development and deployment. Git tracks sources; GitHub hosts the repository and review workflow. We use draw.io (diagrams.net) for UML and Figma for the UI prototypes. Mermaid holds the analysis and physical database diagrams. Pandoc builds the Word and PowerPoint files using reference templates. [View the UML canvas](https://viewer.diagrams.net/?highlight=0000ff&nav=1&lightbox=1&title=FCET%20UML%20diagrams#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FAl-hussein31%2Ffcet-lecture-timetable-system%2Fmain%2Fdocs%2Fdiagrams%2Fuml%2Ffcet-uml.drawio).
 
 # 14. Risk register
 
@@ -320,7 +321,7 @@ Release configuration records the Worker environment, D1 binding, static asset s
 | Software Requirements Specification (03) | Functional and non functional requirements and traceability. | SRS source and generated Word file. |
 | System Design Report (04) | Architecture, data, workflow, security and interface design. | Design report source and generated Word file. |
 | Application source and database schema | Working pilot and reproducible structure. | Repository source, public files, Worker routes and SQL. |
-| Diagram and design sources | System, data, sequence, network and schedule views. | Mermaid sources, rendered figures and Figma references. |
+| Diagram and design sources | Nine UML diagrams, analysis and database figures, and UI prototypes. | [draw.io UML canvas](https://viewer.diagrams.net/?highlight=0000ff&nav=1&lightbox=1&title=FCET%20UML%20diagrams#Uhttps%3A%2F%2Fraw.githubusercontent.com%2FAl-hussein31%2Ffcet-lecture-timetable-system%2Fmain%2Fdocs%2Fdiagrams%2Fuml%2Ffcet-uml.drawio), Mermaid sources, rendered figures and Figma UI references. |
 | Test Report (05) | Automated, manual, live check and outstanding evidence. | Test report source and generated Word file. |
 | User Guide (06) | Role based access and task guidance. | User guide source and generated Word file. |
 | Presentation Deck (07) | Project summary, demonstration flow, status and discussion. | Presentation source and generated PowerPoint file. |

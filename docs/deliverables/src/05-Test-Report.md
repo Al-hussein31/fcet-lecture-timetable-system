@@ -43,6 +43,8 @@ The manual cases start from the seeded v1 publication and v3 draft. Cases add di
 | worker-records.test.js | Record maintenance, HOD scope, lecturer isolation, issues, Saturday, users and settings. |
 | worker-versions.test.js | Entries and clashes, guarded state changes, review, publish, notifications, comparison and revision. |
 
+The add-session sequence in the System Design Report shows why the Worker returns HTTP 409 before saving a clashing entry. `tests/clash.test.js` checks the overlap rules, and `tests/worker-versions.test.js` checks that a clashing add leaves the draft unchanged. The same route tests check the statechart transitions by refusing invalid submissions and publications, recording committee decisions, superseding the old publication and copying a revision to a new draft.
+
 # 3. Manual test cases by requirement
 
 A pass means the stated expectation was observed on the local Worker. An unexecuted expectation is explicitly marked **Not run**. The SRS maps each requirement to its screen and API route.
